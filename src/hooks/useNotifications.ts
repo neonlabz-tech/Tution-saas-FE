@@ -73,22 +73,40 @@ async function fetchSharedNotifications(force = false, signal?: AbortSignal): Pr
   if (!force && now - lastFetchTimestamp < 20_000 && sharedBackendItems.length > 0) {
     return sharedBackendItems;
   }
-  if (inFlightNotificationPromise) {
+  if (!inFlightNotificationPromise) {
+    inFlightNotificationPromise = listNotifications({ limit: 100 })
+      .then((res) => {
+        sharedBackendItems = res.items;
+        lastFetchTimestamp = Date.now();
+        notificationListeners.forEach((fn) => fn(sharedBackendItems));
+        return sharedBackendItems;
+      })
+      .finally(() => {
+        inFlightNotificationPromise = null;
+      });
+  }
+
+  if (signal?.aborted) {
+    return Promise.reject(new DOMException("The user aborted a request.", "AbortError"));
+  }
+  if (!signal) {
     return inFlightNotificationPromise;
   }
 
-  inFlightNotificationPromise = listNotifications({ limit: 100 }, signal)
-    .then((res) => {
-      sharedBackendItems = res.items;
-      lastFetchTimestamp = Date.now();
-      notificationListeners.forEach((fn) => fn(sharedBackendItems));
-      return sharedBackendItems;
-    })
-    .finally(() => {
-      inFlightNotificationPromise = null;
-    });
-
-  return inFlightNotificationPromise;
+  return new Promise<AppNotification[]>((resolve, reject) => {
+    const onAbort = () => reject(new DOMException("The user aborted a request.", "AbortError"));
+    signal.addEventListener("abort", onAbort, { once: true });
+    inFlightNotificationPromise!.then(
+      (res) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(res);
+      },
+      (err) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(err);
+      },
+    );
+  });
 }
 
 export function useNotifications() {

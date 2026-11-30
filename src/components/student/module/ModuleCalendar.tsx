@@ -27,11 +27,23 @@ export function ModuleCalendar({ online, physical }: { online: OnlineClass[]; ph
 
   const studentData = useOptionalStudentData();
   const instituteName = studentData?.data?.instituteName || "On-site Campus";
+  const enrolledModules = studentData?.data?.modules || [];
+  const enrolledIds = useMemo(() => new Set(enrolledModules.map((m) => m.id)), [enrolledModules]);
 
-  const sessions = useMemo<Session[]>(
-    () => [...online.map((item) => ({ kind: "online" as const, item })), ...physical.map((item) => ({ kind: "physical" as const, item }))],
-    [online, physical],
-  );
+  const [selectedModule, setSelectedModule] = useState<string>("all");
+
+  const sessions = useMemo<Session[]>(() => {
+    const rawSessions: Session[] = [
+      ...online.map((item) => ({ kind: "online" as const, item })),
+      ...physical.map((item) => ({ kind: "physical" as const, item })),
+    ];
+    return rawSessions.filter((s) => {
+      // Must belong to an enrolled module
+      if (enrolledIds.size > 0 && !enrolledIds.has(s.item.moduleId)) return false;
+      if (selectedModule !== "all" && s.item.moduleId !== selectedModule) return false;
+      return true;
+    });
+  }, [online, physical, enrolledIds, selectedModule]);
   const events = useMemo(() => {
     const now = toLocalDT(new Date());
     return sessions.map((s) => {
@@ -120,17 +132,36 @@ export function ModuleCalendar({ online, physical }: { online: OnlineClass[]; ph
               {title}
             </h2>
 
-            <div className="w-32">
-              <Select
-                value={currentView}
-                onChange={(e) => handleViewChange(e.target.value)}
-                aria-label="Calendar view"
-                className="h-9 text-xs font-semibold"
-              >
-                <option value="dayGridMonth">Month</option>
-                <option value="timeGridWeek">Week</option>
-                <option value="listMonth">List</option>
-              </Select>
+            <div className="flex flex-wrap items-center gap-2">
+              {enrolledModules.length > 1 && (
+                <div className="w-44">
+                  <Select
+                    value={selectedModule}
+                    onChange={(e) => setSelectedModule(e.target.value)}
+                    aria-label="Filter by enrolled module"
+                    className="h-9 text-xs font-semibold"
+                  >
+                    <option value="all">All My Modules ({enrolledModules.length})</option>
+                    {enrolledModules.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              )}
+              <div className="w-32">
+                <Select
+                  value={currentView}
+                  onChange={(e) => handleViewChange(e.target.value)}
+                  aria-label="Calendar view"
+                  className="h-9 text-xs font-semibold"
+                >
+                  <option value="dayGridMonth">Month</option>
+                  <option value="timeGridWeek">Week</option>
+                  <option value="listMonth">List</option>
+                </Select>
+              </div>
             </div>
           </div>
 

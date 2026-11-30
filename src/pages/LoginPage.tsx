@@ -239,15 +239,6 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              {devResetUrl && (
-                <div className="rounded-xl border border-primary/20 bg-primary/10 p-3 text-left">
-                  <p className="text-[11px] font-semibold text-brand">Dev test link:</p>
-                  <a href={devResetUrl} className="mt-1 block break-all text-xs text-brand underline">
-                    Click to reset password
-                  </a>
-                </div>
-              )}
-
               <Button
                 variant="soft"
                 className="w-full min-h-[40px]"

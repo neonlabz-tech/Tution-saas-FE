@@ -3,7 +3,7 @@ import type { ApiErrorDetail, AttendanceRecord, AttendanceStatus, Module, Module
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL
   ? import.meta.env.VITE_API_BASE_URL.replace(/\/+$/, "")
-  : `${(import.meta.env.VITE_SERVER_URL ?? "http://localhost:4000").replace(/\/+$/, "")}/api`;
+  : `${(import.meta.env.VITE_API_URL ?? import.meta.env.VITE_SERVER_URL ?? "http://localhost:4000").replace(/\/+$/, "")}/api`;
 
 export type UserRole = "super_admin" | "admin" | "teacher" | "student";
 
@@ -161,9 +161,11 @@ export interface DeleteTeacherResponse {
 export type TeacherPayload = Omit<Teacher, "id"> & { moduleIds: string[] };
 
 const TOKEN_KEY = "eduflow_access_token";
+const SESSION_TOKEN_KEY = "eduflow_session_token";
 
 export const USER_STORAGE_KEYS = [
   "eduflow_access_token",
+  "eduflow_session_token",
   "eduflow_notif_read_ids_v1",
   "eduflow_notif_deleted_ids_v1",
   "eduflow_remember_email",
@@ -177,6 +179,7 @@ export function clearUserStorage(): void {
   for (const key of USER_STORAGE_KEYS) {
     try {
       localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
     } catch {
       // ignore
     }
@@ -187,9 +190,7 @@ export function clearUserStorage(): void {
       const k = localStorage.key(i);
       if (
         k &&
-        (k.startsWith("eduflow_notif_") ||
-          k.startsWith("eduflow_remember_") ||
-          k.startsWith("eduflow_access_") ||
+        (k.startsWith("eduflow_") ||
           k.startsWith("student_notif_") ||
           k === "eduflow-student-read-notifs")
       ) {
@@ -204,28 +205,27 @@ export function clearUserStorage(): void {
   }
 }
 
-// In-memory token reference for the current runtime session; never persisted in localStorage
+// In-memory token reference for the current runtime session; persisted in sessionStorage/localStorage for tab reload resilience
 let inMemoryToken: string | null = null;
 
-// Purge any legacy access token that may have been saved to localStorage
-if (typeof window !== "undefined") {
-  try {
-    localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    // ignore
-  }
-}
-
 export function getAuthToken(): string | null {
+  if (inMemoryToken) return inMemoryToken;
+  if (typeof window !== "undefined") {
+    try {
+      inMemoryToken = sessionStorage.getItem(SESSION_TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+    } catch {
+      // ignore
+    }
+  }
   return inMemoryToken;
 }
 
 export function setAuthToken(token: string): void {
   inMemoryToken = token;
-  // Ensure token is never stored in localStorage to protect against XSS script access
   if (typeof window !== "undefined") {
     try {
-      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+      localStorage.setItem(TOKEN_KEY, token);
     } catch {
       // ignore
     }
@@ -234,6 +234,14 @@ export function setAuthToken(token: string): void {
 
 export function clearAuthToken(): void {
   inMemoryToken = null;
+  if (typeof window !== "undefined") {
+    try {
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      // ignore
+    }
+  }
   clearUserStorage();
   invalidateApiCache();
 }
@@ -288,6 +296,29 @@ const apiCache = new Map<string, CacheEntry<any>>();
 
 // Short-lived default cache TTL: 25 seconds (prevents refetching on every tab navigation)
 const DEFAULT_CACHE_TTL = 25_000;
+
+function attachSignal<T>(promise: Promise<T>, signal?: AbortSignal | null): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) {
+    return Promise.reject(new DOMException("The user aborted a request.", "AbortError"));
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => {
+      reject(new DOMException("The user aborted a request.", "AbortError"));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (res) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(res);
+      },
+      (err) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(err);
+      },
+    );
+  });
+}
 
 export function invalidateApiCache(pattern?: string | RegExp): void {
   if (!pattern) {
@@ -376,19 +407,28 @@ export async function requestWithMeta<T>(
   // GET request caching and in-flight deduplication
   const cacheKey = `${path}:${token ?? ""}`;
 
+  if (init?.signal?.aborted) {
+    return Promise.reject(new DOMException("The user aborted a request.", "AbortError"));
+  }
+
   if (!init?.skipCache) {
     const cached = apiCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
-      return { data: cached.data as T, message: cached.message };
+      return attachSignal(Promise.resolve({ data: cached.data as T, message: cached.message }), init?.signal);
     }
 
     const inFlight = inFlightRequests.get(cacheKey);
     if (inFlight) {
-      return inFlight as Promise<{ data: T; message?: string }>;
+      return attachSignal(inFlight as Promise<{ data: T; message?: string }>, init?.signal);
     }
   }
 
-  const promise = executeFetch<T>(path, init)
+  // Decouple the underlying shared fetch from individual caller abort signals
+  // so an aborted caller (e.g. React StrictMode unmount) does not terminate the in-flight
+  // request for other callers or subsequent remounts.
+  const { signal: callerSignal, ...fetchInit } = init ?? {};
+
+  const promise = executeFetch<T>(path, fetchInit)
     .then((result) => {
       if (!init?.skipCache) {
         const ttl = typeof init?.cacheTtlMs === "number" ? init.cacheTtlMs : DEFAULT_CACHE_TTL;
@@ -406,7 +446,7 @@ export async function requestWithMeta<T>(
     inFlightRequests.set(cacheKey, promise);
   }
 
-  return promise;
+  return attachSignal(promise, callerSignal);
 }
 
 export async function request<T>(path: string, init?: RequestMetaOptions): Promise<T> {
