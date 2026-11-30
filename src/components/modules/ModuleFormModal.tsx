@@ -18,7 +18,7 @@ const schema = z.object({
   duration: z.string().trim().min(2, "e.g. 6 months"),
   teacherId: z.string(),
   batches: z.array(z.string()).min(1, "Assign at least one batch"),
-  status: z.enum(["active", "upcoming", "archived"]),
+  status: z.enum(["active", "upcoming", "archived"]).optional().default("active"),
 });
 type Values = z.infer<typeof schema>;
 
@@ -135,7 +135,7 @@ function Inner({
       fee: v.fee,
       duration: v.duration.trim(),
       batches: v.batches,
-      status: v.status,
+      status: item?.status ?? v.status ?? "active",
     };
 
     onSubmittingChange(true);
@@ -167,8 +167,25 @@ function Inner({
     }
   };
 
+  const onInvalid = (fieldErrors: typeof errors) => {
+    const firstKey = Object.keys(fieldErrors)[0];
+    if (firstKey) {
+      const el = document.querySelector(`[name="${firstKey}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if ("focus" in el && typeof (el as HTMLElement).focus === "function") {
+          (el as HTMLElement).focus();
+        }
+      }
+      const first = Object.values(fieldErrors)[0];
+      if (first?.message) {
+        toast.error(first.message);
+      }
+    }
+  };
+
   return (
-    <form id="module-form" onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="grid gap-4 sm:grid-cols-2">
+    <form id="module-form" onSubmit={(e) => void handleSubmit(onSubmit, onInvalid)(e)} className="grid gap-4 sm:grid-cols-2">
       <Field label="Module code" error={errors.code?.message}>
         <Input {...register("code")} className="num uppercase" placeholder="MTH-101" />
       </Field>
@@ -182,7 +199,7 @@ function Inner({
         <Input
           type="number"
           min={0}
-          step={500}
+          step="any"
           onKeyDown={(e) => {
             if (["e", "E", "+", "-"].includes(e.key)) e.preventDefault();
           }}
@@ -193,26 +210,22 @@ function Inner({
       <Field label="Duration" error={errors.duration?.message}>
         <Input {...register("duration")} />
       </Field>
-      <Field label="Teacher" error={errors.teacherId?.message}>
+      <Field label="Teacher" error={errors.teacherId?.message} className="sm:col-span-2">
         {loadingTeachers ? (
           <Skeleton className="h-10 w-full" />
         ) : (
           <Select {...register("teacherId")}>
             <option value="">Unassigned</option>
-            {teachers.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.fullName}
-              </option>
-            ))}
+            {teachers
+              .filter((t) => t.status === "active" || t.id === watch("teacherId"))
+              .map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.fullName}
+                  {t.status === "inactive" ? " (Inactive)" : ""}
+                </option>
+              ))}
           </Select>
         )}
-      </Field>
-      <Field label="Status" error={errors.status?.message}>
-        <Select {...register("status")}>
-          <option value="active">Active</option>
-          <option value="upcoming">Upcoming</option>
-          <option value="archived">Archived</option>
-        </Select>
       </Field>
       <Field label="Batches" error={errors.batches?.message} className="sm:col-span-2">
         <Controller
