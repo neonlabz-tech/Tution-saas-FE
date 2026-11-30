@@ -8,13 +8,23 @@ import { useToast } from "@/components/ui/toast";
 import { useLock } from "@/components/ui/overlays";
 import { useAuth } from "@/hooks/useAuth";
 
+const PORTAL_STYLES: Record<string, string> = {
+  "Admin Portal": "bg-purple-500/20 text-purple-200 border-purple-400/30",
+  "Teacher Portal": "bg-indigo-500/20 text-indigo-200 border-indigo-400/30",
+  "Student Portal": "bg-emerald-500/20 text-emerald-200 border-emerald-400/30",
+};
+
 export function Logo({
   compact = false,
   subtitle,
+  portalTag = "Admin Portal",
 }: {
   compact?: boolean;
   subtitle?: string;
+  portalTag?: string;
 }) {
+  const badgeStyle = (portalTag && PORTAL_STYLES[portalTag]) || "bg-white/10 text-white border-white/15";
+
   return (
     <div className="flex items-center gap-3">
       <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-secondary via-primary to-accent shadow-lg shadow-primary/40">
@@ -25,8 +35,15 @@ export function Logo({
       </div>
       {!compact && (
         <div className="min-w-0 leading-tight">
-          <p className="font-heading text-lg font-extrabold tracking-tight text-white">EduFlow</p>
-          <p className="truncate text-[11px] text-slate-400">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <p className="font-heading text-base font-extrabold tracking-tight text-white">EduFlow</p>
+            {portalTag && (
+              <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide", badgeStyle)}>
+                {portalTag}
+              </span>
+            )}
+          </div>
+          <p className="truncate text-[11px] text-slate-400 mt-0.5">
             {subtitle || import.meta.env.VITE_INSTITUTE_NAME || "Tuition Institute"}
           </p>
         </div>
@@ -44,7 +61,7 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
   return (
     <div className="sidebar-glow flex h-full flex-col bg-sidebar text-slate-300 overscroll-contain">
       <div className={cn("flex h-[72px] shrink-0 items-center", collapsed ? "justify-center gap-1 px-2" : "justify-between px-5")}>
-        <Logo compact={collapsed} subtitle={config?.instituteName} />
+        <Logo compact={collapsed} subtitle={config?.instituteName} portalTag="Admin Portal" />
         {onCollapse && (
           <button
             onClick={onCollapse}

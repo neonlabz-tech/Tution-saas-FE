@@ -261,14 +261,14 @@ export async function getLivePortalData(account: StudentAccount): Promise<Studen
   const liveClasses = await safeFetch<OnlineClass[]>("/online-classes");
   const classPool = Array.isArray(liveClasses) ? liveClasses : (d.classes || []);
   
-  // Online classes matching student's enrolled modules or batch
+  // Online classes strictly matching student's enrolled modules
   const onlineClasses = classPool
-    .filter((c) => (c.classType === "online" || !c.classType) && (enrolledIds.has(c.moduleId) || (student?.batch && c.batch === student.batch)))
+    .filter((c) => (c.classType === "online" || !c.classType) && enrolledIds.has(c.moduleId))
     .sort((a, b) => a.start.localeCompare(b.start));
 
-  // Physical classes matching student's enrolled modules or batch
+  // Physical classes strictly matching student's enrolled modules
   let physicalClasses: PhysicalClass[] = classPool
-    .filter((c) => c.classType === "physical" && (enrolledIds.has(c.moduleId) || (student?.batch && c.batch === student.batch)))
+    .filter((c) => c.classType === "physical" && enrolledIds.has(c.moduleId))
     .map((c) => ({
       id: c.id,
       moduleId: c.moduleId,

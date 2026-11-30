@@ -7,7 +7,7 @@ import type { DatesSetArg, EventClickArg } from "@fullcalendar/core";
 import { CalendarClock, ChevronLeft, ChevronRight, Clock, ExternalLink, MapPin, Video } from "lucide-react";
 import { Badge, Button, Card, CardHeader, Select } from "@/components/ui/primitives";
 import { Modal } from "@/components/ui/overlays";
-import { useStudentData } from "@/hooks/useStudentData";
+import { useOptionalStudentData } from "@/hooks/useStudentData";
 import type { OnlineClass } from "@/types";
 import type { PhysicalClass } from "@/types/student";
 import { fmtDate, fmtTime, toLocalDT } from "@/lib/utils";
@@ -25,20 +25,25 @@ export function ModuleCalendar({ online, physical }: { online: OnlineClass[]; ph
     typeof window !== "undefined" && window.innerWidth < 768 ? "listMonth" : "dayGridMonth"
   );
 
-  let instituteName = "On-site Campus";
-  try {
-    const studentData = useStudentData();
-    if (studentData?.data?.instituteName) {
-      instituteName = studentData.data.instituteName;
-    }
-  } catch {
-    // optional outside StudentDataProvider
-  }
+  const studentData = useOptionalStudentData();
+  const instituteName = studentData?.data?.instituteName || "On-site Campus";
+  const enrolledModules = studentData?.data?.modules || [];
+  const enrolledIds = useMemo(() => new Set(enrolledModules.map((m) => m.id)), [enrolledModules]);
 
-  const sessions = useMemo<Session[]>(
-    () => [...online.map((item) => ({ kind: "online" as const, item })), ...physical.map((item) => ({ kind: "physical" as const, item }))],
-    [online, physical],
-  );
+  const [selectedModule, setSelectedModule] = useState<string>("all");
+
+  const sessions = useMemo<Session[]>(() => {
+    const rawSessions: Session[] = [
+      ...online.map((item) => ({ kind: "online" as const, item })),
+      ...physical.map((item) => ({ kind: "physical" as const, item })),
+    ];
+    return rawSessions.filter((s) => {
+      // Must belong to an enrolled module
+      if (enrolledIds.size > 0 && !enrolledIds.has(s.item.moduleId)) return false;
+      if (selectedModule !== "all" && s.item.moduleId !== selectedModule) return false;
+      return true;
+    });
+  }, [online, physical, enrolledIds, selectedModule]);
   const events = useMemo(() => {
     const now = toLocalDT(new Date());
     return sessions.map((s) => {
@@ -46,9 +51,10 @@ export function ModuleCalendar({ online, physical }: { online: OnlineClass[]; ph
       const isCancelled = s.item.status === "cancelled";
       const isCompleted = s.item.status === "completed" || isPast;
       const color = isCancelled || isCompleted ? "#94a3b8" : s.kind === "online" ? ONLINE : PHYSICAL;
+      const baseTitle = s.item.title?.trim() || (s.kind === "online" ? "Online" : "On-site");
       return {
         id: `${s.kind}:${s.item.id}`,
-        title: s.kind === "online" ? (isCompleted ? "Online (Ended)" : "Online") : (isCompleted ? "On-site (Ended)" : "On-site"),
+        title: isCompleted ? `${baseTitle} (Ended)` : baseTitle,
         start: s.item.start,
         end: s.item.end,
         backgroundColor: color,
@@ -126,17 +132,36 @@ export function ModuleCalendar({ online, physical }: { online: OnlineClass[]; ph
               {title}
             </h2>
 
-            <div className="w-32">
-              <Select
-                value={currentView}
-                onChange={(e) => handleViewChange(e.target.value)}
-                aria-label="Calendar view"
-                className="h-9 text-xs font-semibold"
-              >
-                <option value="dayGridMonth">Month</option>
-                <option value="timeGridWeek">Week</option>
-                <option value="listMonth">List</option>
-              </Select>
+            <div className="flex flex-wrap items-center gap-2">
+              {enrolledModules.length > 1 && (
+                <div className="w-44">
+                  <Select
+                    value={selectedModule}
+                    onChange={(e) => setSelectedModule(e.target.value)}
+                    aria-label="Filter by enrolled module"
+                    className="h-9 text-xs font-semibold"
+                  >
+                    <option value="all">All My Modules ({enrolledModules.length})</option>
+                    {enrolledModules.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              )}
+              <div className="w-32">
+                <Select
+                  value={currentView}
+                  onChange={(e) => handleViewChange(e.target.value)}
+                  aria-label="Calendar view"
+                  className="h-9 text-xs font-semibold"
+                >
+                  <option value="dayGridMonth">Month</option>
+                  <option value="timeGridWeek">Week</option>
+                  <option value="listMonth">List</option>
+                </Select>
+              </div>
             </div>
           </div>
 
