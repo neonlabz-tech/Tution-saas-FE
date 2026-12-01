@@ -42,7 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authApi
       .me()
       .then((profile) => {
-        if (active) setUser(profile);
+        if (!active) return;
+        setUser(profile.role === "student" ? null : profile);
       })
       .catch(() => {
         if (active) setUser(null);
@@ -88,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     const profile = await authApi.me();
-    setUser(profile);
+    setUser(profile.role === "student" ? null : profile);
   }, []);
 
   const value = useMemo<AuthCtx>(

@@ -163,9 +163,15 @@ function RequireAuth({ children }: { children: ReactNode }) {
   if (!user) {
     return <Navigate to="/login" replace />;
   }
-  // Teachers have their own portal; they never see the admin dashboard.
+  // Only admins and super admins may enter the Admin Dashboard.
   if (user.role === "teacher") {
     return <Navigate to="/teacher" replace />;
+  }
+  if (user.role === "student") {
+    return <Navigate to="/student" replace />;
+  }
+  if (user.role !== "admin" && user.role !== "super_admin") {
+    return <Navigate to="/login" replace />;
   }
   return <>{children}</>;
 }
