@@ -100,7 +100,13 @@ export default function BatchMaterialsPage() {
             <Field label={form.item ? "Replace file (optional)" : "File"} hint={`${ALLOWED_MATERIAL_EXT.join(", ")} · max ${Math.round(MAX_UPLOAD_BYTES / 1048576)} MB`}>
               <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line bg-surface-2/50 px-4 py-3 text-sm hover:border-primary/50">
                 <Upload className="h-4 w-4 text-muted" /><span className="truncate">{file ? file.name : form.item?.fileName ?? "Choose a file…"}</span>
-                <input type="file" aria-label="Material file" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+                <input
+                  type="file"
+                  accept={ALLOWED_MATERIAL_EXT.map((ext) => `.${ext}`).join(",")}
+                  aria-label="Material file"
+                  className="sr-only"
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                />
               </label>
             </Field>
           ) : (

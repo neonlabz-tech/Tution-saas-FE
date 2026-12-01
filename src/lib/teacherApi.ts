@@ -118,12 +118,17 @@ export async function listBatchStudents(a: Actor, batch: TeacherBatch): Promise<
 const PHYS_HOURS = [9, 11, 14, 16];
 const LOCATIONS = ["Hall A", "Room 204", "Computer Lab 3", "Room 108", "Language Lab", "Physics Lab"];
 
+function isUpcomingEnd(end: string, now: Date): boolean {
+  const endMs = new Date(end).getTime();
+  return Number.isNaN(endMs) ? end >= toLocalDT(now) : endMs >= now.getTime();
+}
+
 function physicalFor(batches: TeacherBatch[]): TeacherClass[] {
   const out: TeacherClass[] = [];
   batches.forEach((b, i) => {
     const dow = i % 2 === 0 ? 6 : 0;
     const hour = PHYS_HOURS[Math.floor(i / 2) % PHYS_HOURS.length];
-    for (let d = -21; d <= 49; d++) {
+    for (let d = 0; d <= 49; d++) {
       const day = addDays(new Date(), d);
       if (day.getDay() !== dow) continue;
       const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, 0);
@@ -157,7 +162,8 @@ export async function loadClasses(a: Actor, profile: TeacherProfile, batches: Te
       if (!b) return []; // class for a batch the teacher doesn't manage → never shown
       return [{ id: c.id, kind: "online", title: c.title, moduleId: c.moduleId, moduleName: b.moduleName, moduleCode: b.moduleCode, batchId: b.id, batch: b.batch, start: c.start, end: c.end, status: c.status, link: c.link }];
     });
-  const now = toLocalDT(new Date());
+  const nowDate = new Date();
+  const now = toLocalDT(nowDate);
   return [...online, ...physicalFor(batches)]
     .map((c): TeacherClass => {
       const ch = store.classChanges[c.id];
@@ -165,6 +171,7 @@ export async function loadClasses(a: Actor, profile: TeacherProfile, batches: Te
       if (c.status === "scheduled" && c.end < now) return { ...c, status: "completed" };
       return c;
     })
+    .filter((c) => c.status !== "completed" && isUpcomingEnd(c.end, nowDate))
     .sort((x, y) => x.start.localeCompare(y.start));
 }
 

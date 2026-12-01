@@ -385,9 +385,9 @@ export interface ModuleQueryParams {
 export interface CreateModuleDto {
   code: string;
   name: string;
-  description: string;
+  description?: string;
   fee: number;
-  duration: string;
+  duration?: string;
   teacherId?: string | null;
   batches: string[];
   status?: ModuleStatus;

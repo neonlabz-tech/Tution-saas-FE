@@ -13,9 +13,9 @@ import { applyApiValidationErrors, teachersApi, type TeacherListItem } from "@/l
 const schema = z.object({
   code: z.string().trim().min(3, "e.g. MTH-101"),
   name: z.string().trim().min(3, "Enter module name"),
-  description: z.string().trim().min(10, "Add a short description"),
+  description: z.string().trim().optional().default(""),
   fee: z.number({ message: "Enter a fee" }).min(1000, "Minimum LKR 1,000"),
-  duration: z.string().trim().min(2, "e.g. 6 months"),
+  duration: z.string().trim().optional().default(""),
   teacherId: z.string(),
   batches: z.array(z.string()).min(1, "Assign at least one batch"),
   status: z.enum(["active", "upcoming", "archived"]).optional().default("active"),
@@ -31,7 +31,7 @@ function toFormValues(item: EditableModule | null): Values {
       name: "",
       description: "",
       fee: 50000,
-      duration: "6 months",
+      duration: "",
       teacherId: "",
       batches: [],
       status: "active",
@@ -93,6 +93,7 @@ function Inner({
     handleSubmit,
     reset,
     setError,
+    watch,
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -131,9 +132,9 @@ function Inner({
     const base = {
       code: v.code.trim().toUpperCase(),
       name: v.name.trim(),
-      description: v.description.trim(),
+      description: (v.description ?? "").trim(),
       fee: v.fee,
-      duration: v.duration.trim(),
+      duration: (v.duration ?? "").trim(),
       batches: v.batches,
       status: item?.status ?? v.status ?? "active",
     };
@@ -192,8 +193,8 @@ function Inner({
       <Field label="Module name" error={errors.name?.message}>
         <Input {...register("name")} placeholder="Advanced Mathematics" />
       </Field>
-      <Field label="Description" error={errors.description?.message} className="sm:col-span-2">
-        <Textarea {...register("description")} />
+      <Field label="Description (optional)" error={errors.description?.message} className="sm:col-span-2">
+        <Textarea {...register("description")} placeholder="Brief module overview or syllabus (optional)" />
       </Field>
       <Field label="Fee (LKR)" error={errors.fee?.message}>
         <Input
@@ -207,8 +208,8 @@ function Inner({
           className="num"
         />
       </Field>
-      <Field label="Duration" error={errors.duration?.message}>
-        <Input {...register("duration")} />
+      <Field label="Duration (optional)" error={errors.duration?.message}>
+        <Input {...register("duration")} placeholder="e.g. 6 months" />
       </Field>
       <Field label="Teacher" error={errors.teacherId?.message} className="sm:col-span-2">
         {loadingTeachers ? (
