@@ -458,6 +458,12 @@ export default function FinancePage() {
     if (!delTx) return;
     setIsDeleting(true);
     try {
+      const targetId = delTx.id;
+      setOverviewList((p) => p.filter((x) => x.id !== targetId));
+      setIncomeList((p) => p.filter((x) => x.id !== targetId));
+      setExpenseList((p) => p.filter((x) => x.id !== targetId));
+      setHistoryList((p) => p.filter((x) => x.id !== targetId));
+
       await deleteTransaction(delTx.id);
       toast.success("Transaction deleted");
       setDelTx(null);
@@ -952,7 +958,7 @@ export default function FinancePage() {
 
       {tab === "overview" && (
         <div className="space-y-6">
-          <Card>
+          <Card className="min-w-0">
             <CardHeader
               title="Income vs expenses"
               subtitle="Net balance shown as line"
@@ -1093,7 +1099,7 @@ export default function FinancePage() {
             ))}
           </div>
 
-          <Card>
+          <Card className="min-w-0">
             <CardHeader title="Latest transactions" className="pb-4" />
             <DataTable
               data={overviewList}
@@ -1172,8 +1178,8 @@ export default function FinancePage() {
       )}
 
       {tab === "payments" && (
-        <div className="grid gap-6 xl:grid-cols-3">
-          <Card className="xl:col-span-2">
+        <div className="grid min-w-0 max-w-full gap-6 xl:grid-cols-3">
+          <Card className="min-w-0 max-w-full overflow-hidden xl:col-span-2">
             <CardHeader
               title="Payment history"
               subtitle={`${historyPagination.total} student payments recorded`}
@@ -1200,7 +1206,7 @@ export default function FinancePage() {
             />
           </Card>
 
-          <Card>
+          <Card className="min-w-0">
             <CardHeader
               title="Outstanding balances"
               subtitle={
@@ -1416,7 +1422,27 @@ export default function FinancePage() {
         studentId={pay.studentId}
         studentSummary={pay.summary}
         onClose={() => setPay({ open: false })}
-        onDone={triggerRefresh}
+        onDone={(res) => {
+          if (res?.payment) {
+            const p = res.payment;
+            const newTx = {
+              id: p.id,
+              type: "income" as const,
+              category: "Tuition fees",
+              amount: p.amount,
+              date: p.date,
+              description: p.description || `Tuition payment — ${p.studentName || ""}`,
+              method: p.method,
+              studentId: p.studentId,
+              studentName: p.studentName,
+              reference: p.receiptNo,
+            };
+            setOverviewList((prev) => [newTx, ...prev]);
+            setIncomeList((prev) => [newTx, ...prev]);
+            setHistoryList((prev) => [p, ...prev]);
+          }
+          triggerRefresh();
+        }}
       />
       <ConfirmDialog
         open={!!delTx}

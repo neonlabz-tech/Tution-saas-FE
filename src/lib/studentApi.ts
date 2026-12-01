@@ -38,7 +38,34 @@ export interface RegisterPayload {
 
 const API = import.meta.env.VITE_API_BASE_URL
   ? import.meta.env.VITE_API_BASE_URL.replace(/\/+$/, "")
-  : `${(import.meta.env.VITE_SERVER_URL ?? "http://localhost:4000").replace(/\/+$/, "")}/api`;
+  : `${(import.meta.env.VITE_API_URL ?? import.meta.env.VITE_SERVER_URL ?? "http://localhost:4000").replace(/\/+$/, "")}/api`;
+
+const STUDENT_TOKEN_KEY = "student_session_token";
+
+export function getStudentToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return sessionStorage.getItem(STUDENT_TOKEN_KEY) || localStorage.getItem(STUDENT_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStudentToken(token: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.setItem(STUDENT_TOKEN_KEY, token);
+    localStorage.setItem(STUDENT_TOKEN_KEY, token);
+  } catch {}
+}
+
+export function clearStudentToken(): void {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem(STUDENT_TOKEN_KEY);
+    localStorage.removeItem(STUDENT_TOKEN_KEY);
+  } catch {}
+}
 
 interface ApiResponse<T> {
   success?: boolean;
@@ -47,11 +74,13 @@ interface ApiResponse<T> {
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  const token = getStudentToken();
   const res = await fetch(`${API}${url}`, {
     ...init,
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers ?? {}),
     },
   });
@@ -130,6 +159,9 @@ export const studentAuthApi = {
     });
 
     const user = res?.user;
+    if (res?.accessToken) {
+      setStudentToken(res.accessToken);
+    }
     if (!user) {
       throw new Error("Invalid response from server: user data missing");
     }
@@ -180,6 +212,7 @@ export const studentAuthApi = {
   },
 
   async logout(): Promise<void> {
+    clearStudentToken();
     try {
       await request<unknown>("/student-auth/logout", { method: "POST" });
     } catch {

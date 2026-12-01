@@ -116,6 +116,23 @@ export default function OnlineClassesPage() {
     q: debouncedQ || undefined,
   });
 
+  useEffect(() => {
+    if (view !== "calendar") return;
+    const timer = setTimeout(() => {
+      const prevBtn = document.querySelector(".fc-prev-button");
+      const nextBtn = document.querySelector(".fc-next-button");
+      if (prevBtn) {
+        prevBtn.setAttribute("aria-label", "Previous");
+        prevBtn.setAttribute("title", "Previous");
+      }
+      if (nextBtn) {
+        nextBtn.setAttribute("aria-label", "Next");
+        nextBtn.setAttribute("title", "Next");
+      }
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [view, calendarRange]);
+
   const moduleMap = useMemo(() => new Map(modules.map((m) => [m.id, m])), [modules]);
   const teacherMap = useMemo(() => new Map(teachers.map((t) => [t.id, t])), [teachers]);
   const moduleIndexMap = useMemo(() => new Map(modules.map((m, idx) => [m.id, idx])), [modules]);
@@ -356,14 +373,16 @@ export default function OnlineClassesPage() {
                   <MapPin className="h-4 w-4" />
                 </span>
               ) : null}
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Edit"
-                onClick={() => setForm({ open: true, item: row.original, draft: {} })}
-              >
-                <Pencil className="h-4 w-4" />
-              </Button>
+              {!isEnded && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Edit"
+                  onClick={() => setForm({ open: true, item: row.original, draft: {} })}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="icon"
@@ -395,6 +414,18 @@ export default function OnlineClassesPage() {
       throw err;
     }
   };
+
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false,
+  );
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const initialView =
     typeof window !== "undefined" && window.innerWidth < 768 ? "listWeek" : "timeGridWeek";
@@ -506,17 +537,32 @@ export default function OnlineClassesPage() {
               <FullCalendar
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
                 initialView={initialView}
-                headerToolbar={{
-                  left: "prev,next today",
-                  center: "title",
-                  right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
-                }}
+                headerToolbar={
+                  isMobile
+                    ? {
+                        left: "prev,next",
+                        center: "title",
+                        right: "today listWeek,timeGridDay,dayGridMonth",
+                      }
+                    : {
+                        left: "prev,next today",
+                        center: "title",
+                        right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
+                      }
+                }
                 buttonText={{
                   today: "Today",
                   month: "Month",
                   week: "Week",
                   day: "Day",
                   list: "List",
+                  prev: "Previous",
+                  next: "Next",
+                }}
+                buttonHints={{
+                  prev: "Previous",
+                  next: "Next",
+                  today: "Today",
                 }}
                 events={events}
                 editable
@@ -529,6 +575,22 @@ export default function OnlineClassesPage() {
                 slotMinTime="07:00:00"
                 slotMaxTime="22:00:00"
                 firstDay={1}
+                slotEventOverlap={false}
+                eventMinHeight={26}
+                slotDuration="00:30:00"
+                expandRows={true}
+                views={{
+                  timeGridWeek: {
+                    slotEventOverlap: false,
+                    dayMaxEvents: 2,
+                  },
+                  timeGridDay: {
+                    slotEventOverlap: false,
+                  },
+                  dayGridMonth: {
+                    dayMaxEvents: 3,
+                  },
+                }}
                 eventTimeFormat={{ hour: "numeric", minute: "2-digit", meridiem: "short" }}
                 datesSet={handleDatesSet}
                 dateClick={onDateClick}
@@ -616,10 +678,18 @@ export default function OnlineClassesPage() {
         moduleMap={moduleMap}
         teacherMap={teacherMap}
         onClose={() => setDetailId(null)}
-        onEdit={(item) => setForm({ open: true, item, draft: {} })}
+        onEdit={(item) => {
+          const now = toLocalDT(new Date());
+          if (item.status === "completed" || item.end < now) {
+            toast.error("Finished classes cannot be edited");
+            return;
+          }
+          setForm({ open: true, item, draft: {} });
+        }}
         onDelete={(target) => setDelTarget(target)}
         onUpdated={(updated) => {
           setClasses((cur) => cur.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)));
+          setDetailRefreshKey((k) => k + 1);
           refetch();
         }}
       />
