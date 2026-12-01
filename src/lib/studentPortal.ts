@@ -2,7 +2,8 @@
 // Pure function over the mock data today; a backend `GET /student/portal` response would replace it.
 import { buildMockData, type MockData } from "@/data/mock";
 import { buildAssignments, buildMaterials, buildPhysicalClasses, buildRecordings, describePattern, hashStr } from "@/data/mock/student";
-import type { DuePayment, PhysicalClass, StudentAccount, StudentModule, StudentPayment, StudentPortalData } from "@/types/student";
+import { listResources } from "@/api/resources";
+import type { Assignment, DuePayment, PhysicalClass, StudentAccount, StudentModule, StudentPayment, StudentPortalData, StudyMaterial } from "@/types/student";
 import type { Module, Notice, OnlineClass, Student, StudentAttendanceRecord, StudentAttendanceSummary, StudentDetail } from "@/types";
 import { addDays, toISO, toLocalDT, todayISO } from "@/lib/utils";
 
@@ -293,9 +294,64 @@ export async function getLivePortalData(account: StudentAccount): Promise<Studen
     .filter((n) => n && n.status === "published" && n.publishDate <= today && n.expiryDate >= today && (!n.batches || n.batches.length === 0 || !student?.batch || n.batches.includes(student.batch)))
     .sort((a, b) => (priorityRank[a.priority] ?? 1) - (priorityRank[b.priority] ?? 1) || b.publishDate.localeCompare(a.publishDate));
 
-  // 5. Build enriched student modules & recordings
-  const assignments = buildAssignments(myModules, student.id);
-  const materials = buildMaterials(myModules);
+  // 5. Build enriched student modules, live resources (materials + assignments) & recordings
+  const enrolledModuleIds = new Set(myModules.map((m) => m.id));
+  let liveResources: Awaited<ReturnType<typeof listResources>> = [];
+  try {
+    const fetched = await listResources({ batch: student.batch || undefined }, { asStudent: true });
+    liveResources = fetched.filter(
+      (r) => enrolledModuleIds.has(r.moduleId) && (!student.batch || !r.batch || r.batch === student.batch),
+    );
+  } catch {
+    liveResources = [];
+  }
+
+  const liveAssignments: Assignment[] = liveResources
+    .filter((r) => r.category === "assignment")
+    .map((r) => {
+      const due = r.dueDate || `${toISO(addDays(new Date(), 7))}T23:59`;
+      const sub = r.submission;
+      const status: Assignment["status"] = sub
+        ? "submitted"
+        : due < nowDT
+          ? "overdue"
+          : "pending";
+      return {
+        id: r.id,
+        moduleId: r.moduleId,
+        title: r.title,
+        description: r.description,
+        dueDate: due,
+        status,
+        fileUrl: r.url || undefined,
+        r2Key: r.storageKey || undefined,
+        allowLateSubmission: r.allowLateSubmission ?? true,
+        ...(sub
+          ? {
+              submittedAt: sub.submittedAt.slice(0, 16),
+              submissionType: sub.submissionType,
+              submissionUrl: sub.submissionUrl,
+              submissionFileName: sub.fileName,
+            }
+          : {}),
+      };
+    });
+
+  const liveMaterials: StudyMaterial[] = liveResources
+    .filter((r) => r.category === "material")
+    .map((r) => ({
+      id: r.id,
+      moduleId: r.moduleId,
+      name: r.title,
+      description: r.description,
+      fileType: r.kind === "link" ? "link" : (r.fileName?.split(".").pop()?.toLowerCase() ?? "pdf"),
+      sizeKb: r.sizeBytes ? Math.max(1, Math.round(r.sizeBytes / 1024)) : 0,
+      uploadedAt: r.createdAt.slice(0, 10),
+      url: r.url || undefined,
+    }));
+
+  const assignments = liveAssignments.length > 0 ? liveAssignments : buildAssignments(myModules, student.id);
+  const materials = liveMaterials.length > 0 ? liveMaterials : buildMaterials(myModules);
 
   // Live class recordings: extract any classes with recordingUrl, fallback to completed classes
   const liveRecordings: ClassRecording[] = [];

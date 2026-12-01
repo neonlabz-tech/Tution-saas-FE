@@ -415,14 +415,12 @@ export default function OnlineClassesPage() {
     }
   };
 
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth < 768 : false,
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768,
   );
 
   useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
@@ -542,7 +540,7 @@ export default function OnlineClassesPage() {
                     ? {
                         left: "prev,next",
                         center: "title",
-                        right: "today listWeek,timeGridDay,dayGridMonth",
+                        right: "today,listWeek,dayGridMonth",
                       }
                     : {
                         left: "prev,next today",

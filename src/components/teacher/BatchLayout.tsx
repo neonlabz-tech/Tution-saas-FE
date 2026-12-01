@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useOutletContext, useParams } from "react-router-dom";
-import { ArrowLeft, BookOpen, ClipboardList, FolderOpen, LayoutGrid, MonitorPlay, Table2, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, FolderOpen, LayoutGrid, Users } from "lucide-react";
 import { Badge, Card, StatusBadge } from "@/components/ui/primitives";
 import { COLORS } from "@/components/analytics/chartParts";
 import { NoAccess, TeacherGate } from "@/components/teacher/bits";
@@ -21,10 +21,7 @@ export const useBatchCtx = () => useOutletContext<BatchCtx>();
 const TABS = [
   { to: "", label: "Overview", icon: LayoutGrid, end: true },
   { to: "students", label: "Students", icon: Users },
-  { to: "materials", label: "Study materials", icon: FolderOpen },
-  { to: "recordings", label: "Recordings", icon: MonitorPlay },
-  { to: "assignments", label: "Assignments", icon: ClipboardList },
-  { to: "marks", label: "Marks", icon: Table2 },
+  { to: "materials", label: "Study materials & Assignments", icon: FolderOpen },
 ];
 
 /** Route layout for /teacher/batches/:batchId/*. A batch that isn't in the teacher's own list is refused outright. */

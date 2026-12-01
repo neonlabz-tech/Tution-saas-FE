@@ -83,7 +83,7 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
                 toast.success("Signed out");
               })
             }
-            className="rounded-lg p-2 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-rose-500/20 hover:text-rose-300 transition"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -105,7 +105,7 @@ export function StudentSidebar({ collapsed, onToggle, mobileOpen, onClose }: { c
           <div className="fixed inset-0 z-[60] lg:hidden">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" />
             <motion.aside initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", damping: 32, stiffness: 320 }} className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw] shadow-pop">
-              <button onClick={onClose} aria-label="Close menu" className="absolute right-3 top-5 z-10 rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white">
+              <button onClick={onClose} aria-label="Close menu" className="absolute right-3 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white transition">
                 <X className="h-5 w-5" />
               </button>
               <SidebarContent collapsed={false} onNavigate={onClose} />

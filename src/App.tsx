@@ -40,10 +40,6 @@ import TeacherBatchesPage from "@/pages/teacher/TeacherBatchesPage";
 import BatchOverviewPage from "@/pages/teacher/BatchOverviewPage";
 import BatchStudentsPage from "@/pages/teacher/BatchStudentsPage";
 import BatchMaterialsPage from "@/pages/teacher/BatchMaterialsPage";
-import BatchRecordingsPage from "@/pages/teacher/BatchRecordingsPage";
-import BatchAssignmentsPage from "@/pages/teacher/BatchAssignmentsPage";
-import AssignmentDetailPage from "@/pages/teacher/AssignmentDetailPage";
-import BatchMarksPage from "@/pages/teacher/BatchMarksPage";
 import TeacherNoticesPage from "@/pages/teacher/TeacherNoticesPage";
 import TeacherPaymentsPage from "@/pages/teacher/TeacherPaymentsPage";
 import PaymentDetailPage from "@/pages/teacher/PaymentDetailPage";
@@ -260,10 +256,7 @@ export default function App() {
                         <Route index element={<BatchOverviewPage />} />
                         <Route path="students" element={<BatchStudentsPage />} />
                         <Route path="materials" element={<BatchMaterialsPage />} />
-                        <Route path="recordings" element={<BatchRecordingsPage />} />
-                        <Route path="assignments" element={<BatchAssignmentsPage />} />
-                        <Route path="assignments/:assignmentId" element={<AssignmentDetailPage />} />
-                        <Route path="marks" element={<BatchMarksPage />} />
+                        <Route path="*" element={<Navigate to="" replace />} />
                       </Route>
                       <Route path="notices" element={<TeacherNoticesPage />} />
                       <Route path="payments" element={<TeacherPaymentsPage />} />

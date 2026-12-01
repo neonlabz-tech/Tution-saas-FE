@@ -41,7 +41,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Operations",
     items: [
       { title: "Income & Expenses", route: "/dashboard/finance", icon: Wallet },
-      { title: "Payments", route: "/dashboard/payments", icon: CreditCard },
+      { title: "Tuition Fees", route: "/dashboard/payments", icon: CreditCard },
       { title: "Notices", route: "/dashboard/notices", icon: Megaphone },
       { title: "Notifications", route: "/dashboard/notifications", icon: Bell },
       { title: "QR Scanner", route: "/dashboard/qr-scanner", icon: ScanLine },

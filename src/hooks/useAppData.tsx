@@ -223,7 +223,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     setAttendanceLoading(true);
     try {
-      const serverRecords = await attendanceApi.listRecords({ limit: 1000 });
+      const serverRecords = await attendanceApi.listRecords({ limit: 100 });
       if (Array.isArray(serverRecords) && serverRecords.length > 0) {
         setAttendance((local) => {
           const map = new Map<string, AttendanceRecord>();
