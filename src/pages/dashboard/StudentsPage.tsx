@@ -43,7 +43,10 @@ export default function StudentsPage() {
   const [debouncedQ, setDebouncedQ] = useState(initialQ.trim());
   const [batch, setBatch] = useState("all");
   const [moduleId, setModuleId] = useState("all");
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState(() => {
+    const s = params.get("status");
+    return s && ["pending", "active", "inactive", "graduated"].includes(s) ? s : "all";
+  });
   const [page, setPage] = useState(1);
   const [sorting, setSorting] = useState<SortingState>([]);
 
@@ -243,8 +246,15 @@ export default function StudentsPage() {
         id: "outstanding",
         header: "Outstanding",
         accessorFn: (s) => s.outstanding ?? 0,
-        cell: (c) => {
-          const v = (c.getValue() as number) ?? 0;
+        cell: ({ row, getValue }) => {
+          const v = (getValue() as number) ?? 0;
+          if (row.original.status === "pending") {
+            return (
+              <span className="num text-xs font-medium text-muted" title="Expected module fee upon verification">
+                {v > 0 ? `${formatLkrPrice(v)} (Expected)` : "—"}
+              </span>
+            );
+          }
           return (
             <span className={`num text-sm font-semibold ${v > 0 ? "text-rose-500" : "text-emerald-500"}`}>
               {v > 0 ? formatLkrPrice(v) : "Settled"}
@@ -473,7 +483,10 @@ export default function StudentsPage() {
             },
           })
         }
-        onRefresh={refetch}
+        onRefresh={() => {
+          refetch();
+          void refreshStudents();
+        }}
       />
 
       <RecordPaymentModal

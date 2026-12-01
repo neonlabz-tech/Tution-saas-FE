@@ -1,16 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
 import {
-  BookOpen,
-  Calendar,
-  CheckCircle2,
   Clock,
-  IdCard,
-  Lock,
   Mail,
-  MapPin,
   Phone,
-  ShieldAlert,
   User,
   UserPlus,
 } from "lucide-react";
@@ -32,8 +25,8 @@ import {
   PasswordRules,
   inputErr,
 } from "@/components/student/AuthParts";
-import { listBatches } from "@/api/batches";
-import { listModules } from "@/api/modules";
+import { studentAuthApi } from "@/lib/studentApi";
+import { vNewPassword } from "@/lib/studentValidation";
 import type { Module } from "@/types";
 
 const ALLOWED_NAV_KEYS = new Set([
@@ -92,18 +85,23 @@ export default function StudentRegisterPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      listBatches().catch(() => []),
-      listModules().catch(() => []),
-    ]).then(([batchList, moduleList]) => {
-      if (!active) return;
-      const bNames = (batchList || [])
-        .filter((b) => b.status === "active" || !b.status)
-        .map((b) => b.name);
-      setBatches(bNames);
-      setModules(moduleList || []);
-      setLoadingOptions(false);
-    });
+    studentAuthApi
+      .getRegistrationOptions()
+      .then((res) => {
+        if (!active) return;
+        const bNames = (res?.batches || [])
+          .filter((b) => b.status === "active" || !b.status)
+          .map((b) => b.name);
+        setBatches(bNames);
+        setModules(res?.modules || []);
+        setLoadingOptions(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setBatches([]);
+        setModules([]);
+        setLoadingOptions(false);
+      });
     return () => {
       active = false;
     };
@@ -141,8 +139,9 @@ export default function StudentRegisterPage() {
     if (!moduleIds || moduleIds.length === 0) {
       errs.moduleIds = "Select at least one module";
     }
-    if (!password || password.length < 8) {
-      errs.password = "Password must be at least 8 characters";
+    const pwErr = vNewPassword(password);
+    if (pwErr) {
+      errs.password = pwErr;
     }
     if (password !== confirmPassword) {
       errs.confirmPassword = "Passwords do not match";

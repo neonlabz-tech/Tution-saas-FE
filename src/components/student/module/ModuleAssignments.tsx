@@ -16,7 +16,7 @@ import { Modal } from "@/components/ui/overlays";
 import { AssignmentBadge } from "@/components/student/badges";
 import { useToast } from "@/components/ui/toast";
 import { downloadAssignmentFile } from "@/lib/studentFiles";
-import { storageApi } from "@/lib/api";
+import { uploadStudentAssignmentFile } from "@/lib/studentApi";
 import type { Assignment, AssignmentStatus } from "@/types/student";
 import { cn, fmtDate, fmtTime, toLocalDT } from "@/lib/utils";
 
@@ -208,7 +208,7 @@ export function ModuleAssignments({
       try {
         let fileUrl = "";
         try {
-          const res = await storageApi.upload(selectedFile, "assignments");
+          const res = await uploadStudentAssignmentFile(selectedFile, "assignments");
           if (res?.url) {
             fileUrl = res.url;
           }
@@ -243,44 +243,46 @@ export function ModuleAssignments({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter assignments">
-        {FILTERS.map((f) => {
-          const count =
-            f.id === "all"
-              ? mergedAssignments.length
-              : mergedAssignments.filter((a) => a.status === f.id).length;
-          const isActive = filter === f.id;
-          const isSubmittedFilter = f.id === "submitted";
+      {mergedAssignments.length > 0 && (
+        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter assignments">
+          {FILTERS.map((f) => {
+            const count =
+              f.id === "all"
+                ? mergedAssignments.length
+                : mergedAssignments.filter((a) => a.status === f.id).length;
+            const isActive = filter === f.id;
+            const isSubmittedFilter = f.id === "submitted";
 
-          return (
-            <button
-              key={f.id}
-              onClick={() => setFilter(f.id)}
-              aria-pressed={isActive}
-              className={cn(
-                "cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-semibold transition",
-                isActive
-                  ? isSubmittedFilter
-                    ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "border-primary bg-primary/10 text-brand"
-                  : "border-line bg-surface text-muted hover:border-primary/40 hover:text-ink"
-              )}
-            >
-              {f.label}{" "}
-              <span
+            return (
+              <button
+                key={f.id}
+                onClick={() => setFilter(f.id)}
+                aria-pressed={isActive}
                 className={cn(
-                  "num ml-1",
-                  isSubmittedFilter && count > 0
-                    ? "font-bold text-emerald-600 dark:text-emerald-400"
-                    : "opacity-70"
+                  "cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-semibold transition",
+                  isActive
+                    ? isSubmittedFilter
+                      ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      : "border-primary bg-primary/10 text-brand"
+                    : "border-line bg-surface text-muted hover:border-primary/40 hover:text-ink"
                 )}
               >
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                {f.label}{" "}
+                <span
+                  className={cn(
+                    "num ml-1",
+                    isSubmittedFilter && count > 0
+                      ? "font-bold text-emerald-600 dark:text-emerald-400"
+                      : "opacity-70"
+                  )}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="space-y-4">
         {shown.map((a) => {

@@ -31,6 +31,7 @@ import StudentOverviewPage from "@/pages/student/StudentOverviewPage";
 import StudentModulesPage from "@/pages/student/StudentModulesPage";
 import StudentModuleDetailPage from "@/pages/student/StudentModuleDetailPage";
 import StudentPaymentsPage from "@/pages/student/StudentPaymentsPage";
+import StudentProfilePage from "@/pages/student/StudentProfilePage";
 import { TeacherRoot, RequireTeacher } from "@/components/teacher/TeacherRoot";
 import { TeacherLayout } from "@/components/teacher/TeacherLayout";
 import { BatchLayout } from "@/components/teacher/BatchLayout";
@@ -162,9 +163,15 @@ function RequireAuth({ children }: { children: ReactNode }) {
   if (!user) {
     return <Navigate to="/login" replace />;
   }
-  // Teachers have their own portal; they never see the admin dashboard.
+  // Only admins and super admins may enter the Admin Dashboard.
   if (user.role === "teacher") {
     return <Navigate to="/teacher" replace />;
+  }
+  if (user.role === "student") {
+    return <Navigate to="/student" replace />;
+  }
+  if (user.role !== "admin" && user.role !== "super_admin") {
+    return <Navigate to="/login" replace />;
   }
   return <>{children}</>;
 }
@@ -241,6 +248,7 @@ export default function App() {
                       <Route path="modules" element={<StudentModulesPage />} />
                       <Route path="modules/:moduleId" element={<StudentModuleDetailPage />} />
                       <Route path="payments" element={<StudentPaymentsPage />} />
+                      <Route path="profile" element={<StudentProfilePage />} />
                     </Route>
                     <Route path="*" element={<Navigate to="/student" replace />} />
                   </Route>

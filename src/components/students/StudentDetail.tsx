@@ -43,15 +43,23 @@ export function StudentDetail({
   const [tab, setTab] = useState<Tab>("overview");
   const toast = useToast();
   const [verifying, setVerifying] = useState(false);
+  const [verifiedSuccess, setVerifiedSuccess] = useState<string | null>(null);
   const { student: s, setStudent, loading, error, refresh } = useStudentDetail(studentId, refreshKey);
 
   const handleVerify = async () => {
-    if (!s) return;
+    if (!s || verifying) return;
     setVerifying(true);
     try {
-      await verifyStudent(s.id);
-      toast.success(`${s.fullName} verified successfully! Student portal access activated.`);
-      refresh();
+      const res = await verifyStudent(s.id);
+      if (res?.student) {
+        setStudent(res.student);
+      } else {
+        setStudent((prev) => (prev ? { ...prev, status: "active" } : prev));
+      }
+      setTab("overview");
+      const msg = `${s.fullName} verified successfully! Student portal access activated.`;
+      setVerifiedSuccess(msg);
+      toast.success(msg);
       onRefresh?.();
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to verify student");
@@ -62,6 +70,7 @@ export function StudentDetail({
 
   useEffect(() => {
     setTab("overview");
+    setVerifiedSuccess(null);
   }, [studentId]);
 
   const moduleMap = useMemo(() => new Map(modulesList.map((m) => [m.id, m])), [modulesList]);
@@ -146,25 +155,33 @@ export function StudentDetail({
             <div className="flex flex-wrap gap-2">
               {s.status === "pending" && (
                 <Button
+                  type="button"
                   size="sm"
                   className="bg-emerald-600 text-white hover:bg-emerald-700"
                   disabled={verifying}
-                  onClick={handleVerify}
+                  onClick={() => void handleVerify()}
                 >
                   <CheckCircle className="h-3.5 w-3.5" />
                   {verifying ? "Verifying…" : "Verify student"}
                 </Button>
               )}
-              <Button size="sm" variant="soft" onClick={() => onEdit(s)}>
+              <Button type="button" size="sm" variant="soft" onClick={() => onEdit(s)}>
                 <Pencil className="h-3.5 w-3.5" /> Edit
               </Button>
-              <Button size="sm" variant="soft" onClick={() => onPay(s)}>
+              <Button type="button" size="sm" variant="soft" onClick={() => onPay(s)}>
                 <CreditCard className="h-3.5 w-3.5" /> Record payment
               </Button>
-              <Button size="sm" variant="dangerSoft" onClick={() => onDelete(s)}>
+              <Button type="button" size="sm" variant="dangerSoft" onClick={() => onDelete(s)}>
                 <Trash2 className="h-3.5 w-3.5" /> Delete
               </Button>
             </div>
+
+            {verifiedSuccess && (
+              <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                <CheckCircle className="h-4 w-4 shrink-0 text-emerald-500" />
+                <span>{verifiedSuccess}</span>
+              </div>
+            )}
 
             <Tabs
               value={tab}
@@ -221,8 +238,12 @@ export function StudentDetail({
                       <p className="num text-sm font-bold text-emerald-500">{formatLkrPrice(s.paidTotal)}</p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-muted">Outstanding</p>
-                      <p className="num text-sm font-bold text-rose-500">{formatLkrPrice(s.outstanding)}</p>
+                      <p className="text-[11px] text-muted">
+                        {s.status === "pending" ? "Expected balance" : "Outstanding"}
+                      </p>
+                      <p className={`num text-sm font-bold ${s.status === "pending" ? "text-muted" : "text-rose-500"}`}>
+                        {formatLkrPrice(s.outstanding)}
+                      </p>
                     </div>
                   </div>
                   <ProgressBar
