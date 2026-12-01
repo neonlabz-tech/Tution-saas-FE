@@ -103,6 +103,17 @@ export interface StudentModule extends Module {
   recordingsCount: number;
 }
 
+export interface StudentNotificationItem {
+  id: string;
+  type: "notice" | "class" | "payment" | "student" | "system" | "attendance";
+  title: string;
+  subtitle: string;
+  link: string;
+  read: boolean;
+  persisted: boolean;
+  createdAt?: string | Date;
+}
+
 export interface StudentPortalData {
   linked: boolean;
   profile: Student | null;
@@ -119,4 +130,5 @@ export interface StudentPortalData {
   instituteName: string;
   attendanceSummary?: StudentAttendanceSummary;
   attendanceRecords?: StudentAttendanceRecord[];
+  notifications?: StudentNotificationItem[];
 }
