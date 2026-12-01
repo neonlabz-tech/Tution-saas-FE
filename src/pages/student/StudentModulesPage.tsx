@@ -33,14 +33,17 @@ export default function StudentModulesPage() {
   };
 
   useEffect(() => {
+    const trimmed = q.trim();
+    const currentQ = params.get("q") ?? "";
+    if (currentQ === trimmed) return;
     const next = new URLSearchParams(params);
-    if (q.trim()) {
-      next.set("q", q.trim());
+    if (trimmed) {
+      next.set("q", trimmed);
     } else {
       next.delete("q");
     }
     setParams(next, { replace: true });
-  }, [q, setParams]);
+  }, [q, params, setParams]);
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();

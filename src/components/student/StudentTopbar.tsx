@@ -1,117 +1,71 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AlertTriangle, Bell, CalendarClock, CheckCheck, ChevronRight, LogOut, Menu, Moon, PanelLeft, Receipt, Sun, Wallet } from "lucide-react";
+import { AlertTriangle, Bell, CalendarClock, CheckCheck, ChevronRight, LogOut, Menu, Moon, PanelLeft, Receipt, Sparkles, Sun, User, UserCheck } from "lucide-react";
 import { Avatar, Badge } from "@/components/ui/primitives";
 import { Dropdown } from "@/components/ui/overlays";
 import { useToast } from "@/components/ui/toast";
 import { useTheme } from "@/hooks/useTheme";
 import { useStudentAuth } from "@/hooks/useStudentAuth";
 import { useStudentData } from "@/hooks/useStudentData";
+import { studentAuthApi } from "@/lib/studentApi";
 import { STUDENT_HOME, STUDENT_NAV } from "@/lib/studentNav";
-import { fmtDate, fmtLKR, fmtTime, toLocalDT, todayISO } from "@/lib/utils";
+import type { StudentNotificationItem } from "@/types/student";
 
-const READ_KEY = "eduflow-student-read-notifs";
-
-function readSet(): Set<string> {
-  try {
-    const raw = localStorage.getItem(READ_KEY);
-    return new Set(raw ? JSON.parse(raw) : []);
-  } catch {
-    return new Set();
+function iconForNotification(type: StudentNotificationItem["type"]) {
+  switch (type) {
+    case "student":
+      return { icon: Sparkles, tone: "bg-indigo-500/10 text-indigo-500" };
+    case "notice":
+      return { icon: AlertTriangle, tone: "bg-rose-500/10 text-rose-500" };
+    case "class":
+      return { icon: CalendarClock, tone: "bg-primary/10 text-brand" };
+    case "payment":
+      return { icon: Receipt, tone: "bg-emerald-500/10 text-emerald-500" };
+    case "attendance":
+      return { icon: UserCheck, tone: "bg-teal-500/10 text-teal-500" };
+    default:
+      return { icon: Bell, tone: "bg-primary/10 text-brand" };
   }
-}
-
-function writeSet(set: Set<string>) {
-  try {
-    localStorage.setItem(READ_KEY, JSON.stringify([...set]));
-  } catch {}
 }
 
 function Notifications() {
   const { data } = useStudentData();
-  const [readIds, setReadIds] = useState<Set<string>>(() => readSet());
+  const [items, setItems] = useState<StudentNotificationItem[]>([]);
+  const [locallyRead, setLocallyRead] = useState<Set<string>>(() => new Set());
 
-  const items = useMemo(() => {
-    const list: { id: string; icon: any; tone: string; title: string; sub: string; to: string }[] = [];
-    if (!data) return list;
-
-    // 1. High-priority batch notices
-    data.notices
-      .filter((n) => n.priority === "high")
-      .slice(0, 3)
-      .forEach((n) =>
-        list.push({
-          id: `notice_${n.id}`,
-          icon: AlertTriangle,
-          tone: "bg-rose-500/10 text-rose-500",
-          title: n.title,
-          sub: `Notice · ${n.batches?.join(", ") || "All batches"}`,
-          to: STUDENT_HOME,
-        })
-      );
-
-    // 2. Upcoming classes today/soon
-    const now = toLocalDT(new Date());
-    const upcoming = data.onlineClasses
-      .filter((c) => c.status === "scheduled" && c.end >= now)
-      .slice(0, 2);
-    upcoming.forEach((next) => {
-      list.push({
-        id: `class_${next.id}`,
-        icon: CalendarClock,
-        tone: "bg-primary/10 text-brand",
-        title: next.title,
-        sub: `${next.start.slice(0, 10) === todayISO() ? "Today" : fmtDate(next.start, false)} · ${fmtTime(next.start)}`,
-        to: `${STUDENT_HOME}/modules/${next.moduleId}?tab=calendar`,
-      });
-    });
-
-    // 3. Overdue fees reminder
-    if (data.paymentSummary.overdue > 0) {
-      list.push({
-        id: `overdue_${data.paymentSummary.overdue}`,
-        icon: Wallet,
-        tone: "bg-amber-500/10 text-amber-500",
-        title: `${fmtLKR(data.paymentSummary.overdue)} payment overdue`,
-        sub: "Please settle pending course fees",
-        to: `${STUDENT_HOME}/payments`,
-      });
+  useEffect(() => {
+    if (data?.notifications) {
+      setItems(data.notifications);
     }
+  }, [data?.notifications]);
 
-    // 4. Confirmed payment receipts
-    data.payments
-      .filter((p) => p.status === "paid")
-      .slice(0, 2)
-      .forEach((p) => {
-        list.push({
-          id: `pay_${p.id}`,
-          icon: Receipt,
-          tone: "bg-emerald-500/10 text-emerald-500",
-          title: `Payment confirmed: ${fmtLKR(p.amount)}`,
-          sub: `Receipt ${p.receiptNo} · ${fmtDate(p.date)}`,
-          to: `${STUDENT_HOME}/payments`,
-        });
-      });
+  const enriched = useMemo(
+    () =>
+      items.map((n) => ({
+        ...n,
+        read: Boolean(n.read || locallyRead.has(n.id)),
+      })),
+    [items, locallyRead],
+  );
 
-    return list;
-  }, [data]);
-
-  const unreadCount = useMemo(() => items.filter((i) => !readIds.has(i.id)).length, [items, readIds]);
+  const unreadCount = useMemo(() => enriched.filter((i) => !i.read).length, [enriched]);
 
   const markAllRead = () => {
-    const updated = new Set(readIds);
-    items.forEach((i) => updated.add(i.id));
-    setReadIds(updated);
-    writeSet(updated);
+    const allIds = new Set(locallyRead);
+    enriched.forEach((i) => allIds.add(i.id));
+    setLocallyRead(allIds);
+    setItems((prev) => prev.map((i) => ({ ...i, read: true })));
+    void studentAuthApi.markAllNotificationsRead().catch(() => {});
   };
 
   const markOneRead = (id: string) => {
-    if (!readIds.has(id)) {
-      const updated = new Set(readIds);
-      updated.add(id);
-      setReadIds(updated);
-      writeSet(updated);
+    if (!locallyRead.has(id)) {
+      const next = new Set(locallyRead);
+      next.add(id);
+      setLocallyRead(next);
     }
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, read: true } : i)));
+    void studentAuthApi.markNotificationRead(id).catch(() => {});
   };
 
   return (
@@ -147,25 +101,27 @@ function Notifications() {
             )}
           </div>
           <div className="max-h-80 overflow-y-auto">
-            {items.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted">You're all caught up.</p>}
-            {items.map((i) => {
-              const isUnread = !readIds.has(i.id);
+            {enriched.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted">You're all caught up.</p>}
+            {enriched.map((i) => {
+              const isUnread = !i.read;
+              const { icon: Icon, tone } = iconForNotification(i.type);
+              const targetTo = i.link && i.link.startsWith("/student") ? i.link : STUDENT_HOME;
               return (
                 <Link
                   key={i.id}
-                  to={i.to}
+                  to={targetTo}
                   onClick={() => {
                     markOneRead(i.id);
                     close();
                   }}
                   className={`flex items-start gap-3 px-4 py-3 transition hover:bg-surface-2 ${isUnread ? "bg-primary/5" : ""}`}
                 >
-                  <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${i.tone}`}>
-                    <i.icon className="h-4 w-4" />
+                  <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+                    <Icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-2 block text-sm font-semibold leading-snug">{i.title}</span>
-                    <span className="mt-0.5 block text-[11px] text-muted">{i.sub}</span>
+                    <span className="mt-0.5 block text-[11px] text-muted">{i.subtitle}</span>
                   </span>
                   {isUnread && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-rose-500" />}
                 </Link>
@@ -237,13 +193,24 @@ export function StudentTopbar({
         >
           {(close) => (
             <div className="p-2">
-              <div className="mb-1 flex items-center gap-3 rounded-xl bg-surface-2 p-3">
+              <Link
+                to="/student/profile"
+                onClick={close}
+                className="mb-1 flex items-center gap-3 rounded-xl bg-surface-2 p-3 transition hover:bg-surface-2/80 hover:ring-1 hover:ring-primary/30"
+              >
                 <Avatar name={name} />
                 <div className="min-w-0 leading-tight">
                   <p className="truncate text-sm font-bold">{name}</p>
                   <p className="truncate text-[11px] text-muted">{account?.email}</p>
                 </div>
-              </div>
+              </Link>
+              <Link
+                to="/student/profile"
+                onClick={close}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface-2"
+              >
+                <User className="h-4 w-4 text-muted" /> Profile & password
+              </Link>
               <button
                 onClick={() => {
                   close();

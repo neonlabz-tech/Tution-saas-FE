@@ -43,7 +43,7 @@ export function Button({
 
 /* ---------- Card ---------- */
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-3xl border border-line bg-surface shadow-card", className)} {...props} />;
+  return <div className={cn("min-w-0 rounded-3xl border border-line bg-surface shadow-card", className)} {...props} />;
 }
 export function CardHeader({ title, subtitle, action, className }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode; className?: string }) {
   return (

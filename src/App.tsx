@@ -30,6 +30,7 @@ import StudentOverviewPage from "@/pages/student/StudentOverviewPage";
 import StudentModulesPage from "@/pages/student/StudentModulesPage";
 import StudentModuleDetailPage from "@/pages/student/StudentModuleDetailPage";
 import StudentPaymentsPage from "@/pages/student/StudentPaymentsPage";
+import StudentProfilePage from "@/pages/student/StudentProfilePage";
 import { TeacherRoot, RequireTeacher } from "@/components/teacher/TeacherRoot";
 import { TeacherLayout } from "@/components/teacher/TeacherLayout";
 import { BatchLayout } from "@/components/teacher/BatchLayout";
@@ -239,6 +240,7 @@ export default function App() {
                       <Route path="modules" element={<StudentModulesPage />} />
                       <Route path="modules/:moduleId" element={<StudentModuleDetailPage />} />
                       <Route path="payments" element={<StudentPaymentsPage />} />
+                      <Route path="profile" element={<StudentProfilePage />} />
                     </Route>
                     <Route path="*" element={<Navigate to="/student" replace />} />
                   </Route>

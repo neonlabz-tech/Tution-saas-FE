@@ -119,7 +119,7 @@ export default function StudentPaymentsPage() {
             <StatCard index={3} label="Overdue" value={fmtLKR(data.paymentSummary.overdue)} icon={AlertTriangle} gradient="from-rose-500 to-pink-500" color="#F43F5E" sub={data.paymentSummary.overdue ? "Please settle soon" : "You're on track"} />
           </div>
 
-          <Card>
+          <Card className="min-w-0 overflow-hidden">
             <CardHeader title="Payment history" subtitle={`${data.payments.length} transaction${data.payments.length === 1 ? "" : "s"}`} />
             <div className="grid gap-3 p-5 sm:grid-cols-[1fr_200px]">
               <SearchInput placeholder="Search description, receipt no. or method…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search payments" />

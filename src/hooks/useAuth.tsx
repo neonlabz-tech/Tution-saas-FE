@@ -20,6 +20,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    const isStudentRoute = typeof window !== "undefined" && window.location.pathname.startsWith("/student");
+    if (isStudentRoute) return;
+
     authApi
       .getConfig()
       .then(setConfig)
@@ -29,6 +32,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const isStudentRoute = typeof window !== "undefined" && window.location.pathname.startsWith("/student");
+    if (isStudentRoute) {
+      setLoading(false);
+      return;
+    }
+
     let active = true;
     authApi
       .me()
