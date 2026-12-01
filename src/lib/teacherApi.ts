@@ -55,9 +55,17 @@ export async function resolveProfile(user: AuthUser): Promise<TeacherProfile> {
     const res = await teachersApi.list({ q: user.email });
     rec = res.data?.find((t) => t.email?.toLowerCase() === user.email.toLowerCase());
   } catch {
-    /* teacher role may not be allowed to list teachers: fall back to the user id */
+    /* teacher role may not be allowed to list teachers */
   }
-  const teacherId = rec?.id ?? user.id;
+  if (!rec) {
+    try {
+      const id = user.teacherId ?? user.id;
+      rec = await teachersApi.get(id);
+    } catch {
+      /* ignore if not found */
+    }
+  }
+  const teacherId = rec?.id ?? user.teacherId ?? user.id;
   return {
     userId: user.id,
     teacherId,

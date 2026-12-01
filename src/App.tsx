@@ -6,6 +6,7 @@ import { AppDataProvider } from "@/hooks/useAppData";
 import { ToastProvider } from "@/components/ui/toast";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import LoginPage from "@/pages/LoginPage";
+import PortalHomePage from "@/pages/PortalHomePage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import OverviewPage from "@/pages/dashboard/OverviewPage";
 import StudentsPage from "@/pages/dashboard/StudentsPage";
@@ -46,6 +47,7 @@ import BatchMarksPage from "@/pages/teacher/BatchMarksPage";
 import TeacherNoticesPage from "@/pages/teacher/TeacherNoticesPage";
 import TeacherPaymentsPage from "@/pages/teacher/TeacherPaymentsPage";
 import PaymentDetailPage from "@/pages/teacher/PaymentDetailPage";
+
 
 class GlobalErrorBoundary extends Component<
   { children: ReactNode },
@@ -137,7 +139,7 @@ export default function App() {
                 <Routes>
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
-                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                  <Route path="/" element={<PortalHomePage />} />
                   <Route
                     path="/dashboard"
                     element={
