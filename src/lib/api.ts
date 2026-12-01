@@ -14,6 +14,7 @@ export interface AuthUser {
   role: UserRole;
   isActive: boolean;
   lastLoginAt: string | null;
+  teacherId?: string | null;
 }
 
 export interface LoginConfigResponse {
