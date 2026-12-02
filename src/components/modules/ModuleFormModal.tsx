@@ -49,15 +49,29 @@ function toFormValues(item: EditableModule | null): Values {
   };
 }
 
+function generateModuleCode(name: string, existingCodes: Set<string>): string {
+  const letters = name.replace(/[^a-zA-Z]/g, "").toUpperCase();
+  if (letters.length < 2) return "";
+  const prefix = letters.slice(0, 3);
+
+  let n = 1;
+  while (existingCodes.has(`${prefix}-${String(n).padStart(3, "0")}`)) {
+    n++;
+  }
+  return `${prefix}-${String(n).padStart(3, "0")}`;
+}
+
 function Inner({
   item,
   teachersProp,
+  existingCodes = [],
   onClose,
   onSaved,
   onSubmittingChange,
 }: {
   item: EditableModule | null;
   teachersProp?: TeacherListItem[];
+  existingCodes?: string[];
   onClose: () => void;
   onSaved?: (saved: ModuleListItem) => void;
   onSubmittingChange: (submitting: boolean) => void;
@@ -65,6 +79,7 @@ function Inner({
   const toast = useToast();
   const [teachers, setTeachers] = useState<TeacherListItem[]>(teachersProp ?? []);
   const [loadingTeachers, setLoadingTeachers] = useState(!teachersProp);
+  const [codeManuallyEdited, setCodeManuallyEdited] = useState(Boolean(item));
   const [batchOptions, setBatchOptions] = useState<string[]>(() => {
     return Array.isArray(item?.batches) ? [...item.batches] : [];
   });
@@ -93,6 +108,7 @@ function Inner({
     handleSubmit,
     reset,
     setError,
+    setValue,
     watch,
     formState: { errors },
   } = useForm<Values>({
@@ -102,7 +118,17 @@ function Inner({
 
   useEffect(() => {
     reset(toFormValues(item));
+    setCodeManuallyEdited(Boolean(item));
   }, [item, reset]);
+
+  const watchedName = watch("name");
+
+  useEffect(() => {
+    if (item || codeManuallyEdited) return;
+    const codeSet = new Set(existingCodes.map((c) => c.trim().toUpperCase()));
+    const nextCode = generateModuleCode(watchedName ?? "", codeSet);
+    setValue("code", nextCode, { shouldValidate: false });
+  }, [item, codeManuallyEdited, watchedName, existingCodes, setValue]);
 
   useEffect(() => {
     if (teachersProp) {
@@ -185,13 +211,29 @@ function Inner({
     }
   };
 
+  const codeReg = register("code");
+
   return (
     <form id="module-form" onSubmit={(e) => void handleSubmit(onSubmit, onInvalid)(e)} className="grid gap-4 sm:grid-cols-2">
-      <Field label="Module code" error={errors.code?.message}>
-        <Input {...register("code")} className="num uppercase" placeholder="MTH-101" />
-      </Field>
       <Field label="Module name" error={errors.name?.message}>
-        <Input {...register("name")} placeholder="Advanced Mathematics" />
+        <Input {...register("name")} placeholder="e.g. Maths, Advanced Mathematics" />
+      </Field>
+      <Field
+        label="Module code"
+        hint={!item ? "Auto-generated · editable" : undefined}
+        error={errors.code?.message}
+      >
+        <Input
+          {...codeReg}
+          onChange={(e) => {
+            void codeReg.onChange(e);
+            if (!item) {
+              setCodeManuallyEdited(e.target.value.trim().length > 0);
+            }
+          }}
+          className="num uppercase"
+          placeholder="MAT-001"
+        />
       </Field>
       <Field label="Description (optional)" error={errors.description?.message} className="sm:col-span-2">
         <Textarea {...register("description")} placeholder="Brief module overview or syllabus (optional)" />
@@ -249,12 +291,14 @@ export function ModuleFormModal({
   open,
   item,
   teachers,
+  existingCodes,
   onClose,
   onSaved,
 }: {
   open: boolean;
   item: EditableModule | null;
   teachers?: TeacherListItem[];
+  existingCodes?: string[];
   onClose: () => void;
   onSaved?: (saved: ModuleListItem) => void;
 }) {
@@ -285,6 +329,7 @@ export function ModuleFormModal({
           key={item?.id ?? "new"}
           item={item}
           teachersProp={teachers}
+          existingCodes={existingCodes}
           onClose={onClose}
           onSaved={onSaved}
           onSubmittingChange={setSubmitting}

@@ -1,8 +1,10 @@
-// Assembles the Student Portal view exclusively from the student-scoped backend endpoint (`GET /student-auth/portal`).
-// Never falls back to admin endpoints or mock student/module/payment/attendance data.
+// Assembles the Student Portal view exclusively from the student-scoped backend endpoint (`GET /student-auth/portal`)
+// and live student resources (`GET /resources`).
 import { describePattern } from "@/data/mock/student";
+import { listResources } from "@/api/resources";
 import { studentRequest } from "@/lib/studentApi";
 import type {
+  Assignment,
   ClassRecording,
   DuePayment,
   PhysicalClass,
@@ -11,6 +13,7 @@ import type {
   StudentNotificationItem,
   StudentPayment,
   StudentPortalData,
+  StudyMaterial,
 } from "@/types/student";
 import type {
   Module,
@@ -129,6 +132,61 @@ export async function getLivePortalData(_account: StudentAccount): Promise<Stude
     )
     .sort((a, b) => (priorityRank[a.priority] ?? 1) - (priorityRank[b.priority] ?? 1) || b.publishDate.localeCompare(a.publishDate));
 
+  // Fetch live student resources (materials + assignments)
+  let liveResources: Awaited<ReturnType<typeof listResources>> = [];
+  try {
+    const fetched = await listResources({ batch: student.batch || undefined }, { asStudent: true });
+    liveResources = fetched.filter(
+      (r) => enrolledIds.has(r.moduleId) && (!student.batch || !r.batch || r.batch === student.batch),
+    );
+  } catch {
+    liveResources = [];
+  }
+
+  const assignments: Assignment[] = liveResources
+    .filter((r) => r.category === "assignment")
+    .map((r) => {
+      const due = r.dueDate || `${toISO(addDays(new Date(), 7))}T23:59`;
+      const sub = r.submission;
+      const status: Assignment["status"] = sub
+        ? "submitted"
+        : due < nowDT
+          ? "overdue"
+          : "pending";
+      return {
+        id: r.id,
+        moduleId: r.moduleId,
+        title: r.title,
+        description: r.description,
+        dueDate: due,
+        status,
+        fileUrl: r.url || undefined,
+        r2Key: r.storageKey || undefined,
+        allowLateSubmission: r.allowLateSubmission ?? true,
+        ...(sub
+          ? {
+              submittedAt: sub.submittedAt.slice(0, 16),
+              submissionType: sub.submissionType,
+              submissionUrl: sub.submissionUrl,
+              submissionFileName: sub.fileName,
+            }
+          : {}),
+      };
+    });
+
+  const materials: StudyMaterial[] = liveResources
+    .filter((r) => r.category === "material")
+    .map((r) => ({
+      id: r.id,
+      moduleId: r.moduleId,
+      name: r.title,
+      description: r.description,
+      fileType: r.kind === "link" ? "link" : (r.fileName?.split(".").pop()?.toLowerCase() ?? "pdf"),
+      sizeKb: r.sizeBytes ? Math.max(1, Math.round(r.sizeBytes / 1024)) : 0,
+      uploadedAt: r.createdAt.slice(0, 10),
+      url: r.url || undefined,
+    }));
+
   const recordings: ClassRecording[] = onlineClasses
     .filter((c) => Boolean((c as { recordingUrl?: string }).recordingUrl))
     .map((c) => {
@@ -147,6 +205,8 @@ export async function getLivePortalData(_account: StudentAccount): Promise<Stude
   const modules: StudentModule[] = myModules.map((m) => {
     const online = onlineClasses.filter((c) => c.moduleId === m.id);
     const physical = physicalClasses.filter((c) => c.moduleId === m.id);
+    const modAssignments = assignments.filter((a) => a.moduleId === m.id);
+    const modMaterials = materials.filter((x) => x.moduleId === m.id);
     const upcoming = [
       ...online.filter((c) => c.status === "scheduled" && c.end >= nowDT).map((c) => ({ kind: "online" as const, start: c.start })),
       ...physical.filter((c) => c.status === "scheduled" && c.end >= nowDT).map((c) => ({ kind: "physical" as const, start: c.start })),
@@ -158,9 +218,9 @@ export async function getLivePortalData(_account: StudentAccount): Promise<Stude
       physicalSchedule: describePattern(physical.slice(0, 1), physical[0]?.location),
       onlineSchedule: describePattern(online.slice(0, 4)),
       nextSession: upcoming[0] ?? null,
-      openAssignments: 0,
-      totalAssignments: 0,
-      materialsCount: 0,
+      openAssignments: modAssignments.filter((a) => a.status === "pending" || a.status === "overdue").length,
+      totalAssignments: modAssignments.length,
+      materialsCount: modMaterials.length,
       recordingsCount: recordings.filter((x) => x.moduleId === m.id).length,
     };
   });
@@ -235,8 +295,8 @@ export async function getLivePortalData(_account: StudentAccount): Promise<Stude
     onlineClasses,
     physicalClasses,
     notices,
-    assignments: [],
-    materials: [],
+    assignments,
+    materials,
     recordings,
     payments,
     dues,

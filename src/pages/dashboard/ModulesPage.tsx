@@ -761,6 +761,7 @@ export default function ModulesPage() {
         open={form.open}
         item={form.item}
         teachers={teachers}
+        existingCodes={modules.map((m) => m.code)}
         onClose={() => setForm((f) => ({ ...f, open: false }))}
         onSaved={(saved) => {
           refetch();

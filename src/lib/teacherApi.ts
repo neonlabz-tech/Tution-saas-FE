@@ -115,56 +115,55 @@ export async function listBatchStudents(a: Actor, batch: TeacherBatch): Promise<
 }
 
 /* ------------------------------------------------------------------ classes */
-const PHYS_HOURS = [9, 11, 14, 16];
-const LOCATIONS = ["Hall A", "Room 204", "Computer Lab 3", "Room 108", "Language Lab", "Physics Lab"];
-
 function isUpcomingEnd(end: string, now: Date): boolean {
   const endMs = new Date(end).getTime();
   return Number.isNaN(endMs) ? end >= toLocalDT(now) : endMs >= now.getTime();
 }
 
-function physicalFor(batches: TeacherBatch[]): TeacherClass[] {
-  const out: TeacherClass[] = [];
-  batches.forEach((b, i) => {
-    const dow = i % 2 === 0 ? 6 : 0;
-    const hour = PHYS_HOURS[Math.floor(i / 2) % PHYS_HOURS.length];
-    for (let d = 0; d <= 49; d++) {
-      const day = addDays(new Date(), d);
-      if (day.getDay() !== dow) continue;
-      const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, 0);
-      const end = new Date(start.getTime() + 120 * 60000);
-      out.push({
-        id: `phy_${b.id}_${toISO(day)}`,
-        kind: "physical",
-        title: `${b.moduleName} (on-site)`,
-        moduleId: b.moduleId,
+export async function loadClasses(a: Actor, profile: TeacherProfile, batches: TeacherBatch[]): Promise<TeacherClass[]> {
+  const byId = new Map(batches.map((b) => [b.id, b]));
+  const store = loadStore(a.teacherId);
+  const uniqueModuleIds = [...new Set(batches.map((b) => b.moduleId))];
+
+  const [byTeacher, ...byModuleLists] = await Promise.all([
+    listOnlineClasses({ teacherId: profile.teacherId }).catch(() => []),
+    ...uniqueModuleIds.map((moduleId) => listOnlineClasses({ moduleId }).catch(() => [])),
+  ]);
+
+  const deduped = new Map<string, Awaited<ReturnType<typeof listOnlineClasses>>[number]>();
+  for (const item of [...byTeacher, ...byModuleLists.flat()]) {
+    if (!deduped.has(item.id)) deduped.set(item.id, item);
+  }
+
+  const realClasses = Array.from(deduped.values()).flatMap((c): TeacherClass[] => {
+    const b = byId.get(makeBatchId(c.moduleId, c.batch));
+    const matchesTeacher = c.teacherId === profile.teacherId || c.teacher?.id === profile.teacherId;
+    if (!b && !matchesTeacher) return [];
+    if (!b) return []; // class for a batch the teacher doesn't manage → never shown
+
+    const kind = c.classType === "physical" || (!c.link && Boolean(c.hall)) ? "physical" : "online";
+    return [
+      {
+        id: c.id,
+        kind,
+        title: c.title,
+        moduleId: c.moduleId,
         moduleName: b.moduleName,
         moduleCode: b.moduleCode,
         batchId: b.id,
         batch: b.batch,
-        start: toLocalDT(start),
-        end: toLocalDT(end),
-        status: "scheduled",
-        location: LOCATIONS[i % LOCATIONS.length],
-      });
-    }
+        start: c.start,
+        end: c.end,
+        status: c.status,
+        link: c.link || undefined,
+        location: c.hall || undefined,
+      },
+    ];
   });
-  return out;
-}
 
-export async function loadClasses(a: Actor, profile: TeacherProfile, batches: TeacherBatch[]): Promise<TeacherClass[]> {
-  const byId = new Map(batches.map((b) => [b.id, b]));
-  const store = loadStore(a.teacherId);
-  const online = (await listOnlineClasses({ teacherId: profile.teacherId }))
-    .filter((c) => c.teacherId === profile.teacherId || c.teacher?.id === profile.teacherId)
-    .flatMap((c): TeacherClass[] => {
-      const b = byId.get(makeBatchId(c.moduleId, c.batch));
-      if (!b) return []; // class for a batch the teacher doesn't manage → never shown
-      return [{ id: c.id, kind: "online", title: c.title, moduleId: c.moduleId, moduleName: b.moduleName, moduleCode: b.moduleCode, batchId: b.id, batch: b.batch, start: c.start, end: c.end, status: c.status, link: c.link }];
-    });
   const nowDate = new Date();
   const now = toLocalDT(nowDate);
-  return [...online, ...physicalFor(batches)]
+  return realClasses
     .map((c): TeacherClass => {
       const ch = store.classChanges[c.id];
       if (ch) return { ...c, status: ch.status, reason: ch.reason, originalStart: ch.originalStart, originalEnd: ch.originalEnd };
@@ -182,9 +181,7 @@ export async function changeClass(a: Actor, cls: TeacherClass, input: ClassChang
   const reason = validateReason(input.reason);
   if (input.type === "postpone") validateReschedule(cls, input.start, input.end);
 
-  if (cls.kind === "online") {
-    await updateOnlineClass(cls.id, input.type === "cancel" ? { status: "cancelled" } : { start: input.start, end: input.end });
-  }
+  await updateOnlineClass(cls.id, input.type === "cancel" ? { status: "cancelled" } : { start: input.start, end: input.end });
   const store = loadStore(a.teacherId);
   const prev = store.classChanges[cls.id];
   const originalStart = prev?.originalStart ?? cls.start;

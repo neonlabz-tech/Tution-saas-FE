@@ -37,9 +37,10 @@ export interface Assignment {
   submissionType?: "drive" | "file";
   submissionUrl?: string; // Submitted Google Drive link or R2 file URL
   submissionFileName?: string;
+  allowLateSubmission?: boolean;
 }
 
-export type MaterialFileType = "pdf" | "csv" | "txt";
+export type MaterialFileType = "pdf" | "csv" | "txt" | "link" | (string & {});
 export interface StudyMaterial {
   id: string;
   moduleId: string;

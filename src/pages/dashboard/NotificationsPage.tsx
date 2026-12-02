@@ -383,33 +383,35 @@ export default function NotificationsPage() {
             ]}
           />
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <SearchInput
               placeholder="Search notifications…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-56"
+              className="w-full sm:w-56"
             />
-            <div className="w-36">
-              <Select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-                aria-label="Filter status"
-              >
-                <option value="all">All Status</option>
-                <option value="unread">Unread Only</option>
-                <option value="read">Read Only</option>
-              </Select>
-            </div>
-            <div className="w-36">
-              <Select
-                value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}
-                aria-label="Sort order"
-              >
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
-              </Select>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+              <div className="w-full sm:w-36">
+                <Select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+                  aria-label="Filter status"
+                >
+                  <option value="all">All Status</option>
+                  <option value="unread">Unread Only</option>
+                  <option value="read">Read Only</option>
+                </Select>
+              </div>
+              <div className="w-full sm:w-36">
+                <Select
+                  value={sortOrder}
+                  onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}
+                  aria-label="Sort order"
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                </Select>
+              </div>
             </div>
           </div>
         </div>
