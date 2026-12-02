@@ -115,6 +115,11 @@ export async function listBatchStudents(a: Actor, batch: TeacherBatch): Promise<
 }
 
 /* ------------------------------------------------------------------ classes */
+function isUpcomingEnd(end: string, now: Date): boolean {
+  const endMs = new Date(end).getTime();
+  return Number.isNaN(endMs) ? end >= toLocalDT(now) : endMs >= now.getTime();
+}
+
 export async function loadClasses(a: Actor, profile: TeacherProfile, batches: TeacherBatch[]): Promise<TeacherClass[]> {
   const byId = new Map(batches.map((b) => [b.id, b]));
   const store = loadStore(a.teacherId);
@@ -156,7 +161,8 @@ export async function loadClasses(a: Actor, profile: TeacherProfile, batches: Te
     ];
   });
 
-  const now = toLocalDT(new Date());
+  const nowDate = new Date();
+  const now = toLocalDT(nowDate);
   return realClasses
     .map((c): TeacherClass => {
       const ch = store.classChanges[c.id];
@@ -164,6 +170,7 @@ export async function loadClasses(a: Actor, profile: TeacherProfile, batches: Te
       if (c.status === "scheduled" && c.end < now) return { ...c, status: "completed" };
       return c;
     })
+    .filter((c) => c.status !== "completed" && isUpcomingEnd(c.end, nowDate))
     .sort((x, y) => x.start.localeCompare(y.start));
 }
 

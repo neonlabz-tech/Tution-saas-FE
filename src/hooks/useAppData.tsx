@@ -15,7 +15,7 @@ import { createStudent, deleteStudent as deleteStudentApi, listStudents, updateS
 import { makeRef, todayISO, uid } from "@/lib/utils";
 
 type SaveStudent = Omit<Student, "id" | "ref">;
-type SaveTeacher = Omit<Teacher, "id">;
+type SaveTeacher = Omit<Teacher, "id"> & { password?: string };
 type SaveModule = Omit<Module, "id">;
 
 interface PaymentInput {

@@ -69,74 +69,183 @@ export function downloadSampleMaterial(name: string, description: string) {
   pdf.save(`${safe(name)}.pdf`);
 }
 
-export function downloadSalaryReceipt(p: SalaryPayment, t: TeacherProfile, instituteName: string) {
+export function downloadSalaryReceipt(
+  p: SalaryPayment & { receiptNo?: string },
+  t: TeacherProfile,
+  instituteName: string,
+) {
   if (p.status !== "paid" || !p.paymentDate) throw new Error("A receipt is only available for paid salaries.");
   const pdf = new jsPDF({ unit: "mm", format: "a5" });
   const W = pdf.internal.pageSize.getWidth();
   const H = pdf.internal.pageSize.getHeight();
   const m = 14;
-  pdf.setFillColor(79, 70, 229);
-  pdf.rect(0, 0, W, 34, "F");
+  const cw = W - m * 2;
+  const receiptNumber = p.receiptNo || p.reference || p.id;
+  const showExtraRef = Boolean(p.reference && p.receiptNo && p.reference !== p.receiptNo);
+
+  // Header Banner (EduFlow Purple)
+  pdf.setFillColor(125, 65, 171);
+  pdf.rect(0, 0, W, 38, "F");
   pdf.setTextColor(255, 255, 255);
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(18);
   pdf.text("EduFlow", m, 15);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(9);
-  pdf.text(instituteName, m, 21);
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(11);
-  pdf.text("SALARY PAYMENT RECEIPT", W - m, 15, { align: "right" });
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9);
-  pdf.text(p.reference, W - m, 21, { align: "right" });
+  pdf.setTextColor(237, 228, 247);
+  pdf.text(instituteName, m, 21.5);
 
-  const row = (label: string, value: string, y: number, bold = false) => {
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(10.5);
+  pdf.text("SALARY PAYMENT RECEIPT", W - m, 14, { align: "right" });
+  if (receiptNumber) {
     pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(9);
-    pdf.setTextColor(100, 116, 139);
-    pdf.text(label, m, y);
-    pdf.setTextColor(17, 24, 39);
-    pdf.setFont("helvetica", bold ? "bold" : "normal");
-    pdf.text(value, W - m, y, { align: "right", maxWidth: W - m * 2 - 38 });
-  };
-  let y = 46;
-  row("Paid to", t.fullName, y, true);
-  row("Employee no.", t.employeeNo, (y += 7));
-  row("Teacher ID", t.teacherId, (y += 7));
-  row("Email", t.email, (y += 7));
-  row("Pay period", new Date(`${p.period}-01T00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" }), (y += 7));
-  row("Payment date", fmtDate(p.paymentDate), (y += 7));
-  row("Method", p.method, (y += 7));
-  row("Reference no.", p.reference, (y += 7));
-  row("Description", p.description, (y += 7));
+    pdf.setFontSize(8.5);
+    pdf.setTextColor(237, 228, 247);
+    pdf.text(`No: ${receiptNumber}`, W - m, 20.5, { align: "right" });
+  }
 
-  y += 6;
-  pdf.setDrawColor(226, 232, 240);
-  pdf.line(m, y, W - m, y);
-  y += 7;
-  row("Basic salary", fmtLKR(p.basic), y);
-  row("Allowances", fmtLKR(p.allowances), (y += 7));
-  row("Deductions", `- ${fmtLKR(p.deductions)}`, (y += 7));
-  y += 4;
-  pdf.line(m, y, W - m, y);
-  y += 9;
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(11);
-  pdf.setTextColor(17, 24, 39);
-  pdf.text("Net amount paid", m, y);
-  pdf.setFontSize(15);
-  pdf.setTextColor(79, 70, 229);
-  pdf.text(fmtLKR(p.net), W - m, y, { align: "right" });
-  y += 10;
+  // PAID status pill in header
   pdf.setFillColor(209, 250, 229);
-  pdf.roundedRect(m, y - 5, 30, 8, 2, 2, "F");
+  pdf.roundedRect(W - m - 22, 24.5, 22, 6.5, 2, 2, "F");
   pdf.setTextColor(4, 120, 87);
-  pdf.setFontSize(9);
-  pdf.text("PAID", m + 15, y, { align: "center" });
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(7.5);
+  pdf.text("PAID", W - m - 11, 29, { align: "center" });
+
+  // Two-column info cards
+  const cardY = 46;
+  const cardGap = 4;
+  const cardW = (cw - cardGap) / 2;
+  const cardH = showExtraRef ? 37 : 32;
+
+  pdf.setFillColor(248, 250, 252);
+  pdf.setDrawColor(226, 232, 240);
+  pdf.roundedRect(m, cardY, cardW, cardH, 2.5, 2.5, "FD");
+  pdf.roundedRect(m + cardW + cardGap, cardY, cardW, cardH, 2.5, 2.5, "FD");
+
+  // Left Card: PAID TO
+  const leftX = m + 4;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(7.5);
+  pdf.setTextColor(100, 116, 139);
+  pdf.text("PAID TO", leftX, cardY + 6.5);
+
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(10.5);
+  pdf.setTextColor(17, 24, 39);
+  pdf.text(t.fullName, leftX, cardY + 13.5, { maxWidth: cardW - 8 });
+
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8.5);
+  pdf.setTextColor(71, 85, 105);
+  pdf.text(`Teacher ID: ${t.teacherId}`, leftX, cardY + 20.5);
+  if (t.specialization) {
+    pdf.setFontSize(8);
+    pdf.setTextColor(100, 116, 139);
+    pdf.text(t.specialization, leftX, cardY + 26.5, { maxWidth: cardW - 8 });
+  }
+
+  // Right Card: PAYMENT DETAILS
+  const rightX = m + cardW + cardGap + 4;
+  const rightEnd = W - m - 4;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(7.5);
+  pdf.setTextColor(100, 116, 139);
+  pdf.text("PAYMENT DETAILS", rightX, cardY + 6.5);
+
+  const detailRow = (label: string, value: string, ry: number) => {
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(8);
+    pdf.setTextColor(100, 116, 139);
+    pdf.text(label, rightX, ry);
+    pdf.setFont("helvetica", "bold");
+    pdf.setTextColor(17, 24, 39);
+    pdf.text(value, rightEnd, ry, { align: "right", maxWidth: cardW - 22 });
+  };
+
+  const payPeriod = new Date(`${p.period}-01T00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  detailRow("Period:", payPeriod, cardY + 13.5);
+  detailRow("Paid on:", fmtDate(p.paymentDate), cardY + 19.5);
+  detailRow("Method:", p.method, cardY + 25.5);
+  if (showExtraRef) {
+    detailRow("Ref:", p.reference, cardY + 31.5);
+  }
+
+  // Earnings & Deductions Table
+  let y = cardY + cardH + 11;
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(8);
+  pdf.setTextColor(100, 116, 139);
+  pdf.text("EARNINGS & DEDUCTIONS", m, y);
+
+  y += 3;
+  pdf.setFillColor(241, 245, 249);
+  pdf.rect(m, y, cw, 8, "F");
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(8.5);
+  pdf.setTextColor(51, 65, 85);
+  pdf.text("Description", m + 3.5, y + 5.3);
+  pdf.text("Amount", W - m - 3.5, y + 5.3, { align: "right" });
+
+  y += 8;
+  const lineItem = (label: string, amountText: string, tone: "normal" | "deduction" = "normal") => {
+    y += 8.5;
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(17, 24, 39);
+    pdf.text(label, m + 3.5, y - 2.5);
+    pdf.setFont("helvetica", "bold");
+    if (tone === "deduction" && p.deductions > 0) {
+      pdf.setTextColor(190, 18, 60);
+    } else if (tone === "deduction") {
+      pdf.setTextColor(100, 116, 139);
+    } else {
+      pdf.setTextColor(17, 24, 39);
+    }
+    pdf.text(amountText, W - m - 3.5, y - 2.5, { align: "right" });
+    pdf.setDrawColor(226, 232, 240);
+    pdf.line(m, y, W - m, y);
+  };
+
+  lineItem("Basic Salary", fmtLKR(p.basic));
+  lineItem("Allowances", fmtLKR(p.allowances));
+  lineItem("Deductions", `- ${fmtLKR(p.deductions)}`, "deduction");
+
+  if (p.description) {
+    y += 6.5;
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(8);
+    pdf.setTextColor(100, 116, 139);
+    const noteLines = pdf.splitTextToSize(`Note: ${p.description}`, cw) as string[];
+    pdf.text(noteLines, m, y);
+    y += (noteLines.length - 1) * 4;
+  }
+
+  // Highlighted Net Pay Summary Box
+  y += 8;
+  pdf.setFillColor(245, 240, 255);
+  pdf.setDrawColor(216, 180, 254);
+  pdf.roundedRect(m, y, cw, 14, 2.5, 2.5, "FD");
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(9.5);
+  pdf.setTextColor(17, 24, 39);
+  pdf.text("NET AMOUNT PAID", m + 5, y + 8.7);
+  pdf.setFontSize(14);
+  pdf.setTextColor(125, 65, 171);
+  pdf.text(fmtLKR(p.net), W - m - 5, y + 9.2, { align: "right" });
+
+  // Footer
+  pdf.setDrawColor(226, 232, 240);
+  pdf.line(m, H - 15, W - m, H - 15);
   pdf.setFont("helvetica", "normal");
   pdf.setTextColor(100, 116, 139);
-  pdf.setFontSize(8);
-  pdf.text("This is a computer-generated receipt and does not require a signature.", W / 2, H - 10, { align: "center" });
-  pdf.save(`${p.reference}.pdf`);
+  pdf.setFontSize(7.5);
+  pdf.text("This is a computer-generated receipt and does not require a signature.", m, H - 9.5);
+  pdf.setFont("helvetica", "bold");
+  pdf.setTextColor(125, 65, 171);
+  pdf.text("EduFlow LMS", W - m, H - 9.5, { align: "right" });
+
+  pdf.save(`${receiptNumber || p.id || "salary-receipt"}.pdf`);
 }

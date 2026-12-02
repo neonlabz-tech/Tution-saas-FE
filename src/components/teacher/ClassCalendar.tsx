@@ -44,7 +44,17 @@ export function ClassCalendar({ classes, showFilter = true }: { classes: Teacher
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const visible = useMemo(() => (batchId === "all" ? classes : classes.filter((c) => c.batchId === batchId)), [classes, batchId]);
+  const visible = useMemo(() => {
+    const nowDate = new Date();
+    const nowDT = toLocalDT(nowDate);
+    const nowMs = nowDate.getTime();
+    return classes.filter((c) => {
+      if (batchId !== "all" && c.batchId !== batchId) return false;
+      if (c.status === "completed") return false;
+      const endMs = new Date(c.end).getTime();
+      return Number.isNaN(endMs) ? c.end >= nowDT : endMs >= nowMs;
+    });
+  }, [classes, batchId]);
   const open = classes.find((c) => c.id === openId) ?? null;
   const events = useMemo(
     () =>
@@ -125,7 +135,7 @@ export function ClassCalendar({ classes, showFilter = true }: { classes: Teacher
           slotMinTime="07:00:00"
           slotMaxTime="21:00:00"
           firstDay={1}
-          noEventsText="No classes scheduled"
+          noEventsText="No upcoming classes scheduled"
           eventTimeFormat={{ hour: "numeric", minute: "2-digit", meridiem: "short" }}
         />
       </Card>

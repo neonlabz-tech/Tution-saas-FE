@@ -159,7 +159,10 @@ export interface DeleteTeacherResponse {
   deletedClassesCount: number;
 }
 
-export type TeacherPayload = Omit<Teacher, "id"> & { moduleIds: string[] };
+export type TeacherPayload = Omit<Teacher, "id"> & {
+  moduleIds: string[];
+  password?: string;
+};
 
 const TOKEN_KEY = "eduflow_access_token";
 const SESSION_TOKEN_KEY = "eduflow_session_token";

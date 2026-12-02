@@ -592,6 +592,7 @@ export default function BatchMaterialsPage() {
                 <span className="truncate">{file ? file.name : (form.item?.fileName ?? "Choose a file…")}</span>
                 <input
                   type="file"
+                  accept={ALLOWED_MATERIAL_EXT.map((ext) => `.${ext}`).join(",")}
                   aria-label="Resource file"
                   className="sr-only"
                   onChange={(e) => setFile(e.target.files?.[0] ?? null)}

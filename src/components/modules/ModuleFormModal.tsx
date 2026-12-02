@@ -13,9 +13,9 @@ import { applyApiValidationErrors, teachersApi, type TeacherListItem } from "@/l
 const schema = z.object({
   code: z.string().trim().min(3, "e.g. MTH-101"),
   name: z.string().trim().min(3, "Enter module name"),
-  description: z.string().trim().min(10, "Add a short description"),
+  description: z.string().trim().optional().default(""),
   fee: z.number({ message: "Enter a fee" }).min(1000, "Minimum LKR 1,000"),
-  duration: z.string().trim().min(2, "e.g. 6 months"),
+  duration: z.string().trim().optional().default(""),
   teacherId: z.string(),
   batches: z.array(z.string()).min(1, "Assign at least one batch"),
   status: z.enum(["active", "upcoming", "archived"]).optional().default("active"),
@@ -31,7 +31,7 @@ function toFormValues(item: EditableModule | null): Values {
       name: "",
       description: "",
       fee: 50000,
-      duration: "6 months",
+      duration: "",
       teacherId: "",
       batches: [],
       status: "active",
@@ -49,15 +49,29 @@ function toFormValues(item: EditableModule | null): Values {
   };
 }
 
+function generateModuleCode(name: string, existingCodes: Set<string>): string {
+  const letters = name.replace(/[^a-zA-Z]/g, "").toUpperCase();
+  if (letters.length < 2) return "";
+  const prefix = letters.slice(0, 3);
+
+  let n = 1;
+  while (existingCodes.has(`${prefix}-${String(n).padStart(3, "0")}`)) {
+    n++;
+  }
+  return `${prefix}-${String(n).padStart(3, "0")}`;
+}
+
 function Inner({
   item,
   teachersProp,
+  existingCodes = [],
   onClose,
   onSaved,
   onSubmittingChange,
 }: {
   item: EditableModule | null;
   teachersProp?: TeacherListItem[];
+  existingCodes?: string[];
   onClose: () => void;
   onSaved?: (saved: ModuleListItem) => void;
   onSubmittingChange: (submitting: boolean) => void;
@@ -65,6 +79,7 @@ function Inner({
   const toast = useToast();
   const [teachers, setTeachers] = useState<TeacherListItem[]>(teachersProp ?? []);
   const [loadingTeachers, setLoadingTeachers] = useState(!teachersProp);
+  const [codeManuallyEdited, setCodeManuallyEdited] = useState(Boolean(item));
   const [batchOptions, setBatchOptions] = useState<string[]>(() => {
     return Array.isArray(item?.batches) ? [...item.batches] : [];
   });
@@ -93,6 +108,8 @@ function Inner({
     handleSubmit,
     reset,
     setError,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -101,7 +118,17 @@ function Inner({
 
   useEffect(() => {
     reset(toFormValues(item));
+    setCodeManuallyEdited(Boolean(item));
   }, [item, reset]);
+
+  const watchedName = watch("name");
+
+  useEffect(() => {
+    if (item || codeManuallyEdited) return;
+    const codeSet = new Set(existingCodes.map((c) => c.trim().toUpperCase()));
+    const nextCode = generateModuleCode(watchedName ?? "", codeSet);
+    setValue("code", nextCode, { shouldValidate: false });
+  }, [item, codeManuallyEdited, watchedName, existingCodes, setValue]);
 
   useEffect(() => {
     if (teachersProp) {
@@ -131,9 +158,9 @@ function Inner({
     const base = {
       code: v.code.trim().toUpperCase(),
       name: v.name.trim(),
-      description: v.description.trim(),
+      description: (v.description ?? "").trim(),
       fee: v.fee,
-      duration: v.duration.trim(),
+      duration: (v.duration ?? "").trim(),
       batches: v.batches,
       status: item?.status ?? v.status ?? "active",
     };
@@ -184,16 +211,32 @@ function Inner({
     }
   };
 
+  const codeReg = register("code");
+
   return (
     <form id="module-form" onSubmit={(e) => void handleSubmit(onSubmit, onInvalid)(e)} className="grid gap-4 sm:grid-cols-2">
-      <Field label="Module code" error={errors.code?.message}>
-        <Input {...register("code")} className="num uppercase" placeholder="MTH-101" />
-      </Field>
       <Field label="Module name" error={errors.name?.message}>
-        <Input {...register("name")} placeholder="Advanced Mathematics" />
+        <Input {...register("name")} placeholder="e.g. Maths, Advanced Mathematics" />
       </Field>
-      <Field label="Description" error={errors.description?.message} className="sm:col-span-2">
-        <Textarea {...register("description")} />
+      <Field
+        label="Module code"
+        hint={!item ? "Auto-generated · editable" : undefined}
+        error={errors.code?.message}
+      >
+        <Input
+          {...codeReg}
+          onChange={(e) => {
+            void codeReg.onChange(e);
+            if (!item) {
+              setCodeManuallyEdited(e.target.value.trim().length > 0);
+            }
+          }}
+          className="num uppercase"
+          placeholder="MAT-001"
+        />
+      </Field>
+      <Field label="Description (optional)" error={errors.description?.message} className="sm:col-span-2">
+        <Textarea {...register("description")} placeholder="Brief module overview or syllabus (optional)" />
       </Field>
       <Field label="Fee (LKR)" error={errors.fee?.message}>
         <Input
@@ -207,8 +250,8 @@ function Inner({
           className="num"
         />
       </Field>
-      <Field label="Duration" error={errors.duration?.message}>
-        <Input {...register("duration")} />
+      <Field label="Duration (optional)" error={errors.duration?.message}>
+        <Input {...register("duration")} placeholder="e.g. 6 months" />
       </Field>
       <Field label="Teacher" error={errors.teacherId?.message} className="sm:col-span-2">
         {loadingTeachers ? (
@@ -248,12 +291,14 @@ export function ModuleFormModal({
   open,
   item,
   teachers,
+  existingCodes,
   onClose,
   onSaved,
 }: {
   open: boolean;
   item: EditableModule | null;
   teachers?: TeacherListItem[];
+  existingCodes?: string[];
   onClose: () => void;
   onSaved?: (saved: ModuleListItem) => void;
 }) {
@@ -284,6 +329,7 @@ export function ModuleFormModal({
           key={item?.id ?? "new"}
           item={item}
           teachersProp={teachers}
+          existingCodes={existingCodes}
           onClose={onClose}
           onSaved={onSaved}
           onSubmittingChange={setSubmitting}
