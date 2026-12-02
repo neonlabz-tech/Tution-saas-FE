@@ -1,5 +1,6 @@
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 import type { ApiErrorDetail, AttendanceRecord, AttendanceStatus, Module, ModuleStatus, Notice, NoticeState, OnlineClass, Teacher } from "@/types";
+import { triggerPresignedFileDownload } from "@/lib/utils";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL
   ? import.meta.env.VITE_API_BASE_URL.replace(/\/+$/, "")
@@ -710,6 +711,10 @@ export const teachersApi = {
     return request<TeacherProfileResponse>(`/teachers/${encodeURIComponent(id)}`);
   },
 
+  me() {
+    return request<TeacherProfileResponse>("/teachers/me");
+  },
+
   create(payload: TeacherPayload) {
     return request<TeacherProfileResponse>("/teachers", {
       method: "POST",
@@ -898,14 +903,7 @@ export const noticesApi = {
       const url = json.data?.url ?? json.url;
       const fileName = json.data?.fileName ?? json.fileName ?? fallbackFileName;
       if (!url) throw new ApiError(500, "Download URL missing in server response");
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      a.target = "_blank";
-      a.rel = "noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      await triggerPresignedFileDownload(url, fileName);
       return;
     }
 

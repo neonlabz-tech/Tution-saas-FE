@@ -41,7 +41,7 @@ export function TeacherPortalProvider({ children }: { children: ReactNode }) {
     (async () => {
       const p = await resolveProfile(user);
       const b = await loadBatches(p);
-      const a = makeActor(p.teacherId, user.id, b);
+      const a = makeActor(p.teacherId, user.id, b, p.batches ?? []);
       const c = await loadClasses(a, p, b);
       if (!active) return;
       setProfile(p);
@@ -55,7 +55,10 @@ export function TeacherPortalProvider({ children }: { children: ReactNode }) {
     };
   }, [user, isTeacher, tick]);
 
-  const actor = useMemo(() => (profile && user ? makeActor(profile.teacherId, user.id, batches) : null), [profile, user, batches]);
+  const actor = useMemo(
+    () => (profile && user ? makeActor(profile.teacherId, user.id, batches, profile.batches ?? []) : null),
+    [profile, user, batches],
+  );
   const reload = useCallback(() => setTick((t) => t + 1), []);
   const patchClass = useCallback((c: TeacherClass) => setClasses((prev) => prev.map((x) => (x.id === c.id ? c : x))), []);
   const value = useMemo(

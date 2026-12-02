@@ -2,6 +2,7 @@
 import type { Module } from "@/types";
 import type { StudentAccount, StudentNotificationItem, StudentPortalData } from "@/types/student";
 import { getLivePortalData } from "@/lib/studentPortal";
+import { triggerPresignedFileDownload } from "@/lib/utils";
 
 export const PASSWORD_MIN_LENGTH = 8;
 
@@ -161,14 +162,7 @@ export async function downloadStudentNoticeAttachment(
     const url = json.data?.url ?? json.url;
     const fileName = json.data?.fileName ?? json.fileName ?? fallbackFileName;
     if (!url) throw new Error("Download URL missing in server response");
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    a.target = "_blank";
-    a.rel = "noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    await triggerPresignedFileDownload(url, fileName);
     return;
   }
 

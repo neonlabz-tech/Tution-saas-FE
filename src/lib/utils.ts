@@ -170,6 +170,58 @@ export function isNoticeExpired(
   return now.getTime() >= getNoticeExpiryDate(notice).getTime();
 }
 
+export interface NotificationExcelAttachment {
+  noticeId: string;
+  fileName: string;
+  size?: number;
+}
+
+const EXCEL_NOTICE_EXT_RE = /\.(xlsx?|csv)$/i;
+
+export function getExcelNoticeAttachment(item: {
+  type?: string;
+  metadata?: Record<string, unknown>;
+}): NotificationExcelAttachment | null {
+  if (item.type !== "notice" || !item.metadata) return null;
+  const noticeId = typeof item.metadata.noticeId === "string" ? item.metadata.noticeId : null;
+  const att = item.metadata.attachment as { fileName?: unknown; size?: unknown } | null | undefined;
+  if (!noticeId || !att || typeof att.fileName !== "string") return null;
+  if (!EXCEL_NOTICE_EXT_RE.test(att.fileName)) return null;
+  return {
+    noticeId,
+    fileName: att.fileName,
+    size: typeof att.size === "number" ? att.size : undefined,
+  };
+}
+
+export async function triggerPresignedFileDownload(url: string, fileName: string): Promise<void> {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  try {
+    const res = await fetch(url);
+    if (res.ok) {
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      return;
+    }
+  } catch {
+    /* Fall back to hidden iframe when cross-origin storage blocks fetch CORS */
+  }
+
+  const iframe = document.createElement("iframe");
+  iframe.style.display = "none";
+  iframe.setAttribute("aria-hidden", "true");
+  iframe.src = url;
+  document.body.appendChild(iframe);
+  window.setTimeout(() => iframe.remove(), 60_000);
+}
+
 export function downloadDataUrl(url: string, filename: string) {
   const a = document.createElement("a");
   a.href = url;

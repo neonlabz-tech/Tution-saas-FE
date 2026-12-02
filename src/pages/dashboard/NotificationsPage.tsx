@@ -8,7 +8,9 @@ import {
   Check,
   CheckCheck,
   ClipboardCheck,
+  Download,
   ExternalLink,
+  FileSpreadsheet,
   GraduationCap,
   Mail,
   MailOpen,
@@ -33,7 +35,8 @@ import {
 import { ConfirmDialog } from "@/components/ui/overlays";
 import { useToast } from "@/components/ui/toast";
 import { useNotifications } from "@/hooks/useNotifications";
-import { cn, fmtNotificationDateTime } from "@/lib/utils";
+import { noticesApi } from "@/lib/api";
+import { cn, fmtNotificationDateTime, getExcelNoticeAttachment } from "@/lib/utils";
 
 type FilterType = "all" | NotificationType;
 type StatusFilter = "all" | "unread" | "read";
@@ -113,6 +116,22 @@ export default function NotificationsPage() {
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [clearingBusy, setClearingBusy] = useState(false);
   const [singleDeleteId, setSingleDeleteId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  const handleDownloadExcel = async (item: typeof notifications[number]) => {
+    const att = getExcelNoticeAttachment(item);
+    if (!att || downloadingId) return;
+    setDownloadingId(item.id);
+    try {
+      await noticesApi.downloadAttachment(att.noticeId, att.fileName);
+      if (!item.read) await markAsRead(item.id);
+      toast.success(`Downloading ${att.fileName}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to download attachment");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   // Tab counts
   const counts = useMemo(() => {
@@ -511,6 +530,7 @@ export default function NotificationsPage() {
             {filteredNotifications.map((item) => {
               const meta = getNotificationMeta(item.type);
               const isSelected = selectedIds.has(item.id);
+              const excelAtt = getExcelNoticeAttachment(item);
 
               return (
                 <motion.div
@@ -595,6 +615,22 @@ export default function NotificationsPage() {
                                 View details
                                 <ArrowRight className="h-3 w-3" />
                               </Link>
+                            </>
+                          )}
+                          {excelAtt && (
+                            <>
+                              <span>•</span>
+                              <button
+                                type="button"
+                                disabled={downloadingId === item.id}
+                                onClick={() => void handleDownloadExcel(item)}
+                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-0.5 font-semibold text-brand transition hover:bg-primary/15 disabled:opacity-60"
+                              >
+                                <FileSpreadsheet className="h-3 w-3 shrink-0" />
+                                <span className="truncate max-w-[180px]">{excelAtt.fileName}</span>
+                                <Download className="h-3 w-3 shrink-0" />
+                                <span>{downloadingId === item.id ? "Downloading…" : "Download Excel"}</span>
+                              </button>
                             </>
                           )}
                         </div>

@@ -111,6 +111,7 @@ export interface StudentNotificationItem {
   read: boolean;
   persisted: boolean;
   createdAt?: string | Date;
+  metadata?: Record<string, unknown>;
 }
 
 export interface StudentPortalData {
