@@ -148,7 +148,19 @@ export default function StudentRegisterPage() {
     }
 
     setErrors(errs);
-    return Object.keys(errs).length === 0;
+    const keys = Object.keys(errs);
+    if (keys.length > 0) {
+      const firstKey = keys[0];
+      const el = document.querySelector(`[name="${firstKey}"], [data-field="${firstKey}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if ("focus" in el && typeof (el as HTMLElement).focus === "function") {
+          (el as HTMLElement).focus();
+        }
+      }
+      return false;
+    }
+    return true;
   };
 
   const onSubmit = async (e: FormEvent) => {
@@ -256,6 +268,7 @@ export default function StudentRegisterPage() {
           <div className="relative">
             <User className={iconClass} />
             <Input
+              name="fullName"
               autoComplete="name"
               placeholder="e.g. Nimal Perera"
               value={fullName}
@@ -270,6 +283,7 @@ export default function StudentRegisterPage() {
             <div className="relative">
               <Mail className={iconClass} />
               <Input
+                name="email"
                 type="email"
                 autoComplete="email"
                 placeholder="name@example.com"
@@ -284,6 +298,7 @@ export default function StudentRegisterPage() {
             <div className="relative">
               <Phone className={iconClass} />
               <Input
+                name="phone"
                 type="tel"
                 inputMode="numeric"
                 maxLength={10}
@@ -300,6 +315,7 @@ export default function StudentRegisterPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Date of birth" error={errors.dob}>
             <Input
+              name="dob"
               type="date"
               value={dob}
               onChange={(e) => setDob(e.target.value)}
@@ -309,6 +325,7 @@ export default function StudentRegisterPage() {
 
           <Field label="Batch" error={errors.batch}>
             <Select
+              name="batch"
               value={batch}
               onChange={(e) => setBatch(e.target.value)}
               className={inputErr(errors.batch)}
@@ -325,6 +342,7 @@ export default function StudentRegisterPage() {
 
         <Field label="Address" error={errors.address}>
           <Textarea
+            name="address"
             placeholder="Street address, city"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
@@ -335,6 +353,7 @@ export default function StudentRegisterPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Guardian name" error={errors.guardianName}>
             <Input
+              name="guardianName"
               placeholder="Parent / Guardian name"
               value={guardianName}
               onChange={(e) => setGuardianName(e.target.value)}
@@ -344,6 +363,7 @@ export default function StudentRegisterPage() {
 
           <Field label="Guardian phone" error={errors.guardianPhone}>
             <Input
+              name="guardianPhone"
               type="tel"
               inputMode="numeric"
               maxLength={10}
@@ -364,14 +384,16 @@ export default function StudentRegisterPage() {
           {loadingOptions ? (
             <p className="text-xs text-muted">Loading available modules…</p>
           ) : (
-            <MultiSelect
-              value={moduleIds}
-              onChange={setModuleIds}
-              options={modules.map((m) => ({
-                value: m.id,
-                label: `${m.code} — ${m.name}`,
-              }))}
-            />
+            <div data-field="moduleIds">
+              <MultiSelect
+                value={moduleIds}
+                onChange={setModuleIds}
+                options={modules.map((m) => ({
+                  value: m.id,
+                  label: `${m.code} — ${m.name}`,
+                }))}
+              />
+            </div>
           )}
         </Field>
 
@@ -383,6 +405,7 @@ export default function StudentRegisterPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Password" error={errors.password}>
               <PasswordInput
+                name="password"
                 autoComplete="new-password"
                 placeholder="Choose password"
                 value={password}
@@ -393,6 +416,7 @@ export default function StudentRegisterPage() {
 
             <Field label="Confirm password" error={errors.confirmPassword}>
               <PasswordInput
+                name="confirmPassword"
                 autoComplete="new-password"
                 placeholder="Repeat password"
                 value={confirmPassword}

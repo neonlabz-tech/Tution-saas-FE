@@ -160,32 +160,47 @@ function isUpcomingEnd(end: string, now: Date): boolean {
 export async function loadClasses(a: Actor, profile: TeacherProfile, batches: TeacherBatch[]): Promise<TeacherClass[]> {
   const byId = new Map(batches.map((b) => [b.id, b]));
   const store = loadStore(a.teacherId);
-  const scheduled = (await listOnlineClasses({ teacherId: profile.teacherId }))
-    .filter((c) => c.teacherId === profile.teacherId || c.teacher?.id === profile.teacherId)
-    .flatMap((c): TeacherClass[] => {
-      const b = byId.get(makeBatchId(c.moduleId, c.batch));
-      if (!b) return []; // class for a batch the teacher doesn't manage → never shown
-      const kind = c.classType === "physical" ? "physical" : "online";
-      return [
-        {
-          id: c.id,
-          kind,
-          title: c.title,
-          moduleId: c.moduleId,
-          moduleName: b.moduleName,
-          moduleCode: b.moduleCode,
-          batchId: b.id,
-          batch: b.batch,
-          start: c.start,
-          end: c.end,
-          status: c.status,
-          ...(kind === "physical" ? { location: c.hall || undefined } : { link: c.link }),
-        },
-      ];
-    });
+  const uniqueModuleIds = [...new Set(batches.map((b) => b.moduleId))];
+
+  const [byTeacher, ...byModuleLists] = await Promise.all([
+    listOnlineClasses({ teacherId: profile.teacherId }).catch(() => []),
+    ...uniqueModuleIds.map((moduleId) => listOnlineClasses({ moduleId }).catch(() => [])),
+  ]);
+
+  const deduped = new Map<string, Awaited<ReturnType<typeof listOnlineClasses>>[number]>();
+  for (const item of [...byTeacher, ...byModuleLists.flat()]) {
+    if (!deduped.has(item.id)) deduped.set(item.id, item);
+  }
+
+  const realClasses = Array.from(deduped.values()).flatMap((c): TeacherClass[] => {
+    const b = byId.get(makeBatchId(c.moduleId, c.batch));
+    const matchesTeacher = c.teacherId === profile.teacherId || c.teacher?.id === profile.teacherId;
+    if (!b && !matchesTeacher) return [];
+    if (!b) return []; // class for a batch the teacher doesn't manage → never shown
+
+    const kind = c.classType === "physical" || (!c.link && Boolean(c.hall)) ? "physical" : "online";
+    return [
+      {
+        id: c.id,
+        kind,
+        title: c.title,
+        moduleId: c.moduleId,
+        moduleName: b.moduleName,
+        moduleCode: b.moduleCode,
+        batchId: b.id,
+        batch: b.batch,
+        start: c.start,
+        end: c.end,
+        status: c.status,
+        link: c.link || undefined,
+        location: c.hall || undefined,
+      },
+    ];
+  });
+
   const nowDate = new Date();
   const now = toLocalDT(nowDate);
-  return scheduled
+  return realClasses
     .map((c): TeacherClass => {
       const ch = store.classChanges[c.id];
       if (ch) return { ...c, status: ch.status, reason: ch.reason, originalStart: ch.originalStart, originalEnd: ch.originalEnd };

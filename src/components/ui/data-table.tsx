@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -36,6 +36,7 @@ export function DataTable<T>({
   loading = false,
   error,
   onRetry,
+  topRow,
 }: {
   data: T[];
   columns: Columns<T>;
@@ -55,6 +56,7 @@ export function DataTable<T>({
   loading?: boolean;
   error?: string | null;
   onRetry?: () => void;
+  topRow?: ReactNode;
 }) {
   const [internalSorting, setInternalSorting] = useState<SortingState>([]);
   const [internalPagination, setInternalPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
@@ -164,6 +166,7 @@ export function DataTable<T>({
                 ))}
               </thead>
               <tbody>
+                {topRow}
                 {loading && data.length === 0 ? (
                   Array.from({ length: Math.min(pageSize, 6) }).map((_, idx) => (
                     <tr key={`skeleton-${idx}`} className="border-b border-line/60 last:border-0">
@@ -196,7 +199,7 @@ export function DataTable<T>({
               </tbody>
             </table>
           </div>
-          {!loading && total === 0 && <EmptyState icon={<Inbox className="h-6 w-6" />} title={emptyTitle} text={emptyText} />}
+          {!loading && total === 0 && !topRow && <EmptyState icon={<Inbox className="h-6 w-6" />} title={emptyTitle} text={emptyText} />}
           {total > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
               <p className="text-xs text-muted">

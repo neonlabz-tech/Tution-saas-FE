@@ -114,9 +114,11 @@ export async function getUnreadCount(signal?: AbortSignal): Promise<number> {
 export async function createNotification(
   payload: CreateNotificationDto,
 ): Promise<AppNotification> {
+  // Strip non-whitelisted backend DTO properties to prevent HTTP 400 rejection
+  const { targetRoles, targetUserIds, actorId, metadata, ...safePayload } = payload;
   const res = await request<any>("/notifications", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify(safePayload),
   });
 
   const created: AppNotification = {

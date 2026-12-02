@@ -1478,7 +1478,7 @@ export default function PaymentsPage() {
   return (
     <>
       <PageHeader
-        title="Student Payments"
+        title="Tuition Fees"
         description="Collect tuition fees, monitor paid and unpaid students, and download official payment receipts."
         actions={
           <>

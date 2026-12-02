@@ -323,8 +323,25 @@ function Inner({
   const link = watch("link");
   const validHref = /^https?:\/\/.+/i.test((link || "").trim());
 
+  const onInvalid = (fieldErrors: typeof errors) => {
+    const firstKey = Object.keys(fieldErrors)[0];
+    if (firstKey) {
+      const el = document.querySelector(`[name="${firstKey}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if ("focus" in el && typeof (el as HTMLElement).focus === "function") {
+          (el as HTMLElement).focus();
+        }
+      }
+    }
+    const first = Object.values(fieldErrors)[0];
+    if (first?.message) {
+      toast.error(first.message);
+    }
+  };
+
   return (
-    <form id="class-form" onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="grid gap-4 sm:grid-cols-2">
+    <form id="class-form" onSubmit={(e) => void handleSubmit(onSubmit, onInvalid)(e)} className="grid gap-4 sm:grid-cols-2">
       <Field label="Class title" error={errors.title?.message} className="sm:col-span-2">
         <Input {...register("title")} placeholder="e.g. Physics: Revision Session" />
       </Field>
