@@ -77,7 +77,7 @@ export const canChangeClass = (c: TeacherClass, a: Actor, now = new Date()) => {
 export type { ClassChange };
 
 /* ---- uploads ---- */
-export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const ALLOWED_MATERIAL_EXT = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "csv", "txt", "png", "jpg", "jpeg", "zip"];
 export const ALLOWED_RECORDING_EXT = ["mp4", "webm", "mov"];
 

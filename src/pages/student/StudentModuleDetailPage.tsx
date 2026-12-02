@@ -1,17 +1,16 @@
 import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, BookOpen, CalendarDays, ClipboardList, Clock, FolderOpen, Mail, MapPin, MonitorPlay, Phone, Video } from "lucide-react";
+import { ArrowLeft, BookOpen, CalendarDays, ClipboardList, Clock, FolderOpen, Mail, MapPin, Phone, Video } from "lucide-react";
 import { Avatar, Badge, Button, Card, EmptyState, StatusBadge, Tabs } from "@/components/ui/primitives";
 import { DataGate } from "@/components/student/states";
 import { ModuleAssignments } from "@/components/student/module/ModuleAssignments";
 import { ModuleCalendar } from "@/components/student/module/ModuleCalendar";
 import { ModuleMaterials } from "@/components/student/module/ModuleMaterials";
-import { ModuleRecordings } from "@/components/student/module/ModuleRecordings";
 import { COLORS } from "@/components/analytics/chartParts";
 import { useStudentData } from "@/hooks/useStudentData";
 
-type TabId = "calendar" | "assignments" | "materials" | "recordings";
-const TAB_IDS: TabId[] = ["calendar", "assignments", "materials", "recordings"];
+type TabId = "calendar" | "assignments" | "materials";
+const TAB_IDS: TabId[] = ["calendar", "assignments", "materials"];
 
 export default function StudentModuleDetailPage() {
   const { moduleId = "" } = useParams();
@@ -27,7 +26,6 @@ export default function StudentModuleDetailPage() {
       physical: (data.physicalClasses || []).filter((c) => c.moduleId === moduleId),
       assignments: (data.assignments || []).filter((a) => a.moduleId === moduleId),
       materials: (data.materials || []).filter((x) => x.moduleId === moduleId),
-      recordings: (data.recordings || []).filter((r) => r.moduleId === moduleId),
     };
   }, [data, moduleId]);
   const color = data ? COLORS[Math.max(0, data.modules.findIndex((m) => m.id === moduleId)) % COLORS.length] : COLORS[0];
@@ -94,14 +92,12 @@ export default function StudentModuleDetailPage() {
               { id: "calendar", label: "Class Calendar", icon: <CalendarDays className="h-4 w-4" /> },
               { id: "assignments", label: `Assignments (${scoped.assignments.length})`, icon: <ClipboardList className="h-4 w-4" /> },
               { id: "materials", label: `Study Materials (${scoped.materials.length})`, icon: <FolderOpen className="h-4 w-4" /> },
-              { id: "recordings", label: `Recordings (${scoped.recordings.length})`, icon: <MonitorPlay className="h-4 w-4" /> },
             ]}
           />
 
           {tab === "calendar" && <ModuleCalendar online={scoped.online} physical={scoped.physical} />}
           {tab === "assignments" && <ModuleAssignments assignments={scoped.assignments} moduleName={mod.name} />}
           {tab === "materials" && <ModuleMaterials materials={scoped.materials} moduleName={mod.name} />}
-          {tab === "recordings" && <ModuleRecordings recordings={scoped.recordings} />}
         </>
       )}
     </DataGate>

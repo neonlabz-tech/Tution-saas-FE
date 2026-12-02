@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, Copy } from "lucide-react";
 import { z } from "zod";
 import type { Teacher } from "@/types";
 import { Modal } from "@/components/ui/overlays";
@@ -9,6 +10,10 @@ import { useToast } from "@/components/ui/toast";
 import { useAppData } from "@/hooks/useAppData";
 import { listBatches } from "@/api/batches";
 import { todayISO } from "@/lib/utils";
+
+export function generateAutoTeacherPassword(): string {
+  return `Tch@${Math.floor(100000 + Math.random() * 900000)}`;
+}
 
 const schema = z.object({
   fullName: z.string().min(3, "Enter the full name"),
@@ -20,6 +25,12 @@ const schema = z.object({
   batches: z.array(z.string()),
   joiningDate: z.string().min(1, "Required"),
   status: z.enum(["active", "inactive"]),
+  password: z
+    .string()
+    .refine((val) => !val.trim() || val.trim().length >= 8, {
+      message: "Password must be at least 8 characters",
+    })
+    .optional(),
 });
 type Values = z.infer<typeof schema>;
 
@@ -34,6 +45,7 @@ function Inner({
 }) {
   const { teachers, modules, saveTeacher, teacherModules } = useAppData();
   const toast = useToast();
+  const [copied, setCopied] = useState(false);
   const [batchOptions, setBatchOptions] = useState<string[]>(() => {
     return Array.isArray(item?.batches) ? [...item.batches] : [];
   });
@@ -59,6 +71,8 @@ function Inner({
     register,
     control,
     handleSubmit,
+    setValue,
+    getValues,
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -69,10 +83,36 @@ function Inner({
             (item as { assignedModules?: { id: string }[]; moduleIds?: string[] }).assignedModules?.map((m) => m.id) ??
             (item as { moduleIds?: string[] }).moduleIds ??
             teacherModules(item.id).map((m) => m.id),
+          password: "",
         }
-      : { fullName: "", email: "", phone: "", qualification: "", specialization: "", moduleIds: [], batches: [], joiningDate: todayISO(), status: "active" },
+      : {
+          fullName: "",
+          email: "",
+          phone: "",
+          qualification: "",
+          specialization: "",
+          moduleIds: [],
+          batches: [],
+          joiningDate: todayISO(),
+          status: "active",
+          password: generateAutoTeacherPassword(),
+        },
   });
-  const onSubmit = async ({ moduleIds, ...data }: Values) => {
+
+  const copyPassword = async () => {
+    const val = getValues("password")?.trim();
+    if (!val) return;
+    try {
+      await navigator.clipboard.writeText(val);
+      setCopied(true);
+      toast.success("Password copied to clipboard");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy password");
+    }
+  };
+
+  const onSubmit = async ({ moduleIds, password, ...data }: Values) => {
     const normalizedPhone = data.phone.trim();
     const phoneInUse = teachers.some(
       (t) => t.phone?.trim() === normalizedPhone && t.id !== item?.id,
@@ -93,7 +133,9 @@ function Inner({
 
     onSubmittingChange(true);
     try {
-      const t = await saveTeacher(data, moduleIds, item?.id);
+      const trimmedPassword = password?.trim();
+      const payload = !item && trimmedPassword ? { ...data, password: trimmedPassword } : data;
+      const t = await saveTeacher(payload, moduleIds, item?.id);
       toast.success(item ? `${t.fullName} updated` : `${t.fullName} added as ${t.id}`);
       onClose();
     } catch (err) {
@@ -116,6 +158,41 @@ function Inner({
           <option value="inactive">Inactive</option>
         </Select>
       </Field>
+      {!item && (
+        <Field
+          label="Teacher portal password"
+          error={errors.password?.message}
+          className="sm:col-span-2"
+          hint="Automatically generated. Share this password with the teacher to sign in to the Teacher Portal (minimum 8 characters)."
+        >
+          <div className="flex gap-2">
+            <Input
+              {...register("password")}
+              placeholder="e.g. Tch@123456"
+              className="font-mono text-sm font-semibold"
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => void copyPassword()}
+              title="Copy password"
+            >
+              {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Copied" : "Copy"}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setValue("password", generateAutoTeacherPassword(), { shouldValidate: true });
+                setCopied(false);
+              }}
+            >
+              Regenerate
+            </Button>
+          </div>
+        </Field>
+      )}
       <Field label="Assigned modules (optional)" hint="Assigning a module here replaces its current teacher." className="sm:col-span-2">
         <Controller control={control} name="moduleIds" render={({ field }) => <MultiSelect value={field.value} onChange={field.onChange} options={modules.map((m) => ({ value: m.id, label: `${m.name} (${m.code})` }))} />} />
       </Field>
@@ -141,10 +218,12 @@ export function TeacherFormModal({ open, item, onClose }: { open: boolean; item:
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={() => {
+        if (!submitting) onClose();
+      }}
       size="lg"
       title={item ? "Edit teacher" : "Add new teacher"}
-      description={item?.id}
+      description={item?.id ?? "A unique ID and Teacher Portal password are generated automatically"}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={submitting}>Cancel</Button>
@@ -154,7 +233,14 @@ export function TeacherFormModal({ open, item, onClose }: { open: boolean; item:
         </>
       }
     >
-      <Inner item={item} onClose={onClose} onSubmittingChange={setSubmitting} />
+      {open && (
+        <Inner
+          key={item?.id ?? "new"}
+          item={item}
+          onClose={onClose}
+          onSubmittingChange={setSubmitting}
+        />
+      )}
     </Modal>
   );
 }

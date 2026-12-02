@@ -257,7 +257,12 @@ export default function ModulesPage() {
         accessorFn: (m) => resolveTeacherName(m) ?? "—",
         cell: (c) => <span className="text-sm">{c.getValue() as string}</span>,
       },
-      { accessorKey: "duration", header: "Duration" },
+      {
+        id: "duration",
+        header: "Duration",
+        accessorFn: (m) => m.duration || "—",
+        cell: (c) => <span className="text-sm text-muted">{c.getValue() as string}</span>,
+      },
       {
         id: "fee",
         header: "Fee",
@@ -531,7 +536,11 @@ export default function ModulesPage() {
                       <div className="mb-3 flex items-center justify-end">
                         <span className="num text-base font-bold">{formatLkrPrice(m.fee)}</span>
                       </div>
-                      <p className="line-clamp-2 text-sm text-muted">{m.description}</p>
+                      {m.description ? (
+                        <p className="line-clamp-2 text-sm text-muted">{m.description}</p>
+                      ) : (
+                        <p className="text-sm italic text-muted">No description</p>
+                      )}
                       <div className="mt-4 flex items-center gap-2">
                         {teacherName ? (
                           <Avatar name={teacherName} size="sm" />
@@ -549,10 +558,12 @@ export default function ModulesPage() {
                           <Users className="h-3.5 w-3.5" />
                           <b className="num text-ink">{enrolledCount}</b> students
                         </span>
-                        <span className="flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5" />
-                          {m.duration}
-                        </span>
+                        {m.duration && (
+                          <span className="flex items-center gap-1.5">
+                            <Clock className="h-3.5 w-3.5" />
+                            {m.duration}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -812,7 +823,7 @@ export default function ModulesPage() {
         ) : (
           detail && (
             <div className="space-y-5">
-              <p className="text-sm text-muted">{detail.description}</p>
+              {detail.description && <p className="text-sm text-muted">{detail.description}</p>}
               <div className="grid grid-cols-3 gap-3">
                 <div className="rounded-2xl bg-surface-2 p-3 text-center">
                   <p className="num text-lg font-bold">{formatLkrPrice(detail.fee).replace("LKR ", "")}</p>
@@ -823,7 +834,7 @@ export default function ModulesPage() {
                   <p className="text-[11px] text-muted">Enrolled</p>
                 </div>
                 <div className="rounded-2xl bg-surface-2 p-3 text-center">
-                  <p className="text-lg font-bold">{detail.duration}</p>
+                  <p className="text-lg font-bold">{detail.duration || "—"}</p>
                   <p className="text-[11px] text-muted">Duration</p>
                 </div>
               </div>
