@@ -1,6 +1,6 @@
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 import type { ApiErrorDetail, AttendanceRecord, AttendanceStatus, Module, ModuleStatus, Notice, NoticeState, OnlineClass, Teacher } from "@/types";
-import { triggerPresignedFileDownload } from "@/lib/utils";
+import { downloadBlobResponse, triggerPresignedFileDownload } from "@/lib/utils";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL
   ? import.meta.env.VITE_API_BASE_URL.replace(/\/+$/, "")
@@ -871,7 +871,7 @@ export const noticesApi = {
 
   async downloadAttachment(id: string, fallbackFileName = "notice-document.pdf") {
     const token = getAuthToken();
-    const res = await fetch(`${API_BASE}/notices/${encodeURIComponent(id)}/attachment`, {
+    const res = await fetch(`${API_BASE}/notices/${encodeURIComponent(id)}/attachment?download=1`, {
       method: "GET",
       credentials: "include",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -907,22 +907,7 @@ export const noticesApi = {
       return;
     }
 
-    const disposition = res.headers.get("content-disposition") ?? "";
-    const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
-    const plainMatch = disposition.match(/filename="?([^";]+)"?/i);
-    const fileName = utf8Match?.[1]
-      ? decodeURIComponent(utf8Match[1])
-      : (plainMatch?.[1] ?? fallbackFileName);
-
-    const blob = await res.blob();
-    const objectUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = objectUrl;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    await downloadBlobResponse(res, fallbackFileName);
   },
 };
 

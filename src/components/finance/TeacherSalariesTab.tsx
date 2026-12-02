@@ -27,7 +27,6 @@ import {
 import { PAYMENT_METHODS } from "@/lib/constants";
 import { periodLabel } from "@/lib/teacherApi";
 import { downloadSalaryReceipt } from "@/lib/teacherFiles";
-import { hashStr } from "@/data/mock/student";
 import { fmtDate, formatLkrPrice, todayISO } from "@/lib/utils";
 import type { SalaryStatus, TeacherProfile } from "@/types/teacher";
 
@@ -223,7 +222,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
       phone: t?.phone ?? "",
       qualification: t?.qualification ?? "",
       specialization: t?.specialization ?? "",
-      employeeNo: `TCH-${String(hashStr(item.teacherId) % 10000).padStart(4, "0")}`,
+      employeeNo: item.teacherId,
     };
     try {
       downloadSalaryReceipt(

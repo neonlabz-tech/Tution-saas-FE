@@ -2,7 +2,7 @@
 import type { Module } from "@/types";
 import type { StudentAccount, StudentNotificationItem, StudentPortalData } from "@/types/student";
 import { getLivePortalData } from "@/lib/studentPortal";
-import { triggerPresignedFileDownload } from "@/lib/utils";
+import { downloadBlobResponse, triggerPresignedFileDownload } from "@/lib/utils";
 
 export const PASSWORD_MIN_LENGTH = 8;
 
@@ -132,7 +132,7 @@ export async function downloadStudentNoticeAttachment(
   fallbackFileName = "notice-document.pdf",
 ): Promise<void> {
   const token = getStudentToken();
-  const res = await fetch(`${STUDENT_API_BASE}/notices/${encodeURIComponent(noticeId)}/attachment`, {
+  const res = await fetch(`${STUDENT_API_BASE}/notices/${encodeURIComponent(noticeId)}/attachment?download=1`, {
     method: "GET",
     credentials: "include",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -166,15 +166,7 @@ export async function downloadStudentNoticeAttachment(
     return;
   }
 
-  const blob = await res.blob();
-  const objectUrl = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = objectUrl;
-  a.download = fallbackFileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  await downloadBlobResponse(res, fallbackFileName);
 }
 
 export async function uploadStudentAssignmentFile(

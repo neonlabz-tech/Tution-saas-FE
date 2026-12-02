@@ -70,7 +70,7 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
           {!collapsed && (
             <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate text-sm font-semibold text-white">{name}</p>
-              <p className="num truncate text-[11px] text-slate-400">{profile?.employeeNo ?? "Teacher"}</p>
+              <p className="num truncate text-[11px] text-slate-400">{profile?.teacherId ?? profile?.employeeNo ?? "Teacher"}</p>
             </div>
           )}
           <button

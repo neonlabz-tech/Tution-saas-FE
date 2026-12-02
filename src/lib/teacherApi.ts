@@ -28,7 +28,6 @@ import {
 } from "@/lib/teacherPolicy";
 import { buildSalary, ensureBatchSeed, ensureSubmissions, loadStore, newId, saveStore } from "@/lib/teacherStore";
 import { addDays, pad, toISO, toLocalDT, todayISO } from "@/lib/utils";
-import { hashStr } from "@/data/mock/student";
 import type { Notice } from "@/types";
 import type {
   AssignmentSubmission,
@@ -98,7 +97,7 @@ export async function resolveProfile(user: AuthUser): Promise<TeacherProfile> {
     phone: rec?.phone ?? "",
     qualification: rec?.qualification ?? "",
     specialization: rec?.specialization ?? "",
-    employeeNo: `TCH-${String(hashStr(teacherId) % 10000).padStart(4, "0")}`,
+    employeeNo: teacherId,
     batches: Array.isArray(rec?.batches) ? rec.batches.filter(Boolean) : [],
     assignedModuleIds,
   };

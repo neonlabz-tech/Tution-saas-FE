@@ -194,6 +194,26 @@ export function getExcelNoticeAttachment(item: {
   };
 }
 
+export async function downloadBlobResponse(res: Response, fallbackFileName: string): Promise<void> {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const disposition = res.headers.get("content-disposition") ?? "";
+  const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+  const plainMatch = disposition.match(/filename="?([^";]+)"?/i);
+  const fileName = utf8Match?.[1]
+    ? decodeURIComponent(utf8Match[1])
+    : (plainMatch?.[1] ?? fallbackFileName);
+
+  const blob = await res.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = objectUrl;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
 export async function triggerPresignedFileDownload(url: string, fileName: string): Promise<void> {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   try {

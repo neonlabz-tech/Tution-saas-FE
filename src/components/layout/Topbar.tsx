@@ -214,7 +214,11 @@ function Notifications() {
                         <button
                           type="button"
                           disabled={downloadingId === i.id}
-                          onClick={() => void handleDownloadExcel(i)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            void handleDownloadExcel(i);
+                          }}
                           className="mt-2 inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-brand transition hover:bg-primary/15 disabled:opacity-60"
                         >
                           <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
