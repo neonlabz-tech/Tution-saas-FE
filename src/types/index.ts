@@ -69,6 +69,7 @@ export interface StudentListItem extends Student {
   feeTotal?: number;
   paidTotal?: number;
   outstanding?: number;
+  paymentStatus?: StudentPaymentStatus;
   createdAt?: string;
   updatedAt?: string;
 }

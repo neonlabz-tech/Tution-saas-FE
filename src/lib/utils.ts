@@ -126,6 +126,13 @@ export function initials(name: string): string {
     .join("");
 }
 
+/** Random temporary password from a CSPRNG (ambiguous characters omitted). */
+export function randomTempPassword(prefix: string, length = 10): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(length));
+  return `${prefix}@${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
+}
+
 export const uid = (prefix: string) => `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
 
 /** Locally generated opaque reference for QR codes. It carries no personal data. */

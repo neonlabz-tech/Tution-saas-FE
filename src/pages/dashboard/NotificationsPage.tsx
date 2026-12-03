@@ -47,35 +47,35 @@ function getNotificationMeta(type: NotificationType) {
       return {
         label: "Payment",
         icon: Wallet,
-        tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+        tone: "bg-[#345BC1]/10 text-[#345BC1] dark:text-[#79C8FA] border-[#345BC1]/20",
         badgeTone: "green" as const,
       };
     case "attendance":
       return {
         label: "Attendance",
         icon: ClipboardCheck,
-        tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+        tone: "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA] border-[#79C8FA]/25",
         badgeTone: "amber" as const,
       };
     case "class":
       return {
         label: "Class",
         icon: CalendarClock,
-        tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
+        tone: "bg-[#345BC1]/10 text-[#345BC1] dark:text-[#79C8FA] border-[#345BC1]/20",
         badgeTone: "primary" as const,
       };
     case "notice":
       return {
         label: "Notice",
         icon: Megaphone,
-        tone: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+        tone: "bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA] border-[#172D66]/20",
         badgeTone: "rose" as const,
       };
     case "student":
       return {
         label: "Student",
         icon: GraduationCap,
-        tone: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
+        tone: "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA] border-[#79C8FA]/25",
         badgeTone: "teal" as const,
       };
     case "system":
@@ -83,7 +83,7 @@ function getNotificationMeta(type: NotificationType) {
       return {
         label: "System",
         icon: Bell,
-        tone: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+        tone: "bg-[#172D66]/10 text-[#172D66] dark:text-[#79C8FA] border-[#172D66]/20",
         badgeTone: "neutral" as const,
       };
   }
@@ -342,40 +342,40 @@ export default function NotificationsPage() {
           <p className="mt-0.5 text-[11px] text-muted">All active inbox items</p>
         </Card>
 
-        <Card className="p-4 transition hover:border-rose-500/40">
+        <Card className="p-4 transition hover:border-[#172D66]/40">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted">Unread Alerts</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
               <ShieldAlert className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400">
+          <p className="mt-2 text-2xl font-extrabold tracking-tight text-[#172D66] dark:text-[#79C8FA]">
             {unreadCount}
           </p>
           <p className="mt-0.5 text-[11px] text-muted">Awaiting your review</p>
         </Card>
 
-        <Card className="p-4 transition hover:border-emerald-500/40">
+        <Card className="p-4 transition hover:border-[#345BC1]/40">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted">Finance & Fees</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#345BC1]/10 text-[#345BC1] dark:text-[#79C8FA]">
               <Wallet className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">
+          <p className="mt-2 text-2xl font-extrabold tracking-tight text-[#345BC1] dark:text-[#79C8FA]">
             {counts.payment}
           </p>
           <p className="mt-0.5 text-[11px] text-muted">Receipts & fee balances</p>
         </Card>
 
-        <Card className="p-4 transition hover:border-blue-500/40">
+        <Card className="p-4 transition hover:border-[#79C8FA]/40">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted">Academic & Notices</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]">
               <CalendarClock className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold tracking-tight text-blue-600 dark:text-blue-400">
+          <p className="mt-2 text-2xl font-extrabold tracking-tight text-[#172D66] dark:text-[#79C8FA]">
             {counts.class + counts.notice + counts.attendance}
           </p>
           <p className="mt-0.5 text-[11px] text-muted">Classes, notices & rolls</p>
@@ -488,7 +488,7 @@ export default function NotificationsPage() {
       ) : filteredNotifications.length === 0 ? (
         <Card>
           <EmptyState
-            icon={<CheckCheck className="h-8 w-8 text-emerald-500" />}
+            icon={<CheckCheck className="h-8 w-8 text-[#345BC1] dark:text-[#79C8FA]" />}
             title="You're all caught up!"
             text={
               searchQuery || activeTab !== "all" || statusFilter !== "all"
@@ -588,7 +588,7 @@ export default function NotificationsPage() {
                           </h4>
                           {!item.read && (
                             <span
-                              className="h-2 w-2 rounded-full bg-rose-500 shadow-sm"
+                              className="h-2 w-2 rounded-full bg-[#345BC1] shadow-sm"
                               title="Unread notification"
                             />
                           )}
@@ -685,7 +685,7 @@ export default function NotificationsPage() {
                         onClick={() => setSingleDeleteId(item.id)}
                         title="Delete notification"
                         aria-label="Delete notification"
-                        className="h-8 w-8 text-muted hover:text-rose-600 dark:hover:text-rose-400"
+                        className="h-8 w-8 text-muted hover:text-[#172D66] dark:hover:text-[#79C8FA]"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>

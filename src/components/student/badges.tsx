@@ -19,8 +19,8 @@ export const DueBadge = make<DueStatus>({ overdue: { tone: "rose", label: "Overd
 export function AssignmentBadge({ status }: { status: AssignmentStatus }) {
   if (status === "submitted") {
     return (
-      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold capitalize text-emerald-600 dark:border-emerald-900/40 dark:bg-emerald-950/40 dark:text-emerald-400">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#345BC1]/30 bg-[#345BC1]/15 px-2.5 py-0.5 text-[11px] font-bold capitalize text-[#345BC1] dark:border-[#79C8FA]/30 dark:bg-[#79C8FA]/15 dark:text-[#79C8FA]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#345BC1] dark:bg-[#79C8FA]" />
         Submitted
       </span>
     );

@@ -71,7 +71,8 @@ export function clearStudentStorage(): void {
           k &&
           (k.startsWith("student_notif_") ||
             k.startsWith("eduflow-student-") ||
-            k === "student_session_token")
+            k === "student_session_token" ||
+            k === "eduflow-assignment-submissions")
         ) {
           toRemove.push(k);
         }

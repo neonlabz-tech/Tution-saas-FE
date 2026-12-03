@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [push],
   );
   const icons = { success: CheckCircle2, error: AlertCircle, info: Info };
-  const tones = { success: "text-emerald-500", error: "text-rose-500", info: "text-primary" };
+  const tones = { success: "text-[#345BC1] dark:text-[#79C8FA]", error: "text-[#172D66] dark:text-[#79C8FA]", info: "text-[#79C8FA]" };
   return (
     <Ctx.Provider value={api}>
       {children}

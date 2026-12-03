@@ -264,7 +264,7 @@ function Inner({
           />
         )}
         {errors.batches?.message && (
-          <span className="mt-1 block text-[11px] font-medium text-rose-500">{errors.batches.message}</span>
+          <span className="mt-1 block text-[11px] font-medium text-[#172D66] dark:text-[#79C8FA]">{errors.batches.message}</span>
         )}
       </div>
 
@@ -332,14 +332,14 @@ function Inner({
                   setFileError(null);
                 }}
               >
-                <Trash2 className="h-4 w-4 text-rose-500" />
+                <Trash2 className="h-4 w-4 text-[#172D66] dark:text-[#79C8FA]" />
               </Button>
             </div>
           </div>
         ) : existingAttachment ? (
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-2/60 px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]">
                 <FileText className="h-4 w-4" />
               </div>
               <div className="min-w-0">
@@ -357,7 +357,7 @@ function Inner({
                 aria-label="Remove attachment"
                 onClick={() => setRemoveExisting(true)}
               >
-                <Trash2 className="h-4 w-4 text-rose-500" />
+                <Trash2 className="h-4 w-4 text-[#172D66] dark:text-[#79C8FA]" />
               </Button>
             </div>
           </div>
@@ -390,7 +390,7 @@ function Inner({
             </p>
           </div>
         )}
-        {fileError && <span className="mt-1.5 block text-[11px] font-medium text-rose-500">{fileError}</span>}
+        {fileError && <span className="mt-1.5 block text-[11px] font-medium text-[#172D66] dark:text-[#79C8FA]">{fileError}</span>}
       </div>
     </form>
   );

@@ -65,10 +65,10 @@ export function BatchLayout() {
                 <h1 className="mt-1 font-heading text-2xl font-extrabold tracking-tight">{batch.moduleName}</h1>
                 <p className="text-sm font-semibold text-brand">{batch.batch}</p>
               </div>
-              <div className="text-right"><p className="num text-3xl font-bold">{studentsLoading ? batch.studentCount : students.length}</p><p className="text-xs text-muted">students</p></div>
+              <div className="sm:text-right"><p className="num text-3xl font-bold">{studentsLoading ? batch.studentCount : students.length}</p><p className="text-xs text-muted">students</p></div>
             </div>
           </Card>
-          <nav aria-label="Batch sections" className="mb-5 flex gap-1 overflow-x-auto rounded-2xl bg-surface-2 p-1">
+          <nav aria-label="Batch sections" className="mb-5 flex max-w-full gap-1 overflow-x-auto no-scrollbar overscroll-x-contain rounded-2xl bg-surface-2 p-1">
             {TABS.map((t) => (
               <NavLink key={t.label} to={t.to} end={t.end} className={({ isActive }) => cn("flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors", isActive ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink")}>
                 <t.icon className="h-4 w-4" />

@@ -18,7 +18,7 @@ export function TeacherGate({ children, cards }: { children: ReactNode; cards?: 
 export function NoAccess({ text = "This batch isn't assigned to you, so you can't open it." }: { text?: string }) {
   return (
     <Card>
-      <EmptyState icon={<ShieldAlert className="h-6 w-6 text-rose-500" />} title="You don't have access to this" text={text} action={<Link to="/teacher/batches"><Button variant="secondary"><Users className="h-4 w-4" /> My batches</Button></Link>} />
+      <EmptyState icon={<ShieldAlert className="h-6 w-6 text-[#172D66] dark:text-[#79C8FA]" />} title="You don't have access to this" text={text} action={<Link to="/teacher/batches"><Button variant="secondary"><Users className="h-4 w-4" /> My batches</Button></Link>} />
     </Card>
   );
 }

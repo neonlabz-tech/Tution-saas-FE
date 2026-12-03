@@ -140,9 +140,9 @@ export default function TeacherPaymentsPage() {
         </div>
       ) : (
         <div className="mb-5 grid gap-4 sm:grid-cols-3">
-          <StatCard label={`Paid in ${year}`} value={fmtLKR(total)} icon={Wallet} gradient="from-emerald-500 to-teal-500" color="#10b981" index={0} />
-          <StatCard label="Monthly average" value={fmtLKR(paid.length ? total / paid.length : 0)} icon={Banknote} gradient="from-indigo-500 to-violet-500" color="#6366f1" sub={`${paid.length} payment${paid.length === 1 ? "" : "s"}`} index={1} />
-          <StatCard label="Pending" value={fmtLKR(pending)} icon={Clock} gradient="from-amber-500 to-orange-500" color="#f59e0b" index={2} />
+          <StatCard label={`Paid in ${year}`} value={fmtLKR(total)} icon={Wallet} gradient="from-[#345BC1] to-[#172D66]" color="#345BC1" index={0} />
+          <StatCard label="Monthly average" value={fmtLKR(paid.length ? total / paid.length : 0)} icon={Banknote} gradient="from-[#79C8FA] to-[#345BC1]" color="#79C8FA" sub={`${paid.length} payment${paid.length === 1 ? "" : "s"}`} index={1} />
+          <StatCard label="Pending" value={fmtLKR(pending)} icon={Clock} gradient="from-[#172D66] to-[#345BC1]" color="#172D66" index={2} />
         </div>
       )}
 

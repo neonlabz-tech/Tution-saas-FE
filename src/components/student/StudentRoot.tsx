@@ -55,8 +55,8 @@ function ForcePasswordChangeGate() {
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         {formError && <FormAlert tone="error">{formError}</FormAlert>}
 
-        <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-300">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#345BC1]/20 bg-[#EDF4FF] p-3.5 text-xs text-[#172D66] dark:border-[#374FA7]/40 dark:bg-[#182235] dark:text-[#93B4FF]">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#345BC1] dark:text-[#79C8FA]" />
           <div>
             <p className="font-semibold">Security Requirement</p>
             <p className="mt-0.5 leading-relaxed text-muted">

@@ -20,9 +20,9 @@ export function renderCardCanvas(student: Student, qr: HTMLCanvasElement, instit
     g.closePath();
   };
   const grad = g.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, "#2B0A4D");
-  grad.addColorStop(0.55, "#7D41AB");
-  grad.addColorStop(1, "#A771CF");
+  grad.addColorStop(0, "#172D66");
+  grad.addColorStop(0.55, "#345BC1");
+  grad.addColorStop(1, "#79C8FA");
   rr(0, 0, W, H, 44);
   g.fillStyle = grad;
   g.fill();

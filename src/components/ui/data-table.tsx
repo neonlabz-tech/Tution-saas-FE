@@ -115,7 +115,7 @@ export function DataTable<T>({
     <div className={cn("overflow-hidden", className)}>
       {error ? (
         <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
             <AlertCircle className="h-6 w-6" />
           </div>
           <h4 className="font-heading text-base font-bold">Could not load records</h4>

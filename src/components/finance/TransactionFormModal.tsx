@@ -114,7 +114,7 @@ function Inner({
   return (
     <form id="tx-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {serverError && (
-        <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-500">
+        <p className="rounded-xl bg-[#172D66]/10 px-3 py-2 text-xs font-medium text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
           {serverError}
         </p>
       )}

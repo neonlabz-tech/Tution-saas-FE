@@ -192,7 +192,7 @@ export default function TeacherNoticesPage() {
         </Button>
       </div>
       {myBatchNames.length === 0 && (
-        <p className="mb-4 rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-300">
+        <p className="mb-4 rounded-2xl border border-[#345BC1]/20 bg-[#EDF4FF] px-4 py-3 text-xs text-[#172D66] dark:border-[#374FA7]/40 dark:bg-[#182235] dark:text-[#93B4FF]">
           No batches or modules are assigned to your teacher profile yet. Ask an administrator to assign batches or modules to your account before publishing batch notices.
         </p>
       )}
@@ -237,7 +237,7 @@ export default function TeacherNoticesPage() {
                     <p className="mt-2 text-[11px] text-muted">{v.notice.allBatches || !v.notice.batches.length ? "All batches" : v.notice.batches.join(", ")} · Published {fmtDate(v.notice.publishDate)} · Expires {fmtDate(v.notice.expiryDate)}</p>
                   </div>
                   {v.owned ? (
-                    <div className="flex gap-1.5"><Button size="sm" variant="secondary" onClick={() => openForm(v)} aria-label={`Edit ${v.notice.title}`}><Pencil className="h-3.5 w-3.5" /> Edit</Button><Button size="sm" variant="secondary" onClick={() => setDel(v)} aria-label={`Delete ${v.notice.title}`}><Trash2 className="h-3.5 w-3.5 text-rose-500" /></Button></div>
+                    <div className="flex gap-1.5"><Button size="sm" variant="secondary" onClick={() => openForm(v)} aria-label={`Edit ${v.notice.title}`}><Pencil className="h-3.5 w-3.5" /> Edit</Button><Button size="sm" variant="secondary" onClick={() => setDel(v)} aria-label={`Delete ${v.notice.title}`}><Trash2 className="h-3.5 w-3.5 text-[#172D66] dark:text-[#79C8FA]" /></Button></div>
                   ) : <span className="text-[11px] text-muted">Read-only</span>}
                 </div>
               </Card>
@@ -249,7 +249,7 @@ export default function TeacherNoticesPage() {
       <Modal open={form.open} onClose={() => !busy && setForm({ open: false, item: null })} title={form.item ? "Edit notice" : "New notice"} description="Visible to students in the batches you choose."
         footer={<><Button variant="secondary" disabled={busy} onClick={() => setForm({ open: false, item: null })}>Cancel</Button><Button loading={busy} onClick={() => void save()}>{form.item ? "Save changes" : "Publish notice"}</Button></>}>
         <div className="space-y-4">
-          {fErr && <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">{fErr}</p>}
+          {fErr && <p role="alert" className="rounded-xl bg-[#172D66]/10 px-3 py-2 text-sm text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">{fErr}</p>}
           <Field label="Title"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Term 1 Exam Marks - Mathematics" aria-label="Title" /></Field>
           <Field label="Message"><Textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe the notice or exam results summary…" aria-label="Message" /></Field>
           <Field label="Batches">
@@ -288,7 +288,7 @@ export default function TeacherNoticesPage() {
             {marksFile ? (
               <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/40 bg-primary/5 px-4 py-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]">
                     <FileSpreadsheet className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
@@ -310,14 +310,14 @@ export default function TeacherNoticesPage() {
                     aria-label="Remove marks file"
                     onClick={handleRemoveMarksFile}
                   >
-                    <Trash2 className="h-4 w-4 text-rose-500" />
+                    <Trash2 className="h-4 w-4 text-[#172D66] dark:text-[#79C8FA]" />
                   </Button>
                 </div>
               </div>
             ) : existingAttachment ? (
               <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-2/60 px-4 py-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]">
                     {EXCEL_EXT_RE.test(existingAttachment.fileName) ? <FileSpreadsheet className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
                   </div>
                   <div className="min-w-0">
@@ -336,7 +336,7 @@ export default function TeacherNoticesPage() {
                     aria-label="Remove existing attachment"
                     onClick={() => setRemoveExistingAttachment(true)}
                   >
-                    <Trash2 className="h-4 w-4 text-rose-500" />
+                    <Trash2 className="h-4 w-4 text-[#172D66] dark:text-[#79C8FA]" />
                   </Button>
                 </div>
               </div>
@@ -350,7 +350,7 @@ export default function TeacherNoticesPage() {
                 <span>Choose an Excel marks sheet (<b className="text-ink">.xlsx</b>, <b className="text-ink">.xls</b>)</span>
               </button>
             )}
-            {fileError && <p role="alert" className="mt-1.5 text-xs font-medium text-rose-500">{fileError}</p>}
+            {fileError && <p role="alert" className="mt-1.5 text-xs font-medium text-[#172D66] dark:text-[#79C8FA]">{fileError}</p>}
           </div>
         </div>
       </Modal>

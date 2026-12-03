@@ -110,7 +110,7 @@ export default function StudentLoginPage() {
         <form onSubmit={onForceChangeSubmit} noValidate className="space-y-4">
           {formError && <FormAlert tone="error">{formError}</FormAlert>}
 
-          <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-300">
+          <div className="rounded-xl border border-[#345BC1]/25 bg-[#EDF4FF] p-3.5 text-xs text-[#172D66] dark:border-[#374FA7]/40 dark:bg-[#182235] dark:text-[#93B4FF]">
             <p className="font-semibold">Password Update Required</p>
             <p className="mt-0.5 text-muted">
               Signed in as <strong className="text-ink">{account?.email}</strong>. You must replace your temporary password to continue.

@@ -15,17 +15,17 @@ import type { StudentNotificationItem } from "@/types/student";
 function iconForNotification(type: StudentNotificationItem["type"]) {
   switch (type) {
     case "student":
-      return { icon: Sparkles, tone: "bg-indigo-500/10 text-indigo-500" };
+      return { icon: Sparkles, tone: "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]" };
     case "notice":
-      return { icon: AlertTriangle, tone: "bg-rose-500/10 text-rose-500" };
+      return { icon: AlertTriangle, tone: "bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]" };
     case "class":
-      return { icon: CalendarClock, tone: "bg-primary/10 text-brand" };
+      return { icon: CalendarClock, tone: "bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]" };
     case "payment":
-      return { icon: Receipt, tone: "bg-emerald-500/10 text-emerald-500" };
+      return { icon: Receipt, tone: "bg-[#345BC1]/15 text-[#172D66] dark:text-[#79C8FA]" };
     case "attendance":
-      return { icon: UserCheck, tone: "bg-teal-500/10 text-teal-500" };
+      return { icon: UserCheck, tone: "bg-[#79C8FA]/20 text-[#345BC1] dark:text-[#79C8FA]" };
     default:
-      return { icon: Bell, tone: "bg-primary/10 text-brand" };
+      return { icon: Bell, tone: "bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]" };
   }
 }
 
@@ -162,7 +162,7 @@ function Notifications() {
         >
           <Bell className="h-[18px] w-[18px]" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface">
+            <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#345BC1] px-1 text-[10px] font-bold text-white ring-2 ring-surface">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
@@ -231,7 +231,7 @@ function Notifications() {
                       </button>
                     )}
                   </div>
-                  {isUnread && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-rose-500" />}
+                  {isUnread && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#345BC1]" />}
                 </div>
               );
             })}
@@ -261,7 +261,7 @@ export function StudentTopbar({
   const name = account?.fullName ?? "Student";
   const short = name.split(" ")[0] + (name.split(" ")[1] ? ` ${name.split(" ")[1][0]}.` : "");
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-xl dark:bg-[#0D1218]/90">
       <div className="flex h-[72px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <button onClick={onMenu} aria-label="Open menu" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface lg:hidden">
           <Menu className="h-5 w-5" />
@@ -327,7 +327,7 @@ export function StudentTopbar({
                     toast.success("Signed out");
                   });
                 }}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-500 hover:bg-rose-500/10"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#172D66] dark:text-[#79C8FA] hover:bg-[#345BC1]/10"
               >
                 <LogOut className="h-4 w-4" /> Log out
               </button>

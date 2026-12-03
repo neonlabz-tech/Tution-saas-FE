@@ -331,7 +331,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           <Button
             size="icon"
             variant="ghost"
-            className="hover:text-rose-500"
+            className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
             aria-label="Delete teacher payment"
             onClick={() => setDelTarget(p)}
           >
@@ -350,8 +350,8 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           label="Paid teacher salaries"
           value={formatLkrPrice(totalPaid)}
           icon={Wallet}
-          gradient="from-emerald-500 to-teal-500"
-          color="#10b981"
+          gradient="from-[#345BC1] to-[#172D66]"
+          color="#345BC1"
           sub={`${paidItems.length} paid payout${paidItems.length === 1 ? "" : "s"}`}
         />
         <StatCard
@@ -359,8 +359,8 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           label="Pending payouts"
           value={formatLkrPrice(totalPending)}
           icon={Clock}
-          gradient="from-amber-500 to-orange-500"
-          color="#f59e0b"
+          gradient="from-[#79C8FA] to-[#345BC1]"
+          color="#79C8FA"
           sub={`${items.length - paidItems.length} awaiting payout`}
         />
         <StatCard
@@ -368,8 +368,8 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           label="Total records"
           value={String(items.length)}
           icon={Banknote}
-          gradient="from-indigo-500 to-violet-500"
-          color="#6366f1"
+          gradient="from-[#172D66] to-[#345BC1]"
+          color="#172D66"
           sub={`Filter: ${yearFilter === "all" ? "All years" : yearFilter}`}
         />
       </div>
@@ -578,7 +578,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           </div>
 
           {formErr && (
-            <p className="text-xs font-medium text-rose-500 sm:col-span-2">{formErr}</p>
+            <p className="text-xs font-medium text-[#172D66] dark:text-[#79C8FA] sm:col-span-2">{formErr}</p>
           )}
         </form>
       </Modal>
@@ -589,13 +589,13 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
         onConfirm={() => void handleDeleteConfirm()}
         loading={deleting}
         title="Delete teacher payment?"
-        message={
+        text={
           delTarget
             ? `Remove the ${periodLabel(delTarget.period)} salary record (${formatLkrPrice(delTarget.net)}) for ${teacherMap.get(delTarget.teacherId)?.fullName ?? delTarget.teacherName ?? delTarget.teacherId}?`
             : ""
         }
-        confirmText="Delete"
-        tone="danger"
+        confirmLabel="Delete"
+        confirmVariant="danger"
       />
     </div>
   );

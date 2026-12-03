@@ -130,11 +130,11 @@ export default function StudentOverviewPage() {
 
           {/* Summary cards */}
           <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            <StatCard index={0} label="Registered modules" value={String(data.modules.length)} icon={BookOpen} gradient="from-indigo-500 to-violet-500" color="#6366F1" sub={`${data.modules.length} registered module${data.modules.length === 1 ? "" : "s"}`} />
-            <StatCard index={1} label="Classes this week" value={String(view.weekOnline + view.weekPhysical)} icon={CalendarDays} gradient="from-teal-500 to-emerald-500" color="#14B8A6" sub={`${view.weekOnline} online · ${view.weekPhysical} on-site`} />
-            <StatCard index={2} label="Attendance rate" value={data.attendanceSummary && data.attendanceSummary.total ? `${data.attendanceSummary.rate}%` : "—"} icon={UserCheck} gradient="from-emerald-500 to-teal-600" color="#10B981" sub={data.attendanceSummary?.total ? `${data.attendanceSummary.present + (data.attendanceSummary.late || 0)}/${data.attendanceSummary.total} attended` : "No sessions marked yet"} />
-            <StatCard index={3} label="Open assignments" value={String(view.openAssignments.length)} icon={ClipboardList} gradient="from-fuchsia-500 to-purple-500" color="#A855F7" sub={view.overdueAssignments ? `${view.overdueAssignments} overdue` : "Nothing overdue"} />
-            <StatCard index={4} label="Outstanding balance" value={fmtLKR(data.paymentSummary.outstanding)} icon={Wallet} gradient="from-amber-500 to-orange-500" color="#F59E0B" sub={data.dues.length ? `${data.dues.length} payment${data.dues.length > 1 ? "s" : ""} due` : "All fees settled"} />
+            <StatCard index={0} label="Registered modules" value={String(data.modules.length)} icon={BookOpen} gradient="from-[#345BC1] to-[#172D66]" color="#345BC1" sub={`${data.modules.length} registered module${data.modules.length === 1 ? "" : "s"}`} />
+            <StatCard index={1} label="Classes this week" value={String(view.weekOnline + view.weekPhysical)} icon={CalendarDays} gradient="from-[#79C8FA] to-[#345BC1]" color="#79C8FA" sub={`${view.weekOnline} online · ${view.weekPhysical} on-site`} />
+            <StatCard index={2} label="Attendance rate" value={data.attendanceSummary && data.attendanceSummary.total ? `${data.attendanceSummary.rate}%` : "—"} icon={UserCheck} gradient="from-[#172D66] to-[#345BC1]" color="#172D66" sub={data.attendanceSummary?.total ? `${data.attendanceSummary.present + (data.attendanceSummary.late || 0)}/${data.attendanceSummary.total} attended` : "No sessions marked yet"} />
+            <StatCard index={3} label="Open assignments" value={String(view.openAssignments.length)} icon={ClipboardList} gradient="from-[#79C8FA] to-[#172D66]" color="#79C8FA" sub={view.overdueAssignments ? `${view.overdueAssignments} overdue` : "Nothing overdue"} />
+            <StatCard index={4} label="Outstanding balance" value={fmtLKR(data.paymentSummary.outstanding)} icon={Wallet} gradient="from-[#172D66] to-[#345BC1]" color="#172D66" sub={data.dues.length ? `${data.dues.length} payment${data.dues.length > 1 ? "s" : ""} due` : "All fees settled"} />
           </div>
 
           <div className="mb-6 grid min-w-0 gap-6 xl:grid-cols-3">
@@ -144,7 +144,7 @@ export default function StudentOverviewPage() {
               <div className="space-y-2 p-4">
                 {data.notices.slice(0, 5).map((n) => (
                   <button key={n.id} onClick={() => setNotice(n)} className="flex w-full min-w-0 cursor-pointer items-start gap-3 rounded-2xl border border-line p-3.5 text-left transition hover:border-primary/40 hover:bg-surface-2">
-                    <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${n.priority === "high" ? "bg-rose-500/10 text-rose-500" : n.priority === "medium" ? "bg-amber-500/10 text-amber-500" : "bg-primary/10 text-brand"}`}>
+                    <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${n.priority === "high" ? "bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]" : n.priority === "medium" ? "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]" : "bg-[#345BC1]/10 text-[#345BC1] dark:bg-[#374FA7]/25 dark:text-[#93B4FF]"}`}>
                       <Megaphone className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -183,8 +183,8 @@ export default function StudentOverviewPage() {
                               className={cn(
                                 "shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
                                 isPhysical
-                                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                                  : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                  ? "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]"
+                                  : "bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]"
                               )}
                             >
                               {isPhysical ? (c.location ? `Hall: ${c.location}` : "On-site") : "Online"}
@@ -197,7 +197,7 @@ export default function StudentOverviewPage() {
                         </div>
                       </Link>
                       {isPhysical ? (
-                        <div title={c.location ? `On-site in ${c.location}` : "Physical class"} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface text-amber-600 shadow-sm">
+                        <div title={c.location ? `On-site in ${c.location}` : "Physical class"} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface text-[#172D66] dark:text-[#79C8FA] shadow-sm">
                           <Building2 className="h-4 w-4" />
                         </div>
                       ) : isPast ? (
@@ -224,7 +224,7 @@ export default function StudentOverviewPage() {
                   );
                 })}
                 {view.upcomingClasses.length === 0 && <p className="py-10 text-center text-sm text-muted"><CalendarClock className="mx-auto mb-2 h-6 w-6" />No upcoming classes scheduled.</p>}
-                <Link to="/student/modules"><Button variant="soft" size="sm" className="mt-1 w-full">View module calendars <ArrowRight className="h-3.5 w-3.5" /></Button></Link>
+                <Link to="/student/modules"><Button variant="soft" size="sm" className="mt-1 w-full dark:bg-[#536EEB] dark:text-white dark:hover:bg-[#617AF2]">View module calendars <ArrowRight className="h-3.5 w-3.5" /></Button></Link>
               </div>
             </Card>
           </div>
@@ -249,15 +249,15 @@ export default function StudentOverviewPage() {
                     <p className="text-[11px] font-medium text-muted">Attendance Rate</p>
                   </div>
                   <div className="rounded-2xl border border-line p-3 text-center">
-                    <p className="num text-2xl font-bold text-emerald-500">{data.attendanceSummary.present}</p>
+                    <p className="num text-2xl font-bold text-[#345BC1] dark:text-[#79C8FA]">{data.attendanceSummary.present}</p>
                     <p className="text-[11px] font-medium text-muted">Present</p>
                   </div>
                   <div className="rounded-2xl border border-line p-3 text-center">
-                    <p className="num text-2xl font-bold text-amber-500">{data.attendanceSummary.late}</p>
+                    <p className="num text-2xl font-bold text-[#79C8FA]">{data.attendanceSummary.late}</p>
                     <p className="text-[11px] font-medium text-muted">Late</p>
                   </div>
                   <div className="rounded-2xl border border-line p-3 text-center">
-                    <p className="num text-2xl font-bold text-rose-500">{data.attendanceSummary.absent}</p>
+                    <p className="num text-2xl font-bold text-[#172D66] dark:text-slate-300">{data.attendanceSummary.absent}</p>
                     <p className="text-[11px] font-medium text-muted">Absent</p>
                   </div>
                 </div>
@@ -298,13 +298,13 @@ export default function StudentOverviewPage() {
                 <div className="flex flex-wrap items-end justify-between gap-2">
                   <div>
                     <p className="text-xs font-medium text-muted">Total outstanding</p>
-                    <p className={`num text-3xl font-bold ${data.paymentSummary.outstanding > 0 ? "text-ink" : "text-emerald-500"}`}>{fmtLKR(data.paymentSummary.outstanding)}</p>
+                    <p className={`num text-3xl font-bold ${data.paymentSummary.outstanding > 0 ? "text-ink" : "text-[#345BC1] dark:text-[#79C8FA]"}`}>{fmtLKR(data.paymentSummary.outstanding)}</p>
                   </div>
                   {data.paymentSummary.overdue > 0 && <Badge tone="rose">{fmtLKR(data.paymentSummary.overdue)} overdue</Badge>}
                 </div>
                 <ProgressBar className="mt-4" tone={data.paymentSummary.overdue > 0 ? "amber" : "teal"} value={data.paymentSummary.totalFees ? (data.paymentSummary.paid / data.paymentSummary.totalFees) * 100 : 0} />
                 <p className="mt-1.5 text-[11px] text-muted">{fmtLKR(data.paymentSummary.paid)} paid of {fmtLKR(data.paymentSummary.totalFees)} course fees</p>
-                {data.paymentSummary.pendingVerification > 0 && <p className="mt-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">{fmtLKR(data.paymentSummary.pendingVerification)} is awaiting bank-transfer confirmation.</p>}
+                {data.paymentSummary.pendingVerification > 0 && <p className="mt-2 rounded-xl bg-[#79C8FA]/15 px-3 py-2 text-xs text-[#172D66] dark:text-[#79C8FA]">{fmtLKR(data.paymentSummary.pendingVerification)} is awaiting bank-transfer confirmation.</p>}
                 <div className="mt-4 space-y-2">
                   {data.dues.map((d) => (
                     <div key={d.id} className="flex items-center gap-3 rounded-2xl border border-line p-3">
@@ -316,7 +316,7 @@ export default function StudentOverviewPage() {
                       <DueBadge status={d.status} />
                     </div>
                   ))}
-                  {data.dues.length === 0 && <p className="py-4 text-center text-sm text-emerald-600 dark:text-emerald-400">You're fully paid up. Nothing due 🎉</p>}
+                  {data.dues.length === 0 && <p className="py-4 text-center text-sm text-[#345BC1] dark:text-[#79C8FA]">You're fully paid up. Nothing due 🎉</p>}
                 </div>
               </div>
             </Card>
@@ -327,7 +327,7 @@ export default function StudentOverviewPage() {
               <div className="space-y-1 p-3">
                 {data.payments.slice(0, 5).map((p) => (
                   <div key={p.id} className="flex items-center gap-3 rounded-xl p-2.5 hover:bg-surface-2">
-                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${p.status === "paid" ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"}`}><Receipt className="h-4 w-4" /></div>
+                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${p.status === "paid" ? "bg-[#345BC1]/15 text-[#345BC1] dark:bg-[#374FA7]/25 dark:text-[#93B4FF]" : "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]"}`}><Receipt className="h-4 w-4" /></div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{p.description}</p>
                       <p className="truncate text-[11px] text-muted">{fmtDate(p.date)} · {p.method}</p>
@@ -370,7 +370,7 @@ export default function StudentOverviewPage() {
                   <div className="flex items-center justify-between gap-2">
                     <StatusBadge status={notice.priority} />
                     {isNoticeExpired && (
-                      <span className="rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                      <span className="rounded-md bg-[#79C8FA]/20 px-2 py-0.5 text-[11px] font-semibold text-[#172D66] dark:text-[#79C8FA]">
                         Attachment Expired
                       </span>
                     )}
@@ -382,8 +382,8 @@ export default function StudentOverviewPage() {
                   {notice.attachment && (
                     <div className="pt-2">
                       {isNoticeExpired ? (
-                        <div className="flex items-start gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-300">
-                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                        <div className="flex items-start gap-3 rounded-2xl border border-[#172D66]/20 bg-[#EDF4FF] p-3.5 text-xs text-[#172D66] dark:border-[#374FA7]/40 dark:bg-[#1E2B45] dark:text-[#79C8FA]">
+                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#172D66] dark:text-[#79C8FA]" />
                           <div className="min-w-0 flex-1 leading-snug">
                             <p className="font-semibold">Attachment Expired</p>
                             <p className="mt-0.5 text-[11px] opacity-90">

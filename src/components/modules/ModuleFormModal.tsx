@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import type { CreateModuleDto, ModuleDetail, ModuleListItem, UpdateModuleDto } from "@/types";
@@ -112,7 +112,8 @@ function Inner({
     watch,
     formState: { errors },
   } = useForm<Values>({
-    resolver: zodResolver(schema),
+    // zod's input type differs from its output because of .default(); defaultValues supplies every field.
+    resolver: zodResolver(schema) as unknown as Resolver<Values>,
     defaultValues: toFormValues(item),
   });
 

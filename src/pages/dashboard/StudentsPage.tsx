@@ -256,7 +256,7 @@ export default function StudentsPage() {
             );
           }
           return (
-            <span className={`num text-sm font-semibold ${v > 0 ? "text-rose-500" : "text-emerald-500"}`}>
+            <span className={`num text-sm font-semibold ${v > 0 ? "text-[#172D66] dark:text-slate-200" : "text-[#345BC1] dark:text-[#79C8FA]"}`}>
               {v > 0 ? formatLkrPrice(v) : "Settled"}
             </span>
           );
@@ -277,7 +277,7 @@ export default function StudentsPage() {
               <Button
                 variant="soft"
                 size="sm"
-                className="h-8 gap-1 text-emerald-600 hover:bg-emerald-500/15 dark:text-emerald-400"
+                className="h-8 gap-1 text-[#345BC1] hover:bg-[#345BC1]/15 dark:text-[#79C8FA]"
                 title="Verify student registration"
                 onClick={async () => {
                   try {
@@ -310,7 +310,7 @@ export default function StudentsPage() {
               variant="ghost"
               size="icon"
               aria-label="Delete"
-              className="hover:text-rose-500"
+              className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
               onClick={() => setDelTarget({ id: row.original.id, fullName: row.original.fullName })}
             >
               <Trash2 className="h-4 w-4" />

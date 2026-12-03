@@ -103,21 +103,21 @@ export default function OverviewPage() {
   ];
 
   const kpis = [
-    { label: "Total students", value: String(kpiData.totalStudents.value), icon: GraduationCap, gradient: "from-[#8B51BE] to-[#6D3599]", color: "#8B51BE", spark: kpiData.totalStudents.spark, delta: kpiData.totalStudents.delta },
-    { label: "Active students", value: String(kpiData.activeStudents.value), icon: UserCheck, gradient: "from-[#A771CF] to-[#552780]", color: "#A771CF", sub: kpiData.activeStudents.percentOfEnrollment > 0 ? `${kpiData.activeStudents.percentOfEnrollment}% of enrollment` : undefined, spark: kpiData.activeStudents.spark },
-    { label: "Total teachers", value: String(kpiData.totalTeachers.value), icon: Users, gradient: "from-[#BC99D9] to-[#713E99]", color: "#9A6DBC", sub: `${kpiData.totalTeachers.activeTeachers} currently active` },
-    { label: "Active modules", value: String(kpiData.activeModules.value), icon: BookOpen, gradient: "from-[#CBADE3] to-[#A774D1]", color: "#A774D1", sub: `${kpiData.activeModules.totalModules} modules in total` },
-    { label: "Today's attendance", value: kpiData.todayAttendance.markedCount && kpiData.todayAttendance.rate > 0 ? `${kpiData.todayAttendance.rate}%` : "—", icon: Percent, gradient: "from-[#7948A2] to-[#461A71]", color: "#7948A2", sub: kpiData.todayAttendance.markedCount > 0 ? `${kpiData.todayAttendance.markedCount} students marked today` : undefined, spark: kpiData.todayAttendance.spark },
-    { label: "Monthly income", value: formatLkrPrice(kpiData.monthlyIncome.value), icon: TrendingUp, gradient: "from-[#8B51BE] to-[#6D3599]", color: "#7D41AB", spark: kpiData.monthlyIncome.spark, delta: kpiData.monthlyIncome.delta },
-    { label: "Monthly expenses", value: formatLkrPrice(kpiData.monthlyExpenses.value), icon: TrendingDown, gradient: "from-[#4D1882] to-[#2B0A4D]", color: "#4D1882", spark: kpiData.monthlyExpenses.spark, delta: kpiData.monthlyExpenses.delta, deltaGoodWhenUp: false },
-    { label: "Outstanding payments", value: formatLkrPrice(kpiData.outstandingPayments.value), icon: Banknote, gradient: "from-[#693AA0] to-[#2F164E]", color: "#693AA0", sub: `${kpiData.outstandingPayments.studentsWithBalances} students with balances` },
+    { label: "Total students", value: String(kpiData.totalStudents.value), icon: GraduationCap, gradient: "from-[#345BC1] to-[#172D66]", color: "#345BC1", spark: kpiData.totalStudents.spark, delta: kpiData.totalStudents.delta },
+    { label: "Active students", value: String(kpiData.activeStudents.value), icon: UserCheck, gradient: "from-[#79C8FA] to-[#345BC1]", color: "#79C8FA", sub: kpiData.activeStudents.percentOfEnrollment > 0 ? `${kpiData.activeStudents.percentOfEnrollment}% of enrollment` : undefined, spark: kpiData.activeStudents.spark },
+    { label: "Total teachers", value: String(kpiData.totalTeachers.value), icon: Users, gradient: "from-[#172D66] to-[#345BC1]", color: "#172D66", sub: `${kpiData.totalTeachers.activeTeachers} currently active` },
+    { label: "Active modules", value: String(kpiData.activeModules.value), icon: BookOpen, gradient: "from-[#79C8FA] to-[#172D66]", color: "#79C8FA", sub: `${kpiData.activeModules.totalModules} modules in total` },
+    { label: "Today's attendance", value: kpiData.todayAttendance.markedCount && kpiData.todayAttendance.rate > 0 ? `${kpiData.todayAttendance.rate}%` : "—", icon: Percent, gradient: "from-[#345BC1] to-[#172D66]", color: "#345BC1", sub: kpiData.todayAttendance.markedCount > 0 ? `${kpiData.todayAttendance.markedCount} students marked today` : undefined, spark: kpiData.todayAttendance.spark },
+    { label: "Monthly income", value: formatLkrPrice(kpiData.monthlyIncome.value), icon: TrendingUp, gradient: "from-[#345BC1] to-[#172D66]", color: "#345BC1", spark: kpiData.monthlyIncome.spark, delta: kpiData.monthlyIncome.delta },
+    { label: "Monthly expenses", value: formatLkrPrice(kpiData.monthlyExpenses.value), icon: TrendingDown, gradient: "from-[#172D66] to-[#345BC1]", color: "#172D66", spark: kpiData.monthlyExpenses.spark, delta: kpiData.monthlyExpenses.delta, deltaGoodWhenUp: false },
+    { label: "Outstanding payments", value: formatLkrPrice(kpiData.outstandingPayments.value), icon: Banknote, gradient: "from-[#172D66] to-[#345BC1]", color: "#172D66", sub: `${kpiData.outstandingPayments.studentsWithBalances} students with balances` },
   ];
 
   return (
     <>
       {/* Error alert banner */}
       {error && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 text-sm text-rose-600 dark:text-rose-400">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#172D66]/20 bg-[#172D66]/10 p-4 text-sm text-[#172D66] dark:border-[#79C8FA]/30 dark:bg-white/10 dark:text-[#79C8FA]">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -137,7 +137,7 @@ export default function OverviewPage() {
             <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">{greet}, {firstName} 👋</h1>
             <p className="mt-2 text-sm text-white/80 sm:text-base">
               {loading ? (
-                <span className="inline-block h-4 w-72 animate-pulse rounded bg-white/20" />
+                <span className="inline-block h-4 w-48 max-w-full sm:w-72 animate-pulse rounded bg-white/20" />
               ) : (
                 <>
                   <b className="num">{summary.classesToday}</b> classes today · <b className="num">{summary.attendanceMarkedToday}</b> attendance entries marked · <b className="num">{summary.studentsWithPendingFees}</b> students with pending fees.
@@ -177,7 +177,7 @@ export default function OverviewPage() {
       {/* Financial Trend + Upcoming Classes */}
       <div className="mb-6 grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <CardHeader title="Income vs expenses" subtitle="Last 6 months · LKR" action={<ChartLegend items={[{ label: "Income", color: "#7D41AB" }, { label: "Expenses", color: "#4D1882" }]} />} />
+          <CardHeader title="Income vs expenses" subtitle="Last 6 months · LKR" action={<ChartLegend items={[{ label: "Income", color: "#345BC1" }, { label: "Expenses", color: "#172D66" }]} />} />
           <div className="h-72 p-4 pt-3">
             {loading ? (
               <Skeleton className="h-full w-full rounded-2xl" />
@@ -186,8 +186,8 @@ export default function OverviewPage() {
                 <BarChart data={trends.incomeVsExpenses} margin={{ left: -8, right: 8, top: 8 }} barGap={6}>
                   <CartesianGrid {...gridProps} /><XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} /><YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={moneyTick} />
                   <Tooltip content={<ChartTooltip money />} cursor={cursorStyle} />
-                  <Bar dataKey="income" name="Income" fill="#7D41AB" radius={[8, 8, 0, 0]} maxBarSize={34} />
-                  <Bar dataKey="expense" name="Expenses" fill="#4D1882" radius={[8, 8, 0, 0]} maxBarSize={34} />
+                  <Bar dataKey="income" name="Income" fill="#345BC1" radius={[8, 8, 0, 0]} maxBarSize={34} />
+                  <Bar dataKey="expense" name="Expenses" fill="#172D66" radius={[8, 8, 0, 0]} maxBarSize={34} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -224,7 +224,7 @@ export default function OverviewPage() {
                           <span
                             className={cn(
                               "rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                              isPhysical ? "bg-amber-500/10 text-amber-700 dark:text-amber-400" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                              isPhysical ? "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]" : "bg-[#345BC1]/15 text-[#345BC1] dark:bg-[#374FA7]/25 dark:text-[#93B4FF]"
                             )}
                           >
                             {isPhysical ? (c.hall ? `Hall ${c.hall}` : "Physical") : "Online"}
@@ -233,7 +233,7 @@ export default function OverviewPage() {
                         <p className="num truncate text-[11px] text-muted">{formatTime(c.start)} · {c.teacherName}</p>
                       </div>
                       {isPhysical ? (
-                        <div title={c.hall ? `Physical session in ${c.hall}` : "Physical session"} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface text-amber-600 shadow-sm">
+                        <div title={c.hall ? `Physical session in ${c.hall}` : "Physical session"} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface text-[#172D66] dark:text-[#79C8FA] shadow-sm">
                           <Building2 className="h-4 w-4" />
                         </div>
                       ) : c.link ? (
@@ -272,10 +272,10 @@ export default function OverviewPage() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={trends.studentEnrollment} margin={{ left: -15, right: 8, top: 8 }}>
-                  <defs><linearGradient id="ovEnr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7D41AB" stopOpacity={0.4} /><stop offset="100%" stopColor="#7D41AB" stopOpacity={0} /></linearGradient></defs>
+                  <defs><linearGradient id="ovEnr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#345BC1" stopOpacity={0.4} /><stop offset="100%" stopColor="#345BC1" stopOpacity={0} /></linearGradient></defs>
                   <CartesianGrid {...gridProps} /><XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} /><YAxis tick={axisTick} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip content={<ChartTooltip />} />
-                  <Area type="monotone" dataKey="total" name="Students" stroke="#7D41AB" strokeWidth={3} fill="url(#ovEnr)" />
+                  <Area type="monotone" dataKey="total" name="Students" stroke="#345BC1" strokeWidth={3} fill="url(#ovEnr)" />
                 </AreaChart>
               </ResponsiveContainer>
             )}
@@ -291,7 +291,7 @@ export default function OverviewPage() {
                 <LineChart data={trends.attendancePercentage.days} margin={{ left: -15, right: 8, top: 8 }}>
                   <CartesianGrid {...gridProps} /><XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} interval="preserveStartEnd" /><YAxis domain={[0, 100]} tick={axisTick} tickLine={false} axisLine={false} unit="%" />
                   <Tooltip content={<ChartTooltip suffix="%" />} />
-                  <Line type="monotone" dataKey="rate" name="Attendance" stroke="#A771CF" strokeWidth={3} dot={{ r: 3, fill: "#A771CF" }} activeDot={{ r: 6 }} />
+                  <Line type="monotone" dataKey="rate" name="Attendance" stroke="#79C8FA" strokeWidth={3} dot={{ r: 3, fill: "#79C8FA" }} activeDot={{ r: 6 }} />
                 </LineChart>
               </ResponsiveContainer>
             )}
@@ -347,9 +347,9 @@ export default function OverviewPage() {
               <>
                 {activityFeeds.recentPayments.map((p) => (
                   <div key={p.id} className="flex items-center gap-3 rounded-xl p-2.5 hover:bg-surface-2 transition">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500"><Wallet className="h-4 w-4" /></div>
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]"><Wallet className="h-4 w-4" /></div>
                     <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{p.studentName}</p><p className="truncate text-[11px] text-muted">{formatShortDate(p.date)} · {p.method}</p></div>
-                    <span className="num text-xs font-bold text-emerald-500">+{formatLkrPrice(p.amount)}</span>
+                    <span className="num text-xs font-bold text-[#345BC1] dark:text-[#79C8FA]">+{formatLkrPrice(p.amount)}</span>
                   </div>
                 ))}
                 {activityFeeds.recentPayments.length === 0 && <p className="py-8 text-center text-sm text-muted">No recent payments</p>}

@@ -27,7 +27,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   return (
     <Card>
       <EmptyState
-        icon={<AlertCircle className="h-6 w-6 text-rose-500" />}
+        icon={<AlertCircle className="h-6 w-6 text-[#172D66] dark:text-[#79C8FA]" />}
         title="Something went wrong"
         text={message}
         action={onRetry && <Button onClick={onRetry}>Try again</Button>}

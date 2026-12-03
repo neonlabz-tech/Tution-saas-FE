@@ -83,8 +83,8 @@ export function downloadSalaryReceipt(
   const receiptNumber = p.receiptNo || p.reference || p.id;
   const showExtraRef = Boolean(p.reference && p.receiptNo && p.reference !== p.receiptNo);
 
-  // Header Banner (EduFlow Purple)
-  pdf.setFillColor(125, 65, 171);
+  // Header Banner (EduFlow Primary Blue)
+  pdf.setFillColor(52, 91, 193);
   pdf.rect(0, 0, W, 38, "F");
   pdf.setTextColor(255, 255, 255);
   pdf.setFont("helvetica", "bold");
@@ -92,7 +92,7 @@ export function downloadSalaryReceipt(
   pdf.text("EduFlow", m, 15);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(9);
-  pdf.setTextColor(237, 228, 247);
+  pdf.setTextColor(237, 244, 255);
   pdf.text(instituteName, m, 21.5);
 
   pdf.setTextColor(255, 255, 255);
@@ -102,7 +102,7 @@ export function downloadSalaryReceipt(
   if (receiptNumber) {
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(8.5);
-    pdf.setTextColor(237, 228, 247);
+    pdf.setTextColor(237, 244, 255);
     pdf.text(`No: ${receiptNumber}`, W - m, 20.5, { align: "right" });
   }
 

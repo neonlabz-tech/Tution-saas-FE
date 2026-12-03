@@ -1,13 +1,10 @@
 /* ==========================================================================
-   Global Color Theme & Design Tokens — Vector Gradient Purple/Violet Palette
-   Palette extracted from official 7-gradient set:
-     - Bar 1 (Medium Purple): #8B51BE / #7D41AB / #6D3599
-     - Bar 2 (Soft Lilac): #BC99D9 / #9A6DBC / #713E99
-     - Bar 3 (Vibrant Violet): #A771CF / #7A49A3 / #552780
-     - Bar 4 (Pastel Lavender): #E8DAF3 / #CBADE3 / #A774D1
-     - Bar 5 (Deep Violet): #A774D1 / #7948A2 / #461A71
-     - Bar 6 (Imperial Dark Purple): #4D1882 / #3D1168 / #2B0A4D
-     - Bar 7 (Midnight Plum): #693AA0 / #4C2A77 / #2F164E
+   Global Color Theme & Design Tokens
+     - Primary:       #345BC1
+     - Primary Hover: #172D66
+     - Secondary:     #79C8FA
+     - Accent:        #EDF4FF
+     - Background:    #FFFFFF
    ========================================================================== */
 
 @theme {
@@ -16,23 +13,23 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Brand Primary Colors */
-  --color-primary: #7d41ab;
-  --color-primary-hover: #6d3599;
-  --color-secondary: #a771cf;
-  --color-accent: #bc99d9;
+  --color-primary: #345BC1;
+  --color-primary-hover: #172D66;
+  --color-secondary: #79C8FA;
+  --color-accent: #EDF4FF;
+  --color-background: #FFFFFF;
 
-  /* Palette Gradient Tokens */
-  --color-neon-blue: #a771cf;
-  --color-neon-cyan: #bc99d9;
-  --color-neon-purple: #7d41ab;
-  --color-neon-violet: #8b51be;
-  --color-neon-magenta: #a774d1;
+  /* Palette Accent Tokens */
+  --color-neon-blue: #79C8FA;
+  --color-neon-cyan: #79C8FA;
+  --color-neon-purple: #345BC1;
+  --color-neon-violet: #172D66;
+  --color-neon-magenta: #79C8FA;
 
   /* Layout & Navigation */
-  --color-sidebar: #2b0a4d;
-  --shadow-card: 0 1px 3px rgb(43 10 77 / 0.05), 0 8px 24px -6px rgb(125 65 171 / 0.08);
-  --shadow-pop: 0 20px 50px -10px rgb(125 65 171 / 0.28);
-  --shadow-neon: 0 0 25px -4px rgb(167 113 207 / 0.45);
+  --shadow-card: 0 1px 3px rgb(23 45 102 / 0.06), 0 8px 24px -6px rgb(52 91 193 / 0.08);
+  --shadow-pop: 0 20px 50px -10px rgb(23 45 102 / 0.25);
+  --shadow-neon: 0 0 25px -4px rgb(121 200 250 / 0.45);
 }
 
 @theme inline {
@@ -43,48 +40,59 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-brand: var(--brand);
+  --color-sidebar: var(--sidebar-bg);
 }
 
 :root {
   /* Light Theme */
-  --canvas: #f8f6fc;
-  --surface: #ffffff;
-  --surface-2: #ede4f7;
-  --ink: #2b0a4d;
-  --muted: #7e6299;
-  --line: #dec8ed;
-  --brand: #7d41ab;
+  --canvas: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #EDF4FF;
+  --ink: #172D66;
+  --muted: #516699;
+  --line: #D6E4FA;
+  --brand: #345BC1;
+  --sidebar-bg: #172D66;
 
-  --neon-blue: #a771cf;
-  --neon-purple: #7d41ab;
-  --neon-magenta: #bc99d9;
+  --neon-blue: #79C8FA;
+  --neon-purple: #345BC1;
+  --neon-magenta: #172D66;
 
-  --gradient-neon: linear-gradient(135deg, #bc99d9 0%, #7d41ab 50%, #4d1882 100%);
-  --gradient-primary: linear-gradient(135deg, #8b51be 0%, #6d3599 100%);
-  --gradient-glow: linear-gradient(135deg, #a771cf 0%, #7d41ab 50%, #3d1168 100%);
+  --gradient-neon: linear-gradient(135deg, #79C8FA 0%, #345BC1 50%, #172D66 100%);
+  --gradient-primary: linear-gradient(135deg, #345BC1 0%, #172D66 100%);
+  --gradient-glow: linear-gradient(135deg, #79C8FA 0%, #345BC1 50%, #172D66 100%);
 
   color-scheme: light;
 }
 
 .dark {
-  /* Dark Theme — Deep royal purple & midnight plum */
-  --canvas: #19052e;
-  --surface: #2b0a4d;
-  --surface-2: #3d1168;
-  --ink: #f8f6fc;
-  --muted: #cbade3;
-  --line: #4d1882;
-  --brand: #a771cf;
+  /* Dark Theme — Obsidian slate (#0E1317 / #121824) with crisp cobalt blue accents */
+  --canvas: #0E1317;
+  --surface: #121824;
+  --surface-2: #1C2432;
+  --ink: #F1F5F9;
+  --muted: #94A3B8;
+  --line: #212A39;
+  --brand: #6B8EFF;
+  --sidebar-bg: #151B27;
 
-  --neon-blue: #bc99d9;
-  --neon-purple: #a771cf;
-  --neon-magenta: #8b51be;
+  --neon-blue: #79C8FA;
+  --neon-purple: #4E6CE8;
+  --neon-magenta: #EDF4FF;
 
-  --gradient-neon: linear-gradient(135deg, #bc99d9 0%, #8b51be 50%, #4d1882 100%);
-  --gradient-primary: linear-gradient(135deg, #a771cf 0%, #7d41ab 100%);
-  --gradient-glow: linear-gradient(135deg, #a771cf 0%, #7d41ab 50%, #3d1168 100%);
+  --gradient-neon: linear-gradient(135deg, #79C8FA 0%, #4E6CE8 50%, #274E8F 100%);
+  --gradient-primary: linear-gradient(135deg, #5471EE 0%, #374FA7 100%);
+  --gradient-glow: linear-gradient(135deg, #79C8FA 0%, #4E6CE8 50%, #274E8F 100%);
 
   color-scheme: dark;
+}
+
+.dark .shadow-card {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 20px -8px rgb(0 0 0 / 0.45);
+}
+
+.dark .shadow-pop {
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.65);
 }
 
 /* Common Brand Utility Classes */
@@ -99,10 +107,10 @@
 }
 
 .border-neon {
-  border-color: #7d41ab;
-  box-shadow: 0 0 15px -3px rgb(125 65 171 / 0.4);
+  border-color: #345BC1;
+  box-shadow: 0 0 15px -3px rgb(52 91 193 / 0.35);
 }
 
 .neon-glow {
-  box-shadow: 0 0 30px -4px rgb(167 113 207 / 0.45);
+  box-shadow: 0 0 30px -4px rgb(121 200 250 / 0.45);
 }
