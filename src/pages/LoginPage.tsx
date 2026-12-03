@@ -56,7 +56,7 @@ function validatePassword(value: string, minLength = 8): string | undefined {
 }
 
 export default function LoginPage() {
-  const { user, config, loading, login } = useAuth();
+  const { user, config, loading, refreshUser, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -115,7 +115,7 @@ export default function LoginPage() {
     }
   }, []);
 
-  if (!loading && user) {
+  if (!loading && (user?.role === "admin" || user?.role === "super_admin")) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -144,7 +144,17 @@ export default function LoginPage() {
         localStorage.removeItem(REMEMBER_ME_KEY);
       }
 
-      await login(email.trim(), password);
+      const res = await authApi.login({ email: email.trim(), password });
+      if (res.user.role !== "admin" && res.user.role !== "super_admin") {
+        await logout();
+        toast.error(
+          res.user.role === "student"
+            ? "Student accounts must sign in at the Student Portal."
+            : "Teacher accounts must sign in at the Teacher Portal.",
+        );
+        return;
+      }
+      await refreshUser();
       toast.success("Signed in successfully");
       navigate("/dashboard", { replace: true });
     } catch (err) {

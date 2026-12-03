@@ -37,9 +37,10 @@ export interface Assignment {
   submissionType?: "drive" | "file";
   submissionUrl?: string; // Submitted Google Drive link or R2 file URL
   submissionFileName?: string;
+  allowLateSubmission?: boolean;
 }
 
-export type MaterialFileType = "pdf" | "csv" | "txt";
+export type MaterialFileType = "pdf" | "csv" | "txt" | "link" | (string & {});
 export interface StudyMaterial {
   id: string;
   moduleId: string;
@@ -102,6 +103,17 @@ export interface StudentModule extends Module {
   recordingsCount: number;
 }
 
+export interface StudentNotificationItem {
+  id: string;
+  type: "notice" | "class" | "payment" | "student" | "system" | "attendance";
+  title: string;
+  subtitle: string;
+  link: string;
+  read: boolean;
+  persisted: boolean;
+  createdAt?: string | Date;
+}
+
 export interface StudentPortalData {
   linked: boolean;
   profile: Student | null;
@@ -118,4 +130,5 @@ export interface StudentPortalData {
   instituteName: string;
   attendanceSummary?: StudentAttendanceSummary;
   attendanceRecords?: StudentAttendanceRecord[];
+  notifications?: StudentNotificationItem[];
 }

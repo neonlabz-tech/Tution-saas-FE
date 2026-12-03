@@ -16,7 +16,9 @@ import { Modal } from "@/components/ui/overlays";
 import { AssignmentBadge } from "@/components/student/badges";
 import { useToast } from "@/components/ui/toast";
 import { downloadAssignmentFile } from "@/lib/studentFiles";
-import { storageApi } from "@/lib/api";
+import { submitAssignmentResource } from "@/api/resources";
+import { useOptionalStudentData } from "@/hooks/useStudentData";
+import { uploadStudentAssignmentFile } from "@/lib/studentApi";
 import type { Assignment, AssignmentStatus } from "@/types/student";
 import { cn, fmtDate, fmtTime, toLocalDT } from "@/lib/utils";
 
@@ -79,6 +81,8 @@ export function ModuleAssignments({
   moduleName?: string;
 }) {
   const toast = useToast();
+  const studentCtx = useOptionalStudentData();
+  const studentProfile = studentCtx?.data?.profile;
   const [filter, setFilter] = useState<"all" | AssignmentStatus>("all");
   const [localSubmissions, setLocalSubmissions] = useState<Record<string, StoredSubmission>>({});
 
@@ -138,7 +142,7 @@ export function ModuleAssignments({
 
   const openSubmitModal = (a: Assignment) => {
     const isPastDeadline = a.dueDate < toLocalDT(new Date()) || a.status === "overdue";
-    if (isPastDeadline) {
+    if (isPastDeadline && a.allowLateSubmission === false) {
       toast.error("Submissions are closed. The deadline for this assignment has passed.");
       return;
     }
@@ -167,7 +171,7 @@ export function ModuleAssignments({
     const isPastDeadline =
       activeModalAssignment.dueDate < toLocalDT(new Date()) ||
       activeModalAssignment.status === "overdue";
-    if (isPastDeadline) {
+    if (isPastDeadline && activeModalAssignment.allowLateSubmission === false) {
       toast.error("Submissions are closed. The deadline for this assignment has passed.");
       closeSubmitModal();
       return;
@@ -181,6 +185,28 @@ export function ModuleAssignments({
       }
       if (!/^https?:\/\//i.test(cleanLink)) {
         toast.error("Drive link must start with http:// or https://");
+        return;
+      }
+
+      setIsSubmitting(true);
+      try {
+        await submitAssignmentResource(
+          activeModalAssignment.id,
+          {
+            submissionType: "drive",
+            submissionUrl: cleanLink,
+            studentId: studentProfile?.id,
+            studentName: studentProfile?.fullName,
+          },
+          {
+            moduleId: activeModalAssignment.moduleId,
+            batch: studentProfile?.batch ?? "",
+            dueDate: activeModalAssignment.dueDate,
+          },
+        );
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Could not submit assignment.");
+        setIsSubmitting(false);
         return;
       }
 
@@ -207,16 +233,35 @@ export function ModuleAssignments({
       setIsSubmitting(true);
       try {
         let fileUrl = "";
+        let storageKey = "";
         try {
-          const res = await storageApi.upload(selectedFile, "assignments");
+          const res = await uploadStudentAssignmentFile(selectedFile, `submissions/${activeModalAssignment.id}`);
           if (res?.url) {
             fileUrl = res.url;
+            storageKey = res.key ?? "";
           }
         } catch {
           // Fallback to Cloudflare R2 public format
           const safeName = selectedFile.name.replace(/[^\w.-]+/g, "-");
-          fileUrl = `https://pub-f17818466e4646e8aae1bf24d363f534.r2.dev/assignments/${Date.now()}-${safeName}`;
+          fileUrl = `https://pub-f17818466e4646e8aae1bf24d363f534.r2.dev/submissions/${Date.now()}-${safeName}`;
         }
+
+        await submitAssignmentResource(
+          activeModalAssignment.id,
+          {
+            submissionType: "file",
+            submissionUrl: fileUrl,
+            storageKey,
+            fileName: selectedFile.name,
+            studentId: studentProfile?.id,
+            studentName: studentProfile?.fullName,
+          },
+          {
+            moduleId: activeModalAssignment.moduleId,
+            batch: studentProfile?.batch ?? "",
+            dueDate: activeModalAssignment.dueDate,
+          },
+        );
 
         const now = toLocalDT(new Date());
         const updatedSubmission: StoredSubmission = {
@@ -243,44 +288,46 @@ export function ModuleAssignments({
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter assignments">
-        {FILTERS.map((f) => {
-          const count =
-            f.id === "all"
-              ? mergedAssignments.length
-              : mergedAssignments.filter((a) => a.status === f.id).length;
-          const isActive = filter === f.id;
-          const isSubmittedFilter = f.id === "submitted";
+      {mergedAssignments.length > 0 && (
+        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter assignments">
+          {FILTERS.map((f) => {
+            const count =
+              f.id === "all"
+                ? mergedAssignments.length
+                : mergedAssignments.filter((a) => a.status === f.id).length;
+            const isActive = filter === f.id;
+            const isSubmittedFilter = f.id === "submitted";
 
-          return (
-            <button
-              key={f.id}
-              onClick={() => setFilter(f.id)}
-              aria-pressed={isActive}
-              className={cn(
-                "cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-semibold transition",
-                isActive
-                  ? isSubmittedFilter
-                    ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "border-primary bg-primary/10 text-brand"
-                  : "border-line bg-surface text-muted hover:border-primary/40 hover:text-ink"
-              )}
-            >
-              {f.label}{" "}
-              <span
+            return (
+              <button
+                key={f.id}
+                onClick={() => setFilter(f.id)}
+                aria-pressed={isActive}
                 className={cn(
-                  "num ml-1",
-                  isSubmittedFilter && count > 0
-                    ? "font-bold text-emerald-600 dark:text-emerald-400"
-                    : "opacity-70"
+                  "cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-semibold transition",
+                  isActive
+                    ? isSubmittedFilter
+                      ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      : "border-primary bg-primary/10 text-brand"
+                    : "border-line bg-surface text-muted hover:border-primary/40 hover:text-ink"
                 )}
               >
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                {f.label}{" "}
+                <span
+                  className={cn(
+                    "num ml-1",
+                    isSubmittedFilter && count > 0
+                      ? "font-bold text-emerald-600 dark:text-emerald-400"
+                      : "opacity-70"
+                  )}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="space-y-4">
         {shown.map((a) => {

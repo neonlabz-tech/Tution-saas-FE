@@ -18,6 +18,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Banknote,
+  Check,
   ChevronLeft,
   ChevronRight,
   CreditCard,
@@ -27,6 +28,7 @@ import {
   Scale,
   Search,
   Trash2,
+  X,
 } from "lucide-react";
 import type {
   FinanceChartsResponse,
@@ -57,16 +59,18 @@ import { ConfirmDialog } from "@/components/ui/overlays";
 import { PeriodFilter, usePeriod } from "@/components/ui/PeriodFilter";
 import { useToast } from "@/components/ui/toast";
 import {
+  createTransaction,
   deleteTransaction,
   getFinanceCharts,
   getFinanceKpis,
   listStudentPayments,
   listTransactions,
 } from "@/api/finance";
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@/lib/constants";
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from "@/lib/constants";
 import { useBatches } from "@/hooks/useBatches";
 import { TransactionFormModal } from "@/components/finance/TransactionFormModal";
 import { RecordPaymentModal, type PaymentStudentSummary } from "@/components/finance/RecordPaymentModal";
+import { TeacherSalariesTab } from "@/components/finance/TeacherSalariesTab";
 import {
   COLORS,
   ChartLegend,
@@ -76,9 +80,9 @@ import {
   gridProps,
   moneyTick,
 } from "@/components/analytics/chartParts";
-import { cn, formatLkrPrice, formatShortDate } from "@/lib/utils";
+import { cn, formatLkrPrice, formatShortDate, todayISO } from "@/lib/utils";
 
-type Tab = "overview" | "income" | "expenses" | "payments";
+type Tab = "overview" | "income" | "expenses" | "payments" | "teachers";
 
 function PaymentStatusBadge({ status }: { status?: StudentPaymentStatus }) {
   if (status === "paid") return <Badge tone="green">Paid</Badge>;
@@ -110,6 +114,17 @@ export default function FinancePage() {
     summary?: PaymentStudentSummary;
   }>({ open: false });
   const [exporting, setExporting] = useState(false);
+
+  // Inline table row state for quick income/expense entry
+  const [inlineRow, setInlineRow] = useState<{
+    type: TxType;
+    date: string;
+    category: string;
+    description: string;
+    method: string;
+    amount: string;
+  } | null>(null);
+  const [inlineSaving, setInlineSaving] = useState(false);
 
   // KPIs & Charts state
   const [kpis, setKpis] = useState<FinanceKpis>({
@@ -199,7 +214,10 @@ export default function FinancePage() {
 
   // URL params initialization
   useEffect(() => {
-    if (params.get("tab") === "payments") setTab("payments");
+    const paramTab = params.get("tab");
+    if (paramTab === "payments" || paramTab === "teachers" || paramTab === "expenses" || paramTab === "income") {
+      setTab(paramTab);
+    }
     if (params.get("pay") === "1") {
       setPay({ open: true });
       setParams({}, { replace: true });
@@ -453,6 +471,176 @@ export default function FinancePage() {
 
   const openForm = (type: TxType, item: Transaction | null = null) =>
     setForm({ open: true, type, item });
+
+  const startInlineRow = (type: TxType) => {
+    const defaultCategory =
+      (type === "income" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0]) ?? "";
+    setInlineRow({
+      type,
+      date: todayISO(),
+      category: defaultCategory,
+      description: "",
+      method: PAYMENT_METHODS[0] ?? "Cash",
+      amount: "",
+    });
+    setTab(type === "income" ? "income" : "expenses");
+  };
+
+  const saveInlineRow = async () => {
+    if (!inlineRow || inlineSaving) return;
+    if (!inlineRow.date) {
+      toast.error("Select a date");
+      return;
+    }
+    if (!inlineRow.category) {
+      toast.error("Select a category");
+      return;
+    }
+    if (!inlineRow.description.trim()) {
+      toast.error("Enter a description");
+      return;
+    }
+    const amt = Number(inlineRow.amount);
+    if (!Number.isFinite(amt) || amt <= 0) {
+      toast.error("Enter a valid amount greater than zero");
+      return;
+    }
+    setInlineSaving(true);
+    try {
+      await createTransaction({
+        type: inlineRow.type,
+        date: inlineRow.date,
+        category: inlineRow.category,
+        description: inlineRow.description.trim(),
+        method: inlineRow.method,
+        amount: amt,
+      });
+      toast.success(inlineRow.type === "income" ? "Income added" : "Expense added");
+      setInlineRow(null);
+      triggerRefresh();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to save transaction");
+    } finally {
+      setInlineSaving(false);
+    }
+  };
+
+  const renderInlineRow = (type: TxType) => {
+    if (!inlineRow || inlineRow.type !== type) return null;
+    const categories = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+    const onKeyDown = (e: React.KeyboardEvent) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        void saveInlineRow();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        setInlineRow(null);
+      }
+    };
+    return (
+      <tr className="border-b border-primary/30 bg-primary/[0.04]">
+        <td className="px-4 py-2.5 align-middle">
+          <input
+            type="date"
+            aria-label="Date"
+            value={inlineRow.date}
+            disabled={inlineSaving}
+            onChange={(e) => setInlineRow((r) => (r ? { ...r, date: e.target.value } : r))}
+            onKeyDown={onKeyDown}
+            className="h-9 w-[132px] rounded-xl border border-line bg-surface px-2.5 text-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+          />
+        </td>
+        <td className="px-4 py-2.5 align-middle">
+          <Select
+            aria-label="Category"
+            value={inlineRow.category}
+            disabled={inlineSaving}
+            onChange={(e) => setInlineRow((r) => (r ? { ...r, category: e.target.value } : r))}
+            className="h-9 min-w-[140px] text-xs"
+          >
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </Select>
+        </td>
+        <td className="px-4 py-2.5 align-middle">
+          <Input
+            autoFocus
+            aria-label="Description"
+            placeholder={type === "income" ? "e.g. Tuition fee..." : "e.g. Electricity bill..."}
+            value={inlineRow.description}
+            disabled={inlineSaving}
+            onChange={(e) => setInlineRow((r) => (r ? { ...r, description: e.target.value } : r))}
+            onKeyDown={onKeyDown}
+            className="h-9 min-w-[180px] text-xs"
+          />
+        </td>
+        <td className="px-4 py-2.5 align-middle">
+          <Select
+            aria-label="Method"
+            value={inlineRow.method}
+            disabled={inlineSaving}
+            onChange={(e) => setInlineRow((r) => (r ? { ...r, method: e.target.value } : r))}
+            className="h-9 min-w-[120px] text-xs"
+          >
+            {PAYMENT_METHODS.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </Select>
+        </td>
+        <td className="px-4 py-2.5 align-middle">
+          <Input
+            type="number"
+            min={0}
+            step="any"
+            aria-label="Amount"
+            placeholder="0"
+            value={inlineRow.amount}
+            disabled={inlineSaving}
+            onKeyDown={(e) => {
+              if (["e", "E", "+", "-"].includes(e.key)) {
+                e.preventDefault();
+                return;
+              }
+              onKeyDown(e);
+            }}
+            onChange={(e) => setInlineRow((r) => (r ? { ...r, amount: e.target.value } : r))}
+            className="num h-9 w-[120px] text-xs"
+          />
+        </td>
+        <td className="px-4 py-2.5 align-middle">
+          <div className="flex justify-end gap-1">
+            <Button
+              size="icon"
+              variant="primary"
+              aria-label="Save row"
+              title="Save"
+              loading={inlineSaving}
+              onClick={() => void saveInlineRow()}
+              className="h-8 w-8"
+            >
+              <Check className="h-4 w-4" />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label="Cancel row"
+              title="Cancel"
+              disabled={inlineSaving}
+              onClick={() => setInlineRow(null)}
+              className="h-8 w-8 hover:text-rose-500"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        </td>
+      </tr>
+    );
+  };
 
   const handleDelete = async () => {
     if (!delTx) return;
@@ -881,10 +1069,10 @@ export default function FinancePage() {
               <Download className="h-4 w-4" />
               {exporting ? "Exporting…" : "Export Excel"}
             </Button>
-            <Button variant="soft" onClick={() => openForm("expense")}>
+            <Button variant="soft" onClick={() => startInlineRow("expense")}>
               <Plus className="h-4 w-4" /> Expense
             </Button>
-            <Button onClick={() => openForm("income")}>
+            <Button onClick={() => startInlineRow("income")}>
               <Plus className="h-4 w-4" /> Income
             </Button>
           </>
@@ -953,6 +1141,7 @@ export default function FinancePage() {
           { id: "income", label: "Income" },
           { id: "expenses", label: "Expenses" },
           { id: "payments", label: "Student Payments" },
+          { id: "teachers", label: "Teacher Salaries" },
         ]}
       />
 
@@ -1125,7 +1314,7 @@ export default function FinancePage() {
             title="Income"
             subtitle={`${incomePagination.total} entries · ${formatLkrPrice(kpis.totalIncome)}`}
             action={
-              <Button size="sm" onClick={() => openForm("income")}>
+              <Button size="sm" onClick={() => startInlineRow("income")}>
                 <Plus className="h-3.5 w-3.5" /> Add income
               </Button>
             }
@@ -1143,6 +1332,7 @@ export default function FinancePage() {
             loading={incomeLoading}
             error={incomeError}
             onRetry={triggerRefresh}
+            topRow={renderInlineRow("income")}
             emptyTitle="No income recorded"
           />
         </Card>
@@ -1154,7 +1344,7 @@ export default function FinancePage() {
             title="Expenses"
             subtitle={`${expensePagination.total} entries · ${formatLkrPrice(kpis.totalExpense)}`}
             action={
-              <Button size="sm" onClick={() => openForm("expense")}>
+              <Button size="sm" onClick={() => startInlineRow("expense")}>
                 <Plus className="h-3.5 w-3.5" /> Add expense
               </Button>
             }
@@ -1172,6 +1362,7 @@ export default function FinancePage() {
             loading={expenseLoading}
             error={expenseError}
             onRetry={triggerRefresh}
+            topRow={renderInlineRow("expense")}
             emptyTitle="No expenses recorded"
           />
         </Card>
@@ -1409,6 +1600,8 @@ export default function FinancePage() {
           </Card>
         </div>
       )}
+
+      {tab === "teachers" && <TeacherSalariesTab onChanged={triggerRefresh} />}
 
       <TransactionFormModal
         open={form.open}

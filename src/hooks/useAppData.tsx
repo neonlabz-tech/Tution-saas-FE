@@ -15,7 +15,7 @@ import { createStudent, deleteStudent as deleteStudentApi, listStudents, updateS
 import { makeRef, todayISO, uid } from "@/lib/utils";
 
 type SaveStudent = Omit<Student, "id" | "ref">;
-type SaveTeacher = Omit<Teacher, "id">;
+type SaveTeacher = Omit<Teacher, "id"> & { password?: string };
 type SaveModule = Omit<Module, "id">;
 
 interface PaymentInput {
@@ -223,7 +223,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     setAttendanceLoading(true);
     try {
-      const serverRecords = await attendanceApi.listRecords({ limit: 1000 });
+      const serverRecords = await attendanceApi.listRecords({ limit: 100 });
       if (Array.isArray(serverRecords) && serverRecords.length > 0) {
         setAttendance((local) => {
           const map = new Map<string, AttendanceRecord>();

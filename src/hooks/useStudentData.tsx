@@ -20,7 +20,7 @@ export function StudentDataProvider({ children }: { children: ReactNode }) {
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    if (!account) {
+    if (!account || account.mustChangePassword) {
       setData(null);
       setError(null);
       setLoading(false);

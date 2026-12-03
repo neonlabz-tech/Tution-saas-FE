@@ -218,7 +218,11 @@ export function ModuleCalendar({ online, physical }: { online: OnlineClass[]; ph
           <>
             <Button variant="secondary" onClick={() => setOpen(null)}>Close</Button>
             {open?.kind === "online" && open.item.status === "scheduled" && open.item.end >= toLocalDT(new Date()) && (
-              <a href={open.item.link} target="_blank" rel="noreferrer"><Button><Video className="h-4 w-4" /> Join class <ExternalLink className="h-3.5 w-3.5" /></Button></a>
+              open.item.link ? (
+                <a href={open.item.link} target="_blank" rel="noreferrer"><Button><Video className="h-4 w-4" /> Join class <ExternalLink className="h-3.5 w-3.5" /></Button></a>
+              ) : (
+                <Button variant="secondary" disabled><Video className="h-4 w-4" /> Link not posted yet</Button>
+              )
             )}
             {open?.kind === "online" && (open.item.status !== "scheduled" || open.item.end < toLocalDT(new Date())) && (
               <Button variant="secondary" disabled><Clock className="h-4 w-4" /> Class ended</Button>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, BookOpen, CalendarClock, CalendarDays, ClipboardList, Clock, FolderOpen, MapPin, MonitorPlay, RotateCcw, Video, X } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarClock, CalendarDays, ClipboardList, Clock, FolderOpen, MapPin, RotateCcw, Video, X } from "lucide-react";
 import { Avatar, Badge, Button, Card, EmptyState, PageHeader, SearchInput, Tabs } from "@/components/ui/primitives";
 import { DataGate } from "@/components/student/states";
 import { ModuleCalendar } from "@/components/student/module/ModuleCalendar";
@@ -33,14 +33,17 @@ export default function StudentModulesPage() {
   };
 
   useEffect(() => {
+    const trimmed = q.trim();
+    const currentQ = params.get("q") ?? "";
+    if (currentQ === trimmed) return;
     const next = new URLSearchParams(params);
-    if (q.trim()) {
-      next.set("q", q.trim());
+    if (trimmed) {
+      next.set("q", trimmed);
     } else {
       next.delete("q");
     }
     setParams(next, { replace: true });
-  }, [q, setParams]);
+  }, [q, params, setParams]);
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -67,7 +70,7 @@ export default function StudentModulesPage() {
             description={
               activeTab === "timetable"
                 ? "Weekly class timetable and scheduled sessions for your registered modules."
-                : `You're registered for ${data.modules.length} module${data.modules.length === 1 ? "" : "s"}. Select a module to see its calendar, assignments, materials and recordings.`
+                : `You're registered for ${data.modules.length} module${data.modules.length === 1 ? "" : "s"}. Select a module to see its calendar, assignments and materials.`
             }
             actions={
               <Tabs<TabType>
@@ -163,7 +166,6 @@ export default function StudentModulesPage() {
                               <div className="flex flex-wrap gap-2 border-t border-line pt-3 text-[11px] font-semibold text-muted">
                                 <span className="flex items-center gap-1" title="Open assignments"><ClipboardList className="h-3.5 w-3.5" />{m.openAssignments} open</span>
                                 <span className="flex items-center gap-1" title="Study materials"><FolderOpen className="h-3.5 w-3.5" />{m.materialsCount} files</span>
-                                <span className="flex items-center gap-1" title="Recordings"><MonitorPlay className="h-3.5 w-3.5" />{m.recordingsCount} recordings</span>
                               </div>
                               <div className="mt-3 flex items-center justify-between gap-2 text-xs">
                                 <span className="flex min-w-0 items-center gap-1.5 text-muted">

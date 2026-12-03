@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import type { EventClickArg } from "@fullcalendar/core";
 import { Ban, CalendarClock, CalendarDays, ExternalLink, MapPin, Video } from "lucide-react";
-import { Button, Card, Field, InfoRow, Select, Textarea } from "@/components/ui/primitives";
+import { Badge, Button, Card, Field, InfoRow, Select, Textarea } from "@/components/ui/primitives";
 import { Drawer, Modal } from "@/components/ui/overlays";
 import { useToast } from "@/components/ui/toast";
 import { useTeacherPortal } from "@/hooks/useTeacherPortal";
@@ -34,8 +34,27 @@ export function ClassCalendar({ classes, showFilter = true }: { classes: Teacher
   const [end, setEnd] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768,
+  );
 
-  const visible = useMemo(() => (batchId === "all" ? classes : classes.filter((c) => c.batchId === batchId)), [classes, batchId]);
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const visible = useMemo(() => {
+    const nowDate = new Date();
+    const nowDT = toLocalDT(nowDate);
+    const nowMs = nowDate.getTime();
+    return classes.filter((c) => {
+      if (batchId !== "all" && c.batchId !== batchId) return false;
+      if (c.status === "completed") return false;
+      const endMs = new Date(c.end).getTime();
+      return Number.isNaN(endMs) ? c.end >= nowDT : endMs >= nowMs;
+    });
+  }, [classes, batchId]);
   const open = classes.find((c) => c.id === openId) ?? null;
   const events = useMemo(
     () =>
@@ -102,7 +121,11 @@ export function ClassCalendar({ classes, showFilter = true }: { classes: Teacher
         <FullCalendar
           plugins={[dayGridPlugin, timeGridPlugin, listPlugin]}
           initialView={initialView}
-          headerToolbar={{ left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,listMonth" }}
+          headerToolbar={
+            isMobile
+              ? { left: "prev,next", center: "title", right: "today,listMonth,dayGridMonth" }
+              : { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,listMonth" }
+          }
           buttonText={{ today: "Today", month: "Month", week: "Week", list: "List" }}
           events={events}
           eventClick={(i: EventClickArg) => setOpenId(i.event.id)}
@@ -112,7 +135,7 @@ export function ClassCalendar({ classes, showFilter = true }: { classes: Teacher
           slotMinTime="07:00:00"
           slotMaxTime="21:00:00"
           firstDay={1}
-          noEventsText="No classes scheduled"
+          noEventsText="No upcoming classes scheduled"
           eventTimeFormat={{ hour: "numeric", minute: "2-digit", meridiem: "short" }}
         />
       </Card>
@@ -135,13 +158,17 @@ export function ClassCalendar({ classes, showFilter = true }: { classes: Teacher
       >
         {open && (
           <div className="space-y-4">
-            <div className="flex flex-wrap gap-2"><ClassKindBadge kind={open.kind} /><ClassStatusBadge status={open.status} /></div>
+            <div className="flex flex-wrap gap-2">
+              <Badge tone="neutral">{open.moduleCode}</Badge>
+              <ClassKindBadge kind={open.kind} />
+              <ClassStatusBadge status={open.status} />
+            </div>
             <div className="divide-y divide-line rounded-2xl border border-line px-4">
               <InfoRow label="Subject">{open.moduleName}</InfoRow>
               <InfoRow label="Batch">{open.batch}</InfoRow>
               <InfoRow label="Date">{longDate(open.start)}</InfoRow>
               <InfoRow label="Time"><span className="num">{fmtTime(open.start)} – {fmtTime(open.end)}</span></InfoRow>
-              {open.kind === "physical" ? <InfoRow label="Location"><span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{open.location}</span></InfoRow> : <InfoRow label="Meeting link"><span className="break-all text-xs">{open.link || "—"}</span></InfoRow>}
+              {open.kind === "physical" ? <InfoRow label="Location"><span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{open.location || "Hall TBD"}</span></InfoRow> : <InfoRow label="Meeting link"><span className="break-all text-xs">{open.link || "—"}</span></InfoRow>}
             </div>
             {open.status === "postponed" && open.originalStart && (
               <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">Moved from {fmtDate(open.originalStart, false)}, {fmtTime(open.originalStart)}.</p>

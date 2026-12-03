@@ -36,8 +36,8 @@ export function StatCard({
       Math.max(...spark) > Math.min(...spark),
   );
   return (
-    <motion.div className="h-full" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05, duration: 0.4 }}>
-      <Card className="group relative flex h-full flex-col overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-pop">
+    <motion.div className="h-full min-w-0" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05, duration: 0.4 }}>
+      <Card className="group relative flex h-full min-w-0 flex-col overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-pop">
         <div className="relative z-10 flex items-start justify-between">
           <div className={cn("flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg", gradient)}>
             <Icon className="h-5 w-5" />
@@ -49,7 +49,7 @@ export function StatCard({
             </span>
           )}
         </div>
-        <div className="relative z-10 mt-4">
+        <div className="relative z-10 mt-4 min-w-0">
           <p className="text-xs font-medium text-muted">{label}</p>
           <p className="num mt-0.5 truncate text-[22px] font-bold leading-tight text-ink">{value}</p>
           <p className="mt-0.5 min-h-[16px] truncate text-[11px] text-muted">{sub ?? ""}</p>

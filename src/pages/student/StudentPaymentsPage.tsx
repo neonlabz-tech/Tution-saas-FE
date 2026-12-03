@@ -79,12 +79,12 @@ export default function StudentPaymentsPage() {
           {/* Outstanding: prominent */}
           <Card className={`mb-6 overflow-hidden ${data.paymentSummary.overdue > 0 ? "border-rose-500/40" : ""}`}>
             <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-              <div className={`p-6 ${data.paymentSummary.outstanding > 0 ? "bg-gradient-to-br from-amber-500/10 to-rose-500/10" : "bg-gradient-to-br from-emerald-500/10 to-teal-500/10"}`}>
+              <div className={`p-4 sm:p-6 ${data.paymentSummary.outstanding > 0 ? "bg-gradient-to-br from-amber-500/10 to-rose-500/10" : "bg-gradient-to-br from-emerald-500/10 to-teal-500/10"}`}>
                 <div className="flex items-center gap-2 text-xs font-semibold text-muted">
                   {data.paymentSummary.outstanding > 0 ? <AlertTriangle className="h-4 w-4 text-amber-500" /> : <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
                   Outstanding balance
                 </div>
-                <p className="num mt-2 text-4xl font-bold">{fmtLKR(data.paymentSummary.outstanding)}</p>
+                <p className="num mt-2 text-2xl xs:text-3xl sm:text-4xl font-bold tracking-tight">{fmtLKR(data.paymentSummary.outstanding)}</p>
                 {data.paymentSummary.overdue > 0 && <Badge tone="rose" className="mt-2">{fmtLKR(data.paymentSummary.overdue)} overdue</Badge>}
                 <ProgressBar className="mt-5" tone={data.paymentSummary.overdue > 0 ? "rose" : "teal"} value={data.paymentSummary.totalFees ? (data.paymentSummary.paid / data.paymentSummary.totalFees) * 100 : 0} />
                 <p className="mt-1.5 text-[11px] text-muted">{fmtLKR(data.paymentSummary.paid)} paid of {fmtLKR(data.paymentSummary.totalFees)} total course fees</p>
@@ -92,9 +92,9 @@ export default function StudentPaymentsPage() {
                   <p className="mt-3 flex items-start gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400"><Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" />{fmtLKR(data.paymentSummary.pendingVerification)} bank transfer is being verified and isn't deducted yet.</p>
                 )}
               </div>
-              <div className="p-5">
+              <div className="p-4 sm:p-5">
                 <h3 className="mb-3 font-heading text-sm font-bold">Payments due</h3>
-                <div className="space-y-2">
+                <div className="space-y-2 max-h-[300px] overflow-y-auto overscroll-contain touch-scroll pr-1">
                   {data.dues.map((d) => (
                     <div key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-line p-3">
                       <div className="min-w-0 flex-1">
@@ -119,7 +119,7 @@ export default function StudentPaymentsPage() {
             <StatCard index={3} label="Overdue" value={fmtLKR(data.paymentSummary.overdue)} icon={AlertTriangle} gradient="from-rose-500 to-pink-500" color="#F43F5E" sub={data.paymentSummary.overdue ? "Please settle soon" : "You're on track"} />
           </div>
 
-          <Card>
+          <Card className="min-w-0 overflow-hidden">
             <CardHeader title="Payment history" subtitle={`${data.payments.length} transaction${data.payments.length === 1 ? "" : "s"}`} />
             <div className="grid gap-3 p-5 sm:grid-cols-[1fr_200px]">
               <SearchInput placeholder="Search description, receipt no. or method…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search payments" />

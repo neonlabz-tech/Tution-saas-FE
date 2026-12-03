@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowRight, BookOpen, Building2, CalendarClock, CalendarDays, CheckCircle2, ClipboardList, Clock, CreditCard, Download, FileX, Megaphone, Receipt, UserCheck, Video, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowRight, BookOpen, Building2, CalendarClock, CalendarDays, ClipboardList, Clock, CreditCard, Download, Megaphone, Receipt, UserCheck, Video, Wallet } from "lucide-react";
 import { Badge, Button, Card, CardHeader, ProgressBar, StatusBadge } from "@/components/ui/primitives";
 import { Modal } from "@/components/ui/overlays";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -9,7 +9,7 @@ import { DueBadge, PaymentBadge } from "@/components/student/badges";
 import { useStudentAuth } from "@/hooks/useStudentAuth";
 import { useStudentData } from "@/hooks/useStudentData";
 import { useToast } from "@/components/ui/toast";
-import { ApiError, noticesApi } from "@/lib/api";
+import { downloadStudentNoticeAttachment } from "@/lib/studentApi";
 import type { Notice } from "@/types";
 import { addDays, cn, fmtDate, fmtLKR, fmtTime, toISO, toLocalDT } from "@/lib/utils";
 
@@ -25,10 +25,11 @@ export default function StudentOverviewPage() {
     if (!n.attachment) return;
     setDownloadingNoticeId(n.id);
     try {
-      await noticesApi.downloadAttachment(n.id, n.attachment.fileName);
+      await downloadStudentNoticeAttachment(n.id, n.attachment.fileName);
       toast.success(`Downloading ${n.attachment.fileName || "attachment"}…`);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 410) {
+      const status = (err as { status?: number })?.status;
+      if (status === 410) {
         setExpiredNoticeIds((prev) => new Set(prev).add(n.id));
         toast.error("This document has expired and is no longer available.");
       } else {
@@ -96,13 +97,20 @@ export default function StudentOverviewPage() {
       {data && view && (
         <>
           {/* Hero */}
-          <section className="grain relative mb-6 overflow-hidden rounded-[2rem] bg-mesh p-6 text-white shadow-pop sm:p-8">
-            <div className="relative z-10 flex flex-wrap items-end justify-between gap-6">
-              <div className="max-w-xl">
+          <section className="grain relative mb-6 min-w-0 overflow-hidden rounded-[2rem] bg-mesh p-5 text-white shadow-pop sm:p-8">
+            <div className="relative z-10 flex min-w-0 flex-wrap items-end justify-between gap-6">
+              <div className="min-w-0 max-w-xl">
                 <Badge className="bg-white/15 text-white">{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</Badge>
-                <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">{greet}, {firstName} 👋</h1>
+                <h1 className="mt-3 break-words font-heading text-2xl font-extrabold tracking-tight sm:text-4xl">{greet}, {firstName} 👋</h1>
                 <p className="mt-2 text-sm text-white/80 sm:text-base">
-                  <b className="num">{view.weekOnline + view.weekPhysical}</b> classes in the next 7 days · <b className="num">{data.attendanceSummary && data.attendanceSummary.total ? `${data.attendanceSummary.rate}%` : "100%"}</b> attendance · <b className="num">{fmtLKR(data.paymentSummary.outstanding)}</b> outstanding
+                  <b className="num">{view.weekOnline + view.weekPhysical}</b> classes in the next 7 days ·{" "}
+                  <b className="num">
+                    {data.attendanceSummary && data.attendanceSummary.total
+                      ? `${data.attendanceSummary.rate}%`
+                      : "No attendance"}
+                  </b>{" "}
+                  {data.attendanceSummary && data.attendanceSummary.total ? "attendance" : "yet"} ·{" "}
+                  <b className="num">{fmtLKR(data.paymentSummary.outstanding)}</b> outstanding
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -129,23 +137,23 @@ export default function StudentOverviewPage() {
             <StatCard index={4} label="Outstanding balance" value={fmtLKR(data.paymentSummary.outstanding)} icon={Wallet} gradient="from-amber-500 to-orange-500" color="#F59E0B" sub={data.dues.length ? `${data.dues.length} payment${data.dues.length > 1 ? "s" : ""} due` : "All fees settled"} />
           </div>
 
-          <div className="mb-6 grid gap-6 xl:grid-cols-3">
+          <div className="mb-6 grid min-w-0 gap-6 xl:grid-cols-3">
             {/* Notices */}
-            <Card className="xl:col-span-2">
+            <Card className="min-w-0 overflow-hidden xl:col-span-2">
               <CardHeader title="Notices & announcements" subtitle={`${data.notices.length} active for your batch`} />
               <div className="space-y-2 p-4">
                 {data.notices.slice(0, 5).map((n) => (
-                  <button key={n.id} onClick={() => setNotice(n)} className="flex w-full cursor-pointer items-start gap-3 rounded-2xl border border-line p-3.5 text-left transition hover:border-primary/40 hover:bg-surface-2">
+                  <button key={n.id} onClick={() => setNotice(n)} className="flex w-full min-w-0 cursor-pointer items-start gap-3 rounded-2xl border border-line p-3.5 text-left transition hover:border-primary/40 hover:bg-surface-2">
                     <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${n.priority === "high" ? "bg-rose-500/10 text-rose-500" : n.priority === "medium" ? "bg-amber-500/10 text-amber-500" : "bg-primary/10 text-brand"}`}>
                       <Megaphone className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold">{n.title}</span>
+                        <span className="break-words text-sm font-bold">{n.title}</span>
                         <StatusBadge status={n.priority} />
                       </span>
-                      <span className="mt-1 line-clamp-2 block text-xs text-muted">{n.description}</span>
-                      <span className="mt-1.5 block text-[11px] text-muted">Posted {fmtDate(n.publishDate, false)} · {n.batches.length ? n.batches.join(", ") : "All batches"}</span>
+                      <span className="mt-1 line-clamp-2 break-words block text-xs text-muted">{n.description}</span>
+                      <span className="mt-1.5 block truncate text-[11px] text-muted">Posted {fmtDate(n.publishDate, false)} · {n.batches?.length ? n.batches.join(", ") : "All batches"}</span>
                     </span>
                   </button>
                 ))}
@@ -154,7 +162,7 @@ export default function StudentOverviewPage() {
             </Card>
 
             {/* Upcoming classes (Online & Physical) */}
-            <Card>
+            <Card className="min-w-0 overflow-hidden">
               <CardHeader title="Upcoming classes" subtitle="Next live & on-site sessions" />
               <div className="space-y-2 p-4">
                 {view.upcomingClasses.map((c) => {
@@ -162,18 +170,18 @@ export default function StudentOverviewPage() {
                   const isPhysical = c.type === "physical";
                   const isPast = c.end < toLocalDT(new Date());
                   return (
-                    <div key={`${c.type}_${c.id}`} className="flex items-center gap-3 rounded-2xl bg-surface-2/70 p-3 transition hover:bg-surface-2">
+                    <div key={`${c.type}_${c.id}`} className="flex min-w-0 items-center gap-3 rounded-2xl bg-surface-2/70 p-3 transition hover:bg-surface-2">
                       <Link to={`/student/modules/${c.moduleId}?tab=calendar`} className="flex min-w-0 flex-1 items-center gap-3">
                         <div className="w-12 shrink-0 rounded-xl bg-primary/10 py-1.5 text-center text-brand">
                           <p className="text-[10px] font-bold uppercase">{new Date(c.start).toLocaleDateString("en-US", { month: "short" })}</p>
                           <p className="num text-base font-bold leading-none">{c.start.slice(8, 10)}</p>
                         </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex min-w-0 items-center gap-1.5">
                             <p className="truncate text-sm font-bold">{c.title.replace(/\s\(on-site\)$/, "")}</p>
                             <span
                               className={cn(
-                                "rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                                "shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
                                 isPhysical
                                   ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
                                   : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
@@ -254,7 +262,7 @@ export default function StudentOverviewPage() {
                   </div>
                 </div>
 
-                {data.attendanceSummary.total > 0 && (
+                {(data.attendanceSummary.total ?? 0) > 0 && (
                   <ProgressBar
                     className="mt-4"
                     tone={data.attendanceSummary.rate >= 80 ? "teal" : data.attendanceSummary.rate >= 60 ? "amber" : "rose"}
@@ -282,9 +290,9 @@ export default function StudentOverviewPage() {
             </Card>
           )}
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid min-w-0 gap-6 lg:grid-cols-2">
             {/* Outstanding */}
-            <Card>
+            <Card className="min-w-0 overflow-hidden">
               <CardHeader title="Outstanding & due payments" subtitle="What you owe and when" action={<Link to="/student/payments" className="text-xs font-semibold text-brand hover:underline">Payments →</Link>} />
               <div className="p-5">
                 <div className="flex flex-wrap items-end justify-between gap-2">
@@ -314,7 +322,7 @@ export default function StudentOverviewPage() {
             </Card>
 
             {/* Payment history */}
-            <Card>
+            <Card className="min-w-0 overflow-hidden">
               <CardHeader title="Recent payments" subtitle="Your latest transactions" action={<Link to="/student/payments" className="text-xs font-semibold text-brand hover:underline">All payments →</Link>} />
               <div className="space-y-1 p-3">
                 {data.payments.slice(0, 5).map((p) => (

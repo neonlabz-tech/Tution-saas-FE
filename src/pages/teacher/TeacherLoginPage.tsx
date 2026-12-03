@@ -5,11 +5,11 @@ import { Button, Card, Field, Input } from "@/components/ui/primitives";
 import { FormAlert, PasswordInput, inputErr } from "@/components/student/AuthParts";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
-import { authApi, clearAuthToken } from "@/lib/api";
+import { authApi } from "@/lib/api";
 import { vEmail, vLoginPassword } from "@/lib/studentValidation";
 
 export default function TeacherLoginPage() {
-  const { user, loading, config, refreshUser } = useAuth();
+  const { user, loading, config, refreshUser, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const from = ((useLocation().state ?? {}) as { from?: string }).from;
@@ -33,7 +33,7 @@ export default function TeacherLoginPage() {
     try {
       const res = await authApi.login({ email: email.trim(), password });
       if (res.user.role !== "teacher") {
-        clearAuthToken(); // never keep a non-teacher token from this portal
+        await logout(); // never keep a non-teacher token or auth cookie from this portal
         setFormError(`This portal is for teachers. Your account is registered as ${res.user.role.replace("_", " ")}.`);
         return;
       }

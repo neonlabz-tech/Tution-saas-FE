@@ -45,14 +45,26 @@ export default function StudentForgotPasswordPage() {
           <FormAlert tone="success">
             {sent.message || `If an account exists for ${email.trim()}, a password reset link is on its way. The link expires in 1 hour.`}
           </FormAlert>
-          {(sent.devResetUrl || sent.demoResetLink) && (
-            <FormAlert tone="info">
-              <p className="font-semibold">Dev preview (reset link generated):</p>
-              <Link to={sent.devResetUrl || sent.demoResetLink || "#"} className="mt-2 inline-block font-semibold underline">
-                Open reset password page →
-              </Link>
-            </FormAlert>
-          )}
+          {(sent.devResetUrl || sent.demoResetLink) && (() => {
+            const rawUrl = sent.devResetUrl || sent.demoResetLink || "#";
+            let internalPath = rawUrl;
+            try {
+              if (/^https?:\/\//i.test(rawUrl)) {
+                const parsed = new URL(rawUrl);
+                internalPath = `${parsed.pathname}${parsed.search}`;
+              }
+            } catch {
+              /* fallback to rawUrl */
+            }
+            return (
+              <FormAlert tone="info">
+                <p className="font-semibold">Dev preview (reset link generated):</p>
+                <Link to={internalPath} className="mt-2 inline-block font-semibold underline">
+                  Open reset password page →
+                </Link>
+              </FormAlert>
+            );
+          })()}
           <Button variant="secondary" className="w-full" onClick={() => setSent(null)}>
             Use a different email
           </Button>

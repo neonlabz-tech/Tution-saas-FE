@@ -238,16 +238,16 @@ export default function AnalyticsPage() {
         </div>
       </Card>
 
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
         {kpis.map((k) => (
-          <Card key={k.l} className="p-4">
+          <Card key={k.l} className="p-3 sm:p-4">
             <div
-              className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br text-white ${k.c}`}
+              className={`mb-2.5 sm:mb-3 flex h-8 sm:h-9 w-8 sm:w-9 items-center justify-center rounded-xl bg-gradient-to-br text-white ${k.c}`}
             >
-              <k.i className="h-4 w-4" />
+              <k.i className="h-3.5 sm:h-4 w-3.5 sm:w-4" />
             </div>
             <p className="text-[11px] font-medium text-muted">{k.l}</p>
-            <p className="num mt-0.5 truncate text-base font-bold sm:text-lg">{k.v}</p>
+            <p className="num mt-0.5 text-sm font-bold leading-tight break-words sm:text-base lg:text-lg" title={k.v}>{k.v}</p>
           </Card>
         ))}
       </div>

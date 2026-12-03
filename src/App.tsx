@@ -6,6 +6,7 @@ import { AppDataProvider } from "@/hooks/useAppData";
 import { ToastProvider } from "@/components/ui/toast";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import LoginPage from "@/pages/LoginPage";
+import PortalHomePage from "@/pages/PortalHomePage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import OverviewPage from "@/pages/dashboard/OverviewPage";
 import StudentsPage from "@/pages/dashboard/StudentsPage";
@@ -30,6 +31,7 @@ import StudentOverviewPage from "@/pages/student/StudentOverviewPage";
 import StudentModulesPage from "@/pages/student/StudentModulesPage";
 import StudentModuleDetailPage from "@/pages/student/StudentModuleDetailPage";
 import StudentPaymentsPage from "@/pages/student/StudentPaymentsPage";
+import StudentProfilePage from "@/pages/student/StudentProfilePage";
 import { TeacherRoot, RequireTeacher } from "@/components/teacher/TeacherRoot";
 import { TeacherLayout } from "@/components/teacher/TeacherLayout";
 import { BatchLayout } from "@/components/teacher/BatchLayout";
@@ -39,13 +41,10 @@ import TeacherBatchesPage from "@/pages/teacher/TeacherBatchesPage";
 import BatchOverviewPage from "@/pages/teacher/BatchOverviewPage";
 import BatchStudentsPage from "@/pages/teacher/BatchStudentsPage";
 import BatchMaterialsPage from "@/pages/teacher/BatchMaterialsPage";
-import BatchRecordingsPage from "@/pages/teacher/BatchRecordingsPage";
-import BatchAssignmentsPage from "@/pages/teacher/BatchAssignmentsPage";
-import AssignmentDetailPage from "@/pages/teacher/AssignmentDetailPage";
-import BatchMarksPage from "@/pages/teacher/BatchMarksPage";
 import TeacherNoticesPage from "@/pages/teacher/TeacherNoticesPage";
 import TeacherPaymentsPage from "@/pages/teacher/TeacherPaymentsPage";
 import PaymentDetailPage from "@/pages/teacher/PaymentDetailPage";
+
 
 class GlobalErrorBoundary extends Component<
   { children: ReactNode },
@@ -160,9 +159,15 @@ function RequireAuth({ children }: { children: ReactNode }) {
   if (!user) {
     return <Navigate to="/login" replace />;
   }
-  // Teachers have their own portal; they never see the admin dashboard.
+  // Only admins and super admins may enter the Admin Dashboard.
   if (user.role === "teacher") {
     return <Navigate to="/teacher" replace />;
+  }
+  if (user.role === "student") {
+    return <Navigate to="/student" replace />;
+  }
+  if (user.role !== "admin" && user.role !== "super_admin") {
+    return <Navigate to="/login" replace />;
   }
   return <>{children}</>;
 }
@@ -192,7 +197,7 @@ export default function App() {
                 <Routes>
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
-                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                  <Route path="/" element={<PortalHomePage />} />
                   <Route
                     path="/dashboard"
                     element={
@@ -239,6 +244,7 @@ export default function App() {
                       <Route path="modules" element={<StudentModulesPage />} />
                       <Route path="modules/:moduleId" element={<StudentModuleDetailPage />} />
                       <Route path="payments" element={<StudentPaymentsPage />} />
+                      <Route path="profile" element={<StudentProfilePage />} />
                     </Route>
                     <Route path="*" element={<Navigate to="/student" replace />} />
                   </Route>
@@ -258,10 +264,7 @@ export default function App() {
                         <Route index element={<BatchOverviewPage />} />
                         <Route path="students" element={<BatchStudentsPage />} />
                         <Route path="materials" element={<BatchMaterialsPage />} />
-                        <Route path="recordings" element={<BatchRecordingsPage />} />
-                        <Route path="assignments" element={<BatchAssignmentsPage />} />
-                        <Route path="assignments/:assignmentId" element={<AssignmentDetailPage />} />
-                        <Route path="marks" element={<BatchMarksPage />} />
+                        <Route path="*" element={<Navigate to="" replace />} />
                       </Route>
                       <Route path="notices" element={<TeacherNoticesPage />} />
                       <Route path="payments" element={<TeacherPaymentsPage />} />

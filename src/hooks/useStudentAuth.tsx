@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { studentAuthApi, type RegisterPayload } from "@/lib/studentApi";
-import { clearUserStorage } from "@/lib/api";
+import { clearStudentStorage, studentAuthApi, type RegisterPayload } from "@/lib/studentApi";
 import type { StudentAccount } from "@/types/student";
 
 interface StudentAuthCtx {
@@ -10,6 +9,7 @@ interface StudentAuthCtx {
   register: (payload: RegisterPayload) => Promise<{ message: string }>;
   logout: () => Promise<void>;
   updatePassword: (newPassword: string, currentPassword?: string) => Promise<void>;
+  refreshAccount: () => Promise<void>;
 }
 
 const Ctx = createContext<StudentAuthCtx | null>(null);
@@ -48,7 +48,7 @@ export function StudentAuthProvider({ children }: { children: ReactNode }) {
       await studentAuthApi.logout();
     } finally {
       setAccount(null);
-      clearUserStorage();
+      clearStudentStorage();
     }
   }, []);
 
@@ -57,9 +57,14 @@ export function StudentAuthProvider({ children }: { children: ReactNode }) {
     setAccount((prev) => (prev ? { ...prev, mustChangePassword: false } : null));
   }, []);
 
+  const refreshAccount = useCallback(async () => {
+    const fresh = await studentAuthApi.me();
+    setAccount(fresh);
+  }, []);
+
   const value = useMemo(
-    () => ({ account, loading, login, register, logout, updatePassword }),
-    [account, loading, login, register, logout, updatePassword],
+    () => ({ account, loading, login, register, logout, updatePassword, refreshAccount }),
+    [account, loading, login, register, logout, updatePassword, refreshAccount],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
