@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import {
   CalendarClock,
   ClipboardList,
@@ -11,10 +11,8 @@ import {
   Plus,
   Trash2,
   Upload,
-  Users,
 } from "lucide-react";
 import {
-  Avatar,
   Badge,
   Button,
   Card,
@@ -23,10 +21,9 @@ import {
   Input,
   Select,
   Skeleton,
-  Switch,
   Textarea,
 } from "@/components/ui/primitives";
-import { ConfirmDialog, Drawer, Modal } from "@/components/ui/overlays";
+import { ConfirmDialog, Modal } from "@/components/ui/overlays";
 import { useToast } from "@/components/ui/toast";
 import { useBatchCtx } from "@/components/teacher/BatchLayout";
 import { fmtSize, useReport } from "@/components/teacher/bits";
@@ -35,12 +32,10 @@ import {
   createResource,
   deleteResource,
   listResources,
-  listResourceSubmissions,
   updateResource,
   uploadResourceFileToR2,
   type LearningResourceItem,
   type ResourceCategory,
-  type ResourceSubmissionItem,
 } from "@/api/resources";
 import { ALLOWED_MATERIAL_EXT, MAX_UPLOAD_BYTES, validateUpload, validateUrl } from "@/lib/teacherPolicy";
 import { downloadSampleMaterial, openLink } from "@/lib/teacherFiles";
@@ -76,7 +71,6 @@ export default function BatchMaterialsPage() {
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState(() => defaultDueDate().date);
   const [dueTime, setDueTime] = useState(() => defaultDueDate().time);
-  const [allowLate, setAllowLate] = useState(true);
   const [kind, setKind] = useState<"file" | "link">("file");
   const [url, setUrl] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -85,11 +79,6 @@ export default function BatchMaterialsPage() {
 
   // Delete confirmation state
   const [del, setDel] = useState<LearningResourceItem | null>(null);
-
-  // Submissions drawer state
-  const [subTarget, setSubTarget] = useState<LearningResourceItem | null>(null);
-  const [submissions, setSubmissions] = useState<ResourceSubmissionItem[]>([]);
-  const [subsLoading, setSubsLoading] = useState(false);
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -128,25 +117,10 @@ export default function BatchMaterialsPage() {
     const parsedDue = splitDueDate(item?.dueDate);
     setDueDate(parsedDue.date);
     setDueTime(parsedDue.time);
-    setAllowLate(item?.allowLateSubmission ?? true);
     setKind(item?.kind === "link" ? "link" : "file");
     setUrl(item?.kind === "link" ? item.url : "");
     setFile(null);
     setError(null);
-  };
-
-  const openSubmissions = async (assignment: LearningResourceItem) => {
-    setSubTarget(assignment);
-    setSubsLoading(true);
-    try {
-      const list = await listResourceSubmissions(assignment.id);
-      setSubmissions(list);
-    } catch (e) {
-      report(e);
-      setSubmissions([]);
-    } finally {
-      setSubsLoading(false);
-    }
   };
 
   const save = async () => {
@@ -217,7 +191,6 @@ export default function BatchMaterialsPage() {
           mimeType: resolvedMimeType,
           sizeBytes: resolvedSizeBytes,
           dueDate: category === "assignment" ? computedDueDate : "",
-          allowLateSubmission: category === "assignment" ? allowLate : true,
         });
         toast.success(category === "assignment" ? "Assignment updated" : "Study material updated");
       } else {
@@ -235,7 +208,6 @@ export default function BatchMaterialsPage() {
           mimeType: resolvedMimeType,
           sizeBytes: resolvedSizeBytes,
           dueDate: category === "assignment" ? computedDueDate : "",
-          allowLateSubmission: category === "assignment" ? allowLate : true,
         });
         toast.success(
           category === "assignment"
@@ -274,7 +246,7 @@ export default function BatchMaterialsPage() {
       </div>
 
       {loadError && (
-        <Card className="mb-5 border-[#172D66]/25 bg-[#172D66]/10 p-4 text-sm text-[#172D66] dark:border-[#79C8FA]/30 dark:bg-white/10 dark:text-[#79C8FA]">
+        <Card className="mb-5 border-navy/25 bg-navy/10 p-4 text-sm text-navy dark:border-secondary/30 dark:bg-white/10 dark:text-secondary">
           {loadError}
         </Card>
       )}
@@ -291,7 +263,7 @@ export default function BatchMaterialsPage() {
           <section>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-tint text-tint-ink">
                   <ClipboardList className="h-4 w-4" />
                 </span>
                 <h2 className="font-heading text-lg font-bold">Assignments</h2>
@@ -318,7 +290,7 @@ export default function BatchMaterialsPage() {
                   const isPastDue = Boolean(a.dueDate && a.dueDate < nowDT);
                   return (
                     <Card key={a.id} className="flex flex-wrap items-center gap-4 p-4">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tint text-tint-ink">
                         <ClipboardList className="h-5 w-5" />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -344,10 +316,6 @@ export default function BatchMaterialsPage() {
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-1.5">
-                        <Button size="sm" variant="soft" onClick={() => void openSubmissions(a)}>
-                          <Users className="h-3.5 w-3.5" /> Submissions
-                          {typeof a.submissionCount === "number" ? ` (${a.submissionCount})` : ""}
-                        </Button>
                         {a.kind !== "none" && a.url && (
                           <Button
                             size="sm"
@@ -370,7 +338,7 @@ export default function BatchMaterialsPage() {
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
                         <Button size="sm" variant="secondary" onClick={() => setDel(a)} aria-label={`Remove ${a.title}`}>
-                          <Trash2 className="h-3.5 w-3.5 text-[#172D66] dark:text-[#79C8FA]" />
+                          <Trash2 className="h-3.5 w-3.5 text-navy dark:text-secondary" />
                         </Button>
                       </div>
                     </Card>
@@ -446,7 +414,7 @@ export default function BatchMaterialsPage() {
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
                       <Button size="sm" variant="secondary" onClick={() => setDel(m)} aria-label={`Remove ${m.title}`}>
-                        <Trash2 className="h-3.5 w-3.5 text-[#172D66] dark:text-[#79C8FA]" />
+                        <Trash2 className="h-3.5 w-3.5 text-navy dark:text-secondary" />
                       </Button>
                     </div>
                   </Card>
@@ -484,7 +452,7 @@ export default function BatchMaterialsPage() {
       >
         <div className="space-y-4">
           {error && (
-            <p role="alert" className="rounded-xl bg-[#172D66]/10 px-3 py-2 text-sm text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
+            <p role="alert" className="rounded-xl bg-navy/10 px-3 py-2 text-sm text-navy dark:bg-white/10 dark:text-secondary">
               {error}
             </p>
           )}
@@ -515,7 +483,7 @@ export default function BatchMaterialsPage() {
             label="Category"
             hint={
               category === "assignment"
-                ? "Appears in students' Assignments tab with deadline & submission upload."
+                ? "Appears in students' Assignments tab with a due date (submitted manually in tuition)."
                 : "Appears in students' Study Materials tab for download/viewing."
             }
           >
@@ -529,7 +497,7 @@ export default function BatchMaterialsPage() {
             </Select>
           </Field>
 
-          {/* Assignment-only Deadline & Late Submission settings */}
+          {/* Assignment-only Deadline settings */}
           {category === "assignment" && (
             <div className="space-y-3 rounded-2xl border border-line bg-surface-2/50 p-3.5">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -549,13 +517,6 @@ export default function BatchMaterialsPage() {
                     aria-label="Deadline time"
                   />
                 </Field>
-              </div>
-              <div className="flex items-center justify-between gap-3 pt-1">
-                <div>
-                  <p className="text-xs font-semibold text-ink">Allow late submissions</p>
-                  <p className="text-[11px] text-muted">If off, students cannot upload after the deadline passes.</p>
-                </div>
-                <Switch checked={allowLate} onChange={setAllowLate} label="Allow late submissions" />
               </div>
             </div>
           )}
@@ -620,8 +581,7 @@ export default function BatchMaterialsPage() {
         title={del?.category === "assignment" ? "Remove this assignment?" : "Remove this study material?"}
         text={
           <>
-            “{del?.title}” will no longer be available to students in {batch.batch}
-            {del?.category === "assignment" ? " and all student submissions for it will be removed" : ""}.
+            “{del?.title}” will no longer be available to students in {batch.batch}.
           </>
         }
         confirmLabel="Remove"
@@ -637,66 +597,6 @@ export default function BatchMaterialsPage() {
           setDel(null);
         }}
       />
-
-      {/* ---------------- Student Submissions Drawer ---------------- */}
-      <Drawer
-        open={!!subTarget}
-        onClose={() => setSubTarget(null)}
-        title={subTarget ? `Submissions · ${subTarget.title}` : "Submissions"}
-        description={
-          subTarget?.dueDate
-            ? `Deadline: ${fmtDateTime(subTarget.dueDate)} · ${batch.batch}`
-            : `${batch.moduleName} · ${batch.batch}`
-        }
-      >
-        {subsLoading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-16 w-full" />
-            <Skeleton className="h-16 w-full" />
-          </div>
-        ) : submissions.length === 0 ? (
-          <EmptyState
-            icon={<Users className="h-6 w-6" />}
-            title="No submissions yet"
-            text="Student uploads for this assignment will appear here as soon as they submit."
-          />
-        ) : (
-          <div className="space-y-3">
-            {submissions.map((s) => (
-              <Card key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-3.5">
-                <div className="flex min-w-0 items-center gap-3">
-                  <Avatar name={s.studentName || s.studentId} size="sm" />
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="truncate text-sm font-semibold">{s.studentName || s.studentId}</p>
-                      {s.late ? <Badge tone="rose">Late</Badge> : <Badge tone="green">On time</Badge>}
-                    </div>
-                    <p className="num text-[11px] text-muted">
-                      Submitted {fmtDateTime(s.submittedAt.slice(0, 16))}
-                      {s.fileName ? ` · ${s.fileName}` : ""}
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  variant="soft"
-                  onClick={() => openLink(s.submissionUrl, s.submissionType === "file" ? s.fileName : undefined)}
-                >
-                  {s.submissionType === "drive" ? (
-                    <>
-                      <ExternalLink className="h-3.5 w-3.5" /> Open Drive
-                    </>
-                  ) : (
-                    <>
-                      <Download className="h-3.5 w-3.5" /> Download
-                    </>
-                  )}
-                </Button>
-              </Card>
-            ))}
-          </div>
-        )}
-      </Drawer>
     </>
   );
 }

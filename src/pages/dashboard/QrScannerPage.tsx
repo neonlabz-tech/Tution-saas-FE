@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import {
   AlertCircle,
-  BookOpen,
   Camera,
   CameraOff,
   History,
@@ -42,7 +40,6 @@ interface RecentScan {
 export default function QrScannerPage() {
   const { students, modules, classes, attendance, getModule, markAttendance, refreshStudents } = useAppData();
   const toast = useToast();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     void refreshStudents();
@@ -57,33 +54,6 @@ export default function QrScannerPage() {
   const [cameras, setCameras] = useState<Array<{ id: string; label: string }>>([]);
   const [selectedCameraId, setSelectedCameraId] = useState("");
 
-  const paramModule = searchParams.get("moduleId") || "all";
-  const [selectedModuleId, setSelectedModuleId] = useState<string>(paramModule);
-
-  useEffect(() => {
-    const pm = searchParams.get("moduleId");
-    if (pm && pm !== selectedModuleId) {
-      setSelectedModuleId(pm);
-    }
-  }, [searchParams]);
-
-  const handleModuleChange = (newModuleId: string) => {
-    setSelectedModuleId(newModuleId);
-    if (newModuleId !== "all") {
-      setSearchParams({ moduleId: newModuleId });
-    } else {
-      const next = new URLSearchParams(searchParams);
-      next.delete("moduleId");
-      setSearchParams(next);
-    }
-  };
-
-  const availableModules = useMemo(() => {
-    return modules
-      .map((m) => ({ id: m.id, name: formatModuleName(m.name || m.id, modules), code: m.code }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [modules]);
-
   // Require manual module selection before marking present (prevent automatic mark on scan)
   const [autoMark] = useState(false);
 
@@ -92,6 +62,16 @@ export default function QrScannerPage() {
     paidTotal?: number;
     outstanding?: number;
     paymentStatus?: StudentPaymentStatus;
+    paymentMonth?: string;
+    currentMonthFee?: number;
+    currentMonthPaid?: number;
+    currentMonthPending?: number;
+    lastMonth?: string;
+    previousMonthFee?: number;
+    lastMonthPaid?: number;
+    lastMonthPending?: number;
+    enrolledLastMonth?: boolean;
+    totalMonthlyOutstanding?: number;
   };
 
   const [result, setResult] = useState<ScannedStudent | null>(null);
@@ -160,15 +140,13 @@ export default function QrScannerPage() {
 
       const studentMids = local?.moduleIds ?? [];
       const validStudentMids = studentMids.filter(
-        (mid) => !/^[0-9a-f]{6,}$/i.test(mid.replace(/^mod_/i, "")),
+        (mid) => Boolean(getModule(mid)) || !/^[0-9a-f]{6,}$/i.test(mid.replace(/^mod_/i, "")),
       );
 
       // Determine target subject for multi-subject students:
       let targetModule: string | undefined = undefined;
 
-      if (selectedModuleId !== "all") {
-        targetModule = selectedModuleId;
-      } else if (validStudentMids.length > 0) {
+      if (validStudentMids.length > 0) {
         // Multi-subject student handling:
         // 1. Check if an active/scheduled class exists today for one of the student's enrolled modules
         const todayClass = classes.find((c) => {
@@ -250,6 +228,16 @@ export default function QrScannerPage() {
           paidTotal: verifyRes.student.paidTotal,
           outstanding: verifyRes.student.outstanding,
           paymentStatus: verifyRes.student.paymentStatus,
+          paymentMonth: verifyRes.student.paymentMonth,
+          currentMonthFee: verifyRes.student.currentMonthFee,
+          currentMonthPaid: verifyRes.student.currentMonthPaid,
+          currentMonthPending: verifyRes.student.currentMonthPending,
+          lastMonth: verifyRes.student.lastMonth,
+          previousMonthFee: verifyRes.student.previousMonthFee,
+          lastMonthPaid: verifyRes.student.lastMonthPaid,
+          lastMonthPending: verifyRes.student.lastMonthPending,
+          enrolledLastMonth: verifyRes.student.enrolledLastMonth,
+          totalMonthlyOutstanding: verifyRes.student.totalMonthlyOutstanding,
         };
 
         if (currentStudent.status !== "active") {
@@ -418,7 +406,7 @@ export default function QrScannerPage() {
         return false;
       }
     },
-    [selectedModuleId, students, modules, classes, attendance, getModule, autoMark, markAttendance, toast],
+    [students, modules, classes, attendance, getModule, autoMark, markAttendance, toast],
   );
 
   const handleSelectStudent = useCallback(
@@ -510,41 +498,6 @@ export default function QrScannerPage() {
         description="Fast contactless attendance marking & student verification using high-speed QR camera scanning."
       />
 
-      {/* Active Subject / Class Toolbar */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface-2/60 p-3.5 px-5">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-brand" />
-            <span className="text-xs font-semibold text-ink">Active Class / Subject:</span>
-          </div>
-          <div className="w-full sm:w-64">
-            <Select
-              value={selectedModuleId}
-              onChange={(e) => handleModuleChange(e.target.value)}
-              aria-label="Select target class or subject"
-              className="h-9 text-xs font-semibold bg-surface"
-            >
-              <option value="all">⚡ Auto-detect subject</option>
-              {availableModules.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} ({m.code})
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-
-        {selectedModuleId !== "all" ? (
-          <Badge tone="primary" className="text-xs font-semibold py-1 px-3">
-            Targeting: {availableModules.find((m) => m.id === selectedModuleId)?.name ?? selectedModuleId}
-          </Badge>
-        ) : (
-          <span className="text-xs text-muted">
-            Auto-detects active/unmarked subject for students with multiple enrollments
-          </span>
-        )}
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Left Column: Camera Viewfinder & Manual Entry */}
         <div className="space-y-6">
@@ -555,7 +508,7 @@ export default function QrScannerPage() {
                   <Camera className="h-4 w-4 text-brand" />
                   Camera scanner
                   {scanning && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#345BC1]/15 px-2 py-0.5 text-[11px] font-bold text-[#345BC1] animate-pulse">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary animate-pulse">
                       ● Live
                     </span>
                   )}
@@ -593,16 +546,16 @@ export default function QrScannerPage() {
                 <div id={READER_ID} className="h-full w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover" />
 
                 {!scanning && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-[#172D66] via-[#172D66] to-[#345BC1] p-6 text-center text-white">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-navy via-navy to-primary p-6 text-center text-white">
                     <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-white/20 bg-white/5 shadow-2xl">
-                      <ScanLine className="h-10 w-10 text-[#79C8FA]" />
+                      <ScanLine className="h-10 w-10 text-secondary" />
                       {[
                         "left-0 top-0 border-l-2 border-t-2 rounded-tl-2xl",
                         "right-0 top-0 border-r-2 border-t-2 rounded-tr-2xl",
                         "left-0 bottom-0 border-l-2 border-b-2 rounded-bl-2xl",
                         "right-0 bottom-0 border-r-2 border-b-2 rounded-br-2xl",
                       ].map((c) => (
-                        <span key={c} className={`absolute h-5 w-5 border-[#345BC1] ${c}`} />
+                        <span key={c} className={`absolute h-5 w-5 border-primary ${c}`} />
                       ))}
                     </div>
 
@@ -626,8 +579,8 @@ export default function QrScannerPage() {
                 {/* Laser scan animation when camera is live */}
                 {scanning && (
                   <>
-                    <div className="pointer-events-none absolute inset-x-12 top-1/2 h-0.5 animate-pulse bg-gradient-to-r from-transparent via-[#79C8FA] to-transparent shadow-[0_0_12px_#79C8FA]" />
-                    <div className="pointer-events-none absolute inset-10 rounded-2xl border-2 border-[#345BC1]/40" />
+                    <div className="pointer-events-none absolute inset-x-12 top-1/2 h-0.5 animate-pulse bg-gradient-to-r from-transparent via-secondary to-transparent shadow-[0_0_12px_#79C8FA]" />
+                    <div className="pointer-events-none absolute inset-10 rounded-2xl border-2 border-primary/40" />
                   </>
                 )}
               </div>
@@ -719,7 +672,7 @@ export default function QrScannerPage() {
                               onMouseEnter={() => setSelectedIndex(idx)}
                               className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
                                 isSelected
-                                  ? "bg-[#345BC1]/15 text-foreground"
+                                  ? "bg-primary/15 text-foreground"
                                   : "hover:bg-surface-elevated text-foreground"
                               }`}
                             >
@@ -743,7 +696,7 @@ export default function QrScannerPage() {
                               </div>
                               <div className="shrink-0 flex items-center gap-2">
                                 <StatusBadge status={s.status} />
-                                <span className="text-[11px] font-bold text-[#345BC1] opacity-0 group-hover:opacity-100 sm:inline-block hidden">
+                                <span className="text-[11px] font-bold text-primary opacity-0 group-hover:opacity-100 sm:inline-block hidden">
                                   Select ↵
                                 </span>
                               </div>
@@ -768,10 +721,10 @@ export default function QrScannerPage() {
           </Card>
 
           {error && (
-            <div className="flex gap-3 rounded-3xl border border-[#172D66]/25 bg-[#172D66]/10 p-5 shadow-sm dark:border-[#79C8FA]/30 dark:bg-white/10">
-              <AlertCircle className="h-5 w-5 shrink-0 text-[#172D66] dark:text-[#79C8FA]" />
+            <div className="flex gap-3 rounded-3xl border border-navy/25 bg-navy/10 p-5 shadow-sm dark:border-secondary/30 dark:bg-white/10">
+              <AlertCircle className="h-5 w-5 shrink-0 text-navy dark:text-secondary" />
               <div>
-                <p className="font-heading text-sm font-bold text-[#172D66] dark:text-[#79C8FA]">Scan Failed</p>
+                <p className="font-heading text-sm font-bold text-navy dark:text-secondary">Scan Failed</p>
                 <p className="mt-1 text-xs text-muted">{error}</p>
               </div>
             </div>
@@ -781,9 +734,7 @@ export default function QrScannerPage() {
             <ScanResult
               student={result}
               initialModuleId={
-                selectedModuleId !== "all"
-                  ? selectedModuleId
-                  : verifyData?.existingAttendance?.moduleId ?? result.moduleIds[0]
+                verifyData?.existingAttendance?.moduleId ?? result.moduleIds[0]
               }
               alreadyMarked={verifyData?.alreadyMarked}
               existingRecord={verifyData?.existingAttendance}
@@ -839,12 +790,12 @@ export default function QrScannerPage() {
                       <span
                         className={`h-2 w-2 rounded-full ${
                           r.status === "Present"
-                            ? "bg-[#345BC1]"
+                            ? "bg-primary"
                             : r.status === "Duplicate"
-                            ? "bg-[#79C8FA]"
+                            ? "bg-secondary"
                             : r.status === "Verified"
-                            ? "bg-[#172D66]"
-                            : "bg-[#172D66] dark:bg-slate-400"
+                            ? "bg-navy"
+                            : "bg-navy dark:bg-slate-400"
                         }`}
                       />
                       <b className="font-semibold">{r.name}</b>

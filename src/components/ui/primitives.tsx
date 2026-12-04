@@ -1,16 +1,16 @@
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+﻿import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, Search, X } from "lucide-react";
 import { cn, initials } from "@/lib/utils";
 
 /* ---------- Button ---------- */
 const variants = {
-  primary: "bg-gradient-to-br from-primary to-primary-hover text-white shadow-lg shadow-primary/25 hover:brightness-110 dark:from-[#5471EE] dark:to-[#3E58D4] dark:shadow-[#5471EE]/20",
+  primary: "bg-gradient-to-br from-cta-from to-cta-to text-white shadow-lg shadow-cta-shadow hover:brightness-110",
   secondary: "border border-line bg-surface text-ink hover:bg-surface-2",
   ghost: "text-muted hover:bg-surface-2 hover:text-ink",
-  soft: "bg-primary/10 text-brand hover:bg-primary/15 dark:bg-[#374FA7]/25 dark:text-[#93B4FF] dark:hover:bg-[#374FA7]/35",
-  danger: "bg-[#172D66] text-white shadow-lg shadow-[#172D66]/20 hover:bg-[#172D66] dark:bg-[#2E4690] dark:hover:bg-[#3C58B2] dark:shadow-none",
-  dangerSoft: "bg-[#172D66]/10 text-[#172D66] hover:bg-[#172D66]/15 dark:bg-white/10 dark:text-[#93B4FF] dark:hover:bg-white/15",
+  soft: "bg-btn-soft text-btn-soft-ink hover:bg-btn-soft-hover",
+  danger: "bg-danger text-white shadow-lg shadow-navy/20 hover:bg-danger-hover dark:shadow-none",
+  dangerSoft: "bg-danger-soft text-danger-ink hover:bg-navy/15 dark:hover:bg-white/15",
 };
 const sizes = {
   sm: "h-8 gap-1.5 rounded-lg px-3 text-xs",
@@ -60,11 +60,11 @@ export function CardHeader({ title, subtitle, action, className }: { title: Reac
 /* ---------- Badge ---------- */
 const tones = {
   neutral: "bg-surface-2 text-muted",
-  primary: "bg-[#345BC1]/15 text-[#345BC1] dark:bg-[#4B68DF]/20 dark:text-[#93B4FF]",
-  teal: "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]",
-  amber: "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#93B4FF]",
-  rose: "bg-[#172D66]/12 text-[#172D66] dark:bg-white/10 dark:text-[#B6D3F5]",
-  green: "bg-[#345BC1]/15 text-[#172D66] dark:bg-[#274E8F]/35 dark:text-[#93B4FF]",
+  primary: "bg-badge-primary-bg text-badge-primary-ink",
+  teal: "bg-badge-teal-bg text-badge-teal-ink",
+  amber: "bg-badge-amber-bg text-badge-amber-ink",
+  rose: "bg-badge-rose-bg text-badge-rose-ink",
+  green: "bg-badge-green-bg text-badge-green-ink",
 };
 export type Tone = keyof typeof tones;
 export function Badge({ tone = "neutral", className, children }: { tone?: Tone; className?: string; children: ReactNode }) {
@@ -119,7 +119,7 @@ export function Field({ label, error, hint, className, children }: { label: stri
       <span className="mb-1.5 block text-xs font-semibold text-ink/80">{label}</span>
       {children}
       {hint && !error && <span className="mt-1 block text-[11px] text-muted">{hint}</span>}
-      {error && <span className="mt-1 block text-[11px] font-medium text-[#172D66] dark:text-[#79C8FA]">{error}</span>}
+      {error && <span className="mt-1 block text-[11px] font-medium text-navy dark:text-secondary">{error}</span>}
     </label>
   );
 }
@@ -221,12 +221,12 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
 
 /* ---------- Misc ---------- */
 const GRADS = [
-  "from-[#345BC1] to-[#172D66]",
-  "from-[#79C8FA] to-[#345BC1]",
-  "from-[#172D66] to-[#345BC1]",
-  "from-[#79C8FA] to-[#172D66]",
-  "from-[#345BC1] to-[#172D66]",
-  "from-[#172D66] to-[#345BC1]",
+  "from-primary to-navy",
+  "from-secondary to-primary",
+  "from-navy to-primary",
+  "from-secondary to-navy",
+  "from-primary to-navy",
+  "from-navy to-primary",
 ];
 export function Avatar({ name, size = "md", className }: { name: string; size?: "sm" | "md" | "lg" | "xl"; className?: string }) {
   const h = [...name].reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -271,7 +271,7 @@ export function Tabs<T extends string>({
 }
 
 export function ProgressBar({ value, tone = "primary", className }: { value: number; tone?: "primary" | "teal" | "amber" | "rose"; className?: string }) {
-  const c = { primary: "bg-[#345BC1]", teal: "bg-[#79C8FA]", amber: "bg-[#172D66]", rose: "bg-[#172D66] dark:bg-[#79C8FA]" }[tone];
+  const c = { primary: "bg-primary", teal: "bg-secondary", amber: "bg-navy", rose: "bg-navy dark:bg-secondary" }[tone];
   return (
     <div className={cn("h-2 w-full overflow-hidden rounded-full bg-surface-2", className)}>
       <motion.div initial={{ width: 0 }} animate={{ width: `${Math.min(100, Math.max(0, value))}%` }} transition={{ duration: 0.8, ease: "easeOut" }} className={cn("h-full rounded-full", c)} />

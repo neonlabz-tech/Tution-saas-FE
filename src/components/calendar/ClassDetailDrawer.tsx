@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import {
   AlertCircle,
   Ban,
@@ -128,7 +128,7 @@ export function ClassDetailDrawer({
         </div>
       ) : error && !item ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-navy/10 text-navy dark:bg-white/10 dark:text-secondary">
             <AlertCircle className="h-5 w-5" />
           </div>
           <p className="font-heading text-sm font-bold">Could not load class details</p>
@@ -197,7 +197,7 @@ export function ClassDetailDrawer({
                     </>
                   )
                 ) : item.classType === "physical" && item.hall ? (
-                  <div className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#79C8FA]/30 bg-[#79C8FA]/15 px-3.5 text-xs font-semibold text-[#172D66] dark:text-[#79C8FA]">
+                  <div className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-secondary/30 bg-secondary/15 px-3.5 text-xs font-semibold text-navy dark:text-secondary">
                     <MapPin className="h-3.5 w-3.5" /> Location: {item.hall}
                   </div>
                 ) : null}
@@ -231,7 +231,7 @@ export function ClassDetailDrawer({
               {item.classType === "physical" && item.hall ? (
                 <InfoRow label="Hall / Room">
                   <span className="flex items-center gap-1.5 font-medium text-ink">
-                    <MapPin className="h-3.5 w-3.5 text-[#345BC1] dark:text-[#79C8FA]" />
+                    <MapPin className="h-3.5 w-3.5 text-primary dark:text-secondary" />
                     {item.hall}
                   </span>
                 </InfoRow>
@@ -271,7 +271,7 @@ export function ClassDetailDrawer({
                       title={isFuture ? "Future class cannot be completed early" : "Mark class completed"}
                       onClick={() => void handleStatusChange("completed")}
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#345BC1] dark:text-[#79C8FA]" /> Mark completed
+                      <CheckCircle2 className="h-3.5 w-3.5 text-primary dark:text-secondary" /> Mark completed
                     </Button>
                     <Button
                       size="sm"

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Copy } from "lucide-react";
@@ -177,7 +177,7 @@ function Inner({
               onClick={() => void copyPassword()}
               title="Copy password"
             >
-              {copied ? <Check className="h-4 w-4 text-[#345BC1] dark:text-[#79C8FA]" /> : <Copy className="h-4 w-4" />}
+              {copied ? <Check className="h-4 w-4 text-primary dark:text-secondary" /> : <Copy className="h-4 w-4" />}
               {copied ? "Copied" : "Copy"}
             </Button>
             <Button

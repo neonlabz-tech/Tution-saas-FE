@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import * as XLSX from "xlsx";
 import {
@@ -632,7 +632,7 @@ export default function FinancePage() {
               title="Cancel"
               disabled={inlineSaving}
               onClick={() => setInlineRow(null)}
-              className="h-8 w-8 hover:text-[#172D66] dark:hover:text-[#79C8FA]"
+              className="h-8 w-8 hover:text-navy dark:hover:text-secondary"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -797,7 +797,7 @@ export default function FinancePage() {
         <span
           className={cn(
             "num whitespace-nowrap text-sm font-bold",
-            type === "income" ? "text-[#345BC1] dark:text-[#79C8FA]" : "text-[#172D66] dark:text-slate-200",
+            type === "income" ? "text-primary dark:text-secondary" : "text-navy dark:text-slate-200",
           )}
         >
           {type === "income" ? "+" : "−"}
@@ -823,7 +823,7 @@ export default function FinancePage() {
             variant="ghost"
             size="icon"
             aria-label="Delete"
-            className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
+            className="hover:text-navy dark:hover:text-secondary"
             onClick={() => setDelTx(row.original)}
           >
             <Trash2 className="h-4 w-4" />
@@ -897,7 +897,7 @@ export default function FinancePage() {
         accessorKey: "amount",
         header: "Amount",
         cell: (c) => (
-          <span className="num text-sm font-bold text-[#345BC1] dark:text-[#79C8FA]">
+          <span className="num text-sm font-bold text-primary dark:text-secondary">
             +{formatLkrPrice(c.getValue() as number)}
           </span>
         ),
@@ -920,7 +920,7 @@ export default function FinancePage() {
               variant="ghost"
               size="icon"
               aria-label="Delete"
-              className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
+              className="hover:text-navy dark:hover:text-secondary"
               onClick={() => setDelTx(row.original)}
             >
               <Trash2 className="h-4 w-4" />
@@ -986,7 +986,7 @@ export default function FinancePage() {
           <span
             className={cn(
               "num whitespace-nowrap text-sm font-bold",
-              row.original.type === "income" ? "text-[#345BC1] dark:text-[#79C8FA]" : "text-[#172D66] dark:text-slate-200",
+              row.original.type === "income" ? "text-primary dark:text-secondary" : "text-navy dark:text-slate-200",
             )}
           >
             {row.original.type === "income" ? "+" : "−"}
@@ -1012,7 +1012,7 @@ export default function FinancePage() {
               variant="ghost"
               size="icon"
               aria-label="Delete"
-              className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
+              className="hover:text-navy dark:hover:text-secondary"
               onClick={() => setDelTx(row.original)}
             >
               <Trash2 className="h-4 w-4" />
@@ -1029,13 +1029,13 @@ export default function FinancePage() {
       l: "Total income",
       v: formatLkrPrice(kpis.totalIncome),
       i: ArrowUpRight,
-      c: "from-[#345BC1] to-[#172D66]",
+      c: "from-primary to-navy",
     },
     {
       l: "Total expenses",
       v: formatLkrPrice(kpis.totalExpense),
       i: ArrowDownRight,
-      c: "from-[#172D66] to-[#345BC1]",
+      c: "from-navy to-primary",
     },
     {
       l: "Net balance",
@@ -1043,14 +1043,14 @@ export default function FinancePage() {
       i: Scale,
       c:
         kpis.netBalance >= 0
-          ? "from-[#79C8FA] to-[#345BC1]"
-          : "from-[#172D66] to-[#345BC1]",
+          ? "from-secondary to-primary"
+          : "from-navy to-primary",
     },
     {
       l: "Outstanding payments",
       v: formatLkrPrice(kpis.totalOutstanding),
       i: Banknote,
-      c: "from-[#172D66] to-[#345BC1]",
+      c: "from-navy to-primary",
     },
   ];
 
@@ -1487,7 +1487,7 @@ export default function FinancePage() {
                 <div className="py-8 text-center text-xs text-muted">
                   {debtorsError ? (
                     <div className="space-y-2">
-                      <p className="text-[#172D66] dark:text-[#79C8FA]">{debtorsError}</p>
+                      <p className="text-navy dark:text-secondary">{debtorsError}</p>
                       <Button size="sm" variant="secondary" onClick={triggerRefresh}>
                         Retry
                       </Button>
@@ -1513,7 +1513,7 @@ export default function FinancePage() {
                         <p
                           className={cn(
                             "num text-xs font-bold",
-                            item.outstanding > 0 ? "text-[#172D66] dark:text-slate-200" : "text-[#345BC1] dark:text-[#79C8FA]",
+                            item.outstanding > 0 ? "text-navy dark:text-slate-200" : "text-primary dark:text-secondary",
                           )}
                         >
                           {item.outstanding > 0 ? formatLkrPrice(item.outstanding) : "Settled"}

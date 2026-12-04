@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+﻿import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -229,7 +229,7 @@ export default function LoginPage() {
         {view === "forgot" ? (
           forgotSent ? (
             <div className="space-y-4 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#345BC1]/15 text-[#345BC1]">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-primary/15 text-primary">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <div>
@@ -268,7 +268,7 @@ export default function LoginPage() {
                     aria-invalid={Boolean(forgotError)}
                     className={cn(
                       "pl-10",
-                      forgotError && "border-[#172D66] focus:border-[#172D66] focus:ring-[#172D66]/15",
+                      forgotError && "border-navy focus:border-navy focus:ring-navy/15",
                     )}
                   />
                 </div>
@@ -310,7 +310,7 @@ export default function LoginPage() {
                   }}
                   placeholder="admin@example.com"
                   aria-invalid={Boolean(loginErrors.email)}
-                  className={cn("pl-10", loginErrors.email && "border-[#172D66] focus:border-[#172D66]")}
+                  className={cn("pl-10", loginErrors.email && "border-navy focus:border-navy")}
                 />
               </div>
             </Field>
@@ -331,7 +331,7 @@ export default function LoginPage() {
                   }}
                   placeholder="Enter password"
                   aria-invalid={Boolean(loginErrors.password)}
-                  className={cn("pl-10 pr-10", loginErrors.password && "border-[#172D66] focus:border-[#172D66]")}
+                  className={cn("pl-10 pr-10", loginErrors.password && "border-navy focus:border-navy")}
                 />
                 <button
                   type="button"

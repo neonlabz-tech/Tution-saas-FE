@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import { Clock, ExternalLink, MonitorPlay, Pencil, Play, Plus, Trash2, Upload } from "lucide-react";
 import { Badge, Button, Card, EmptyState, Field, Input, Textarea } from "@/components/ui/primitives";
 import { ConfirmDialog, Modal } from "@/components/ui/overlays";
@@ -78,14 +78,14 @@ export default function BatchRecordingsPage() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {recs.map((r) => (
                 <Card key={r.id} className="overflow-hidden">
-                  <button onClick={() => { setPlay(r); setFailed(false); }} aria-label={`Watch ${r.title}`} className="relative flex aspect-video w-full cursor-pointer items-center justify-center bg-gradient-to-br from-[#345BC1] to-[#172D66]">
+                  <button onClick={() => { setPlay(r); setFailed(false); }} aria-label={`Watch ${r.title}`} className="relative flex aspect-video w-full cursor-pointer items-center justify-center bg-gradient-to-br from-primary to-navy">
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-primary shadow-lg"><Play className="ml-0.5 h-5 w-5 fill-current" /></span>
                   </button>
                   <div className="p-4">
                     <div className="flex items-start justify-between gap-2"><h3 className="line-clamp-2 text-sm font-bold leading-snug">{r.title}</h3><Badge tone="neutral">{r.source === "upload" ? "Uploaded" : "Link"}</Badge></div>
                     {r.description && <p className="mt-1 line-clamp-2 text-xs text-muted">{r.description}</p>}
                     <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted"><Clock className="h-3 w-3" />{fmtDate(r.date)} · {batch.moduleName}</p>
-                    <div className="mt-3 flex gap-1.5"><Button size="sm" variant="secondary" onClick={() => openForm(r)} aria-label={`Edit ${r.title}`}><Pencil className="h-3.5 w-3.5" /> Edit</Button><Button size="sm" variant="secondary" onClick={() => setDel(r)} aria-label={`Remove ${r.title}`}><Trash2 className="h-3.5 w-3.5 text-[#172D66] dark:text-[#79C8FA]" /></Button></div>
+                    <div className="mt-3 flex gap-1.5"><Button size="sm" variant="secondary" onClick={() => openForm(r)} aria-label={`Edit ${r.title}`}><Pencil className="h-3.5 w-3.5" /> Edit</Button><Button size="sm" variant="secondary" onClick={() => setDel(r)} aria-label={`Remove ${r.title}`}><Trash2 className="h-3.5 w-3.5 text-navy dark:text-secondary" /></Button></div>
                   </div>
                 </Card>
               ))}
@@ -97,7 +97,7 @@ export default function BatchRecordingsPage() {
       <Modal open={form.open} onClose={() => !busy && setForm({ open: false, item: null })} title={form.item ? "Edit recording" : "Add recording"} description={`${batch.moduleName} · ${batch.batch}`}
         footer={<><Button variant="secondary" disabled={busy} onClick={() => setForm({ open: false, item: null })}>Cancel</Button><Button loading={busy} onClick={() => void save()}>{form.item ? "Save changes" : "Add recording"}</Button></>}>
         <div className="space-y-4">
-          {error && <p role="alert" className="rounded-xl bg-[#172D66]/10 px-3 py-2 text-sm text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">{error}</p>}
+          {error && <p role="alert" className="rounded-xl bg-navy/10 px-3 py-2 text-sm text-navy dark:bg-white/10 dark:text-secondary">{error}</p>}
           <Field label="Title"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Week 4: Integration" aria-label="Title" /></Field>
           <Field label="Description (optional)"><Textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} aria-label="Description" /></Field>
           <Field label="Class date"><Input type="date" max={todayISO()} value={date} onChange={(e) => setDate(e.target.value)} aria-label="Class date" /></Field>

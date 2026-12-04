@@ -9,9 +9,9 @@ import { useLock } from "@/components/ui/overlays";
 import { useAuth } from "@/hooks/useAuth";
 
 const PORTAL_STYLES: Record<string, string> = {
-  "Admin Portal": "bg-[#79C8FA]/20 text-white border-[#79C8FA]/30 dark:bg-[#374FA7]/45 dark:border-[#6385F7]/40",
-  "Teacher Portal": "bg-[#79C8FA]/20 text-white border-[#79C8FA]/30 dark:bg-[#374FA7]/45 dark:border-[#6385F7]/40",
-  "Student Portal": "bg-[#79C8FA]/20 text-white border-[#79C8FA]/30 dark:bg-[#374FA7]/45 dark:border-[#6385F7]/40",
+  "Admin Portal": "bg-sidebar-badge text-white border-sidebar-badge-border",
+  "Teacher Portal": "bg-sidebar-badge text-white border-sidebar-badge-border",
+  "Student Portal": "bg-sidebar-badge text-white border-sidebar-badge-border",
 };
 
 export const SIDEBAR_CLASSES = {
@@ -26,17 +26,17 @@ export const SIDEBAR_CLASSES = {
       isActive ? "text-white" : "hover:bg-white/5 hover:text-white",
     ),
   activePill:
-    "absolute inset-0 rounded-xl bg-gradient-to-r from-primary to-primary-hover shadow-lg shadow-primary/30 dark:from-[#4C68DF] dark:to-[#354EA6] dark:shadow-black/30",
+    "absolute inset-0 rounded-xl bg-gradient-to-r from-sidebar-active-from to-sidebar-active-to shadow-lg shadow-primary/30 dark:shadow-black/30",
   navIcon: (isActive: boolean) => cn("relative h-[19px] w-[19px] shrink-0", !isActive && "text-slate-400 group-hover:text-white"),
   footerWrap: "shrink-0 border-t border-white/10 p-3 dark:border-white/[0.06]",
   footerCard: (collapsed: boolean) =>
     cn(
-      "flex items-center gap-3 rounded-2xl bg-white/5 p-2.5 dark:border dark:border-white/[0.06] dark:bg-[#1E2533]",
+      "flex items-center gap-3 rounded-2xl bg-sidebar-card p-2.5 dark:border dark:border-white/[0.06]",
       collapsed && "flex-col border-transparent bg-transparent p-0 dark:border-transparent dark:bg-transparent",
     ),
   footerSub: "truncate text-[11px] text-slate-400",
   footerAction: "flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white transition",
-  footerLogout: "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-[#345BC1]/25 hover:text-[#79C8FA] transition dark:hover:bg-[#374FA7]/35 dark:hover:text-[#93B4FF]",
+  footerLogout: "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-sidebar-logout-hover hover:text-sidebar-logout-ink transition",
   mobileClose: "absolute right-3 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white transition",
 } as const;
 
@@ -53,7 +53,7 @@ export function Logo({
 
   return (
     <div className="flex items-center gap-3">
-      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-secondary via-primary to-accent shadow-lg shadow-primary/40 dark:from-[#5472EE] dark:via-[#415CD6] dark:to-[#2E46A8] dark:shadow-none">
+      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-logo-from via-logo-via to-logo-to shadow-lg shadow-primary/40 dark:shadow-none">
         <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
           <path d="M4 8c3-3 5-3 8 0s5 3 8 0" />
           <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
@@ -61,7 +61,7 @@ export function Logo({
       </div>
       {!compact && (
         <div className="min-w-0 leading-tight">
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex flex-col items-start gap-1">
             <p className="font-heading text-base font-extrabold tracking-tight text-white">EduFlow</p>
             {portalTag && (
               <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide", badgeStyle)}>

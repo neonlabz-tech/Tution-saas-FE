@@ -1,11 +1,11 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Clock, ExternalLink, MonitorPlay, Play } from "lucide-react";
 import { Button, Card, EmptyState } from "@/components/ui/primitives";
 import { Modal } from "@/components/ui/overlays";
 import type { ClassRecording } from "@/types/student";
 import { fmtDate } from "@/lib/utils";
 
-const GRADS = ["from-[#345BC1] to-[#172D66]", "from-[#79C8FA] to-[#345BC1]", "from-[#172D66] to-[#345BC1]", "from-[#172D66] to-[#345BC1]"];
+const GRADS = ["from-primary to-navy", "from-secondary to-primary", "from-navy to-primary", "from-navy to-primary"];
 
 function getVideoEmbed(url: string): { type: "youtube" | "vimeo" | "video"; embedUrl: string } {
   if (!url) return { type: "video", embedUrl: "" };

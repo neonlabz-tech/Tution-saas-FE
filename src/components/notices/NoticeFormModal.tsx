@@ -1,4 +1,4 @@
-import { useRef, useState, type DragEvent } from "react";
+﻿import { useRef, useState, type DragEvent } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -264,7 +264,7 @@ function Inner({
           />
         )}
         {errors.batches?.message && (
-          <span className="mt-1 block text-[11px] font-medium text-[#172D66] dark:text-[#79C8FA]">{errors.batches.message}</span>
+          <span className="mt-1 block text-[11px] font-medium text-navy dark:text-secondary">{errors.batches.message}</span>
         )}
       </div>
 
@@ -332,14 +332,14 @@ function Inner({
                   setFileError(null);
                 }}
               >
-                <Trash2 className="h-4 w-4 text-[#172D66] dark:text-[#79C8FA]" />
+                <Trash2 className="h-4 w-4 text-navy dark:text-secondary" />
               </Button>
             </div>
           </div>
         ) : existingAttachment ? (
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-2/60 px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-tint-ink">
                 <FileText className="h-4 w-4" />
               </div>
               <div className="min-w-0">
@@ -357,7 +357,7 @@ function Inner({
                 aria-label="Remove attachment"
                 onClick={() => setRemoveExisting(true)}
               >
-                <Trash2 className="h-4 w-4 text-[#172D66] dark:text-[#79C8FA]" />
+                <Trash2 className="h-4 w-4 text-navy dark:text-secondary" />
               </Button>
             </div>
           </div>
@@ -390,7 +390,7 @@ function Inner({
             </p>
           </div>
         )}
-        {fileError && <span className="mt-1.5 block text-[11px] font-medium text-[#172D66] dark:text-[#79C8FA]">{fileError}</span>}
+        {fileError && <span className="mt-1.5 block text-[11px] font-medium text-navy dark:text-secondary">{fileError}</span>}
       </div>
     </form>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AlertCircle, AlertTriangle, CheckCircle2, Clock, CreditCard, RefreshCw, UserCheck, X } from "lucide-react";
 import type {
@@ -9,19 +9,30 @@ import type {
   StudentListItem,
   StudentPaymentStatus,
 } from "@/types";
-import { Avatar, Badge, Button, ProgressBar, Select, Skeleton, StatusBadge } from "@/components/ui/primitives";
+import { Avatar, Badge, Button, Select, Skeleton, StatusBadge } from "@/components/ui/primitives";
 import { RecordPaymentModal } from "@/components/finance/RecordPaymentModal";
+import { StudentMonthlyPaymentDetails } from "@/components/finance/StudentMonthlyPaymentDetails";
 import { useToast } from "@/components/ui/toast";
 import { useAppData, formatModuleName } from "@/hooks/useAppData";
 import { getStudentById } from "@/api/students";
 import { attendanceApi } from "@/lib/api";
-import { formatLkrPrice, todayISO } from "@/lib/utils";
+import { computeMonthlyPaymentDetails, getMonthBounds, todayISO, type MonthlyPaymentDetails } from "@/lib/utils";
 
 type ScanStudent = (Student | StudentListItem | StudentDetail) & {
   feeTotal?: number;
   paidTotal?: number;
   outstanding?: number;
   paymentStatus?: StudentPaymentStatus;
+  paymentMonth?: string;
+  currentMonthFee?: number;
+  currentMonthPaid?: number;
+  currentMonthPending?: number;
+  lastMonth?: string;
+  previousMonthFee?: number;
+  lastMonthPaid?: number;
+  lastMonthPending?: number;
+  enrolledLastMonth?: boolean;
+  totalMonthlyOutstanding?: number;
 };
 
 interface LiveBalance {
@@ -29,6 +40,7 @@ interface LiveBalance {
   paidTotal: number;
   outstanding: number;
   paymentStatus: StudentPaymentStatus;
+  monthly: MonthlyPaymentDetails;
 }
 
 function deriveStatus(paidTotal: number, outstanding: number): StudentPaymentStatus {
@@ -56,7 +68,7 @@ export function ScanResult({
   onDismiss,
   onMarkSuccess,
 }: ScanResultProps) {
-  const { modules, getModule, outstanding, feeTotal, paidTotal, attendance, markAttendance } = useAppData();
+  const { modules, getModule, outstanding, feeTotal, paidTotal, attendance, markAttendance, transactions } = useAppData();
   const toast = useToast();
 
   const defaultModule = initialModuleId && student.moduleIds.some((id) => id.toLowerCase() === initialModuleId.toLowerCase())
@@ -66,11 +78,40 @@ export function ScanResult({
   const [moduleId, setModuleId] = useState(defaultModule);
   const [pay, setPay] = useState(false);
   const [marking, setMarking] = useState(false);
+  const today = todayISO();
+  const defaultBounds = getMonthBounds(today);
 
   const hasInitialServerBalance =
     typeof student.feeTotal === "number" &&
     typeof student.paidTotal === "number" &&
-    typeof student.outstanding === "number";
+    typeof student.outstanding === "number" &&
+    typeof student.currentMonthPending === "number" &&
+    typeof student.lastMonthPending === "number";
+
+  const buildServerMonthly = (s: ScanStudent): MonthlyPaymentDetails => {
+    const enrolledLast = s.enrolledLastMonth ?? true;
+    const prevFee = s.previousMonthFee ?? (enrolledLast ? s.feeTotal! : 0);
+    const prevPaid = s.lastMonthPaid ?? 0;
+    const prevPending = s.lastMonthPending!;
+    const currFee = s.currentMonthFee ?? s.feeTotal!;
+    const currPaid = s.currentMonthPaid ?? 0;
+    const currPending = s.currentMonthPending!;
+    return {
+      paymentMonth: s.paymentMonth ?? defaultBounds.paymentMonth,
+      currentMonthFee: currFee,
+      currentMonthPaid: currPaid,
+      currentMonthPending: currPending,
+      currentMonthPercent: currFee > 0 ? Math.min(100, Math.round((currPaid / currFee) * 100)) : 100,
+      currentMonthStatus: currPending === 0 ? "paid" : currPaid > 0 ? "partial" : "pending",
+      lastMonth: s.lastMonth ?? defaultBounds.lastMonth,
+      previousMonthFee: prevFee,
+      lastMonthPaid: prevPaid,
+      lastMonthPending: prevPending,
+      previousMonthStatus: prevPending === 0 ? "paid" : "pending",
+      enrolledLastMonth: enrolledLast,
+      totalOutstanding: s.totalMonthlyOutstanding ?? prevPending + currPending,
+    };
+  };
 
   const [liveBalance, setLiveBalance] = useState<LiveBalance | null>(() =>
     hasInitialServerBalance
@@ -80,6 +121,7 @@ export function ScanResult({
           outstanding: student.outstanding!,
           paymentStatus:
             student.paymentStatus ?? deriveStatus(student.paidTotal!, student.outstanding!),
+          monthly: buildServerMonthly(student),
         }
       : null,
   );
@@ -90,7 +132,9 @@ export function ScanResult({
     if (
       typeof student.feeTotal === "number" &&
       typeof student.paidTotal === "number" &&
-      typeof student.outstanding === "number"
+      typeof student.outstanding === "number" &&
+      typeof student.currentMonthPending === "number" &&
+      typeof student.lastMonthPending === "number"
     ) {
       setLiveBalance({
         feeTotal: student.feeTotal,
@@ -98,6 +142,7 @@ export function ScanResult({
         outstanding: student.outstanding,
         paymentStatus:
           student.paymentStatus ?? deriveStatus(student.paidTotal, student.outstanding),
+        monthly: buildServerMonthly(student),
       });
       setLoadingBalance(false);
       return;
@@ -107,11 +152,18 @@ export function ScanResult({
     setLoadingBalance(true);
     getStudentById(student.id, controller.signal)
       .then((res) => {
+        const monthly = computeMonthlyPaymentDetails(
+          res.feeTotal,
+          res.payments,
+          res.enrollmentDate,
+          today,
+        );
         setLiveBalance({
           feeTotal: res.feeTotal,
           paidTotal: res.paidTotal,
           outstanding: res.outstanding,
           paymentStatus: deriveStatus(res.paidTotal, res.outstanding),
+          monthly,
         });
       })
       .catch((err: unknown) => {
@@ -122,13 +174,38 @@ export function ScanResult({
       });
 
     return () => controller.abort();
-  }, [student.id, student.feeTotal, student.paidTotal, student.outstanding, student.paymentStatus]);
+  }, [
+    student.id,
+    student.feeTotal,
+    student.paidTotal,
+    student.outstanding,
+    student.paymentStatus,
+    student.paymentMonth,
+    student.currentMonthFee,
+    student.currentMonthPaid,
+    student.currentMonthPending,
+    student.lastMonth,
+    student.previousMonthFee,
+    student.lastMonthPaid,
+    student.lastMonthPending,
+    student.enrolledLastMonth,
+    student.totalMonthlyOutstanding,
+    today,
+  ]);
 
   const resolvedFeeTotal = liveBalance?.feeTotal ?? feeTotal(student.id);
   const resolvedPaidTotal = liveBalance?.paidTotal ?? paidTotal(student.id);
   const owed = liveBalance?.outstanding ?? outstanding(student.id);
   const paymentStatus = liveBalance?.paymentStatus ?? deriveStatus(resolvedPaidTotal, owed);
-  const today = todayISO();
+  const monthlyDetails =
+    liveBalance?.monthly ??
+    computeMonthlyPaymentDetails(
+      resolvedFeeTotal,
+      ("payments" in student ? student.payments : undefined) ??
+        transactions.filter((tx) => tx.studentId?.toLowerCase() === student.id.toLowerCase()),
+      student.enrollmentDate,
+      today,
+    );
 
   const localExisting = attendance.find(
     (a) =>
@@ -197,24 +274,24 @@ export function ScanResult({
       animate={{ opacity: 1, y: 0 }}
       className={`overflow-hidden rounded-3xl border shadow-card transition-colors ${
         isDuplicate
-          ? "border-[#79C8FA]/50 bg-surface dark:border-[#79C8FA]/30"
-          : "border-[#345BC1]/40 bg-surface dark:border-[#79C8FA]/30"
+          ? "border-secondary/50 bg-surface dark:border-secondary/30"
+          : "border-primary/40 bg-surface dark:border-secondary/30"
       }`}
     >
       <div
         className={`flex items-center justify-between px-5 py-3 ${
-          isDuplicate ? "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]" : "bg-[#345BC1]/10 text-[#345BC1] dark:bg-[#374FA7]/25 dark:text-[#93B4FF]"
+          isDuplicate ? "bg-tint text-tint-ink" : "bg-soft-primary text-soft-primary-ink"
         }`}
       >
         <span className="flex items-center gap-2 text-sm font-semibold">
           {isDuplicate ? (
             <>
-              <AlertTriangle className="h-4 w-4 text-[#172D66] dark:text-[#79C8FA]" />
+              <AlertTriangle className="h-4 w-4 text-navy dark:text-secondary" />
               Duplicate Scan — Already Marked Present Today
             </>
           ) : (
             <>
-              <CheckCircle2 className="h-4 w-4 text-[#345BC1] dark:text-[#79C8FA]" />
+              <CheckCircle2 className="h-4 w-4 text-primary dark:text-secondary" />
               Student Verified & Eligible
             </>
           )}
@@ -238,11 +315,6 @@ export function ScanResult({
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <Badge tone="primary">{student.batch}</Badge>
               <StatusBadge status={student.status} />
-              {student.ref && (
-                <span className="text-[11px] font-mono text-muted bg-surface-2 px-2 py-0.5 rounded-md">
-                  Ref: {student.ref}
-                </span>
-              )}
             </div>
           </div>
         </div>
@@ -256,9 +328,9 @@ export function ScanResult({
 
         {/* Duplicate / Existing Status Alert */}
         {isDuplicate && (
-          <div className="flex items-start gap-3 rounded-2xl border border-[#79C8FA]/40 bg-[#79C8FA]/15 p-3.5">
-            <Clock className="h-4 w-4 shrink-0 text-[#172D66] dark:text-[#79C8FA] mt-0.5" />
-            <div className="text-xs text-[#172D66] dark:text-[#79C8FA]">
+          <div className="flex items-start gap-3 rounded-2xl border border-secondary/40 bg-secondary/15 p-3.5">
+            <Clock className="h-4 w-4 shrink-0 text-navy dark:text-secondary mt-0.5" />
+            <div className="text-xs text-navy dark:text-secondary">
               <p className="font-semibold">Student already recorded today</p>
               <p className="mt-0.5 opacity-90">
                 Marked as <b className="capitalize">{existing?.status ?? initialExistingRecord?.status ?? "present"}</b> via{" "}
@@ -300,7 +372,7 @@ export function ScanResult({
                         className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
                           moduleId.toLowerCase() === id.toLowerCase()
                             ? "bg-white/20 text-white"
-                            : "bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]"
+                            : "bg-primary/15 text-primary dark:text-secondary"
                         }`}
                       >
                         ✓ Present
@@ -310,32 +382,28 @@ export function ScanResult({
                 );
               })
             ) : (
-              <span className="text-xs text-[#172D66] dark:text-[#79C8FA]">No modules registered</span>
+              <span className="text-xs text-navy dark:text-secondary">No modules registered</span>
             )}
           </div>
         </div>
 
         {/* Module enrollment warning if teacher selected another module */}
         {!isEnrolledInSelected && (
-          <div className="flex items-center gap-2 rounded-xl bg-[#172D66]/10 px-3 py-2 text-xs text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
+          <div className="flex items-center gap-2 rounded-xl bg-navy/10 px-3 py-2 text-xs text-navy dark:bg-white/10 dark:text-secondary">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>Student is not registered for the selected class. Choose one of their registered modules above.</span>
           </div>
         )}
 
         {/* Live Payment Balance Section */}
-        <div
-          className={`space-y-3 rounded-2xl border p-4 ${
-            owed > 0
-              ? "border-[#172D66]/20 bg-[#172D66]/5 dark:border-[#79C8FA]/30 dark:bg-white/5"
-              : "border-[#345BC1]/20 bg-[#345BC1]/10"
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2 px-0.5">
             <div>
-              <span className="text-sm font-semibold">Tuition payment status</span>
+              <span className="text-sm font-semibold text-ink">Tuition payment details</span>
               <p className="text-[11px] text-muted">
-                {owed > 0 ? "Pending tuition balance" : "All tuition fees up to date"}
+                {monthlyDetails.totalOutstanding > 0
+                  ? "Pending tuition balance across previous and current month"
+                  : "All monthly tuition fees up to date"}
               </p>
             </div>
             {loadingBalance ? (
@@ -359,47 +427,12 @@ export function ScanResult({
             )}
           </div>
 
-          {loadingBalance ? (
-            <div className="grid grid-cols-3 gap-2">
-              <Skeleton className="h-10 rounded-xl" />
-              <Skeleton className="h-10 rounded-xl" />
-              <Skeleton className="h-10 rounded-xl" />
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-3 gap-2 rounded-xl bg-surface/80 p-2.5 text-center">
-                <div>
-                  <p className="text-[10px] font-medium text-muted">Total fees</p>
-                  <p className="num text-xs font-bold sm:text-sm">{formatLkrPrice(resolvedFeeTotal)}</p>
-                </div>
-                <div>
-                  <p className="text-[10px] font-medium text-muted">Paid</p>
-                  <p className="num text-xs font-bold text-[#345BC1] dark:text-[#79C8FA] sm:text-sm">
-                    {formatLkrPrice(resolvedPaidTotal)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] font-medium text-muted">Balance</p>
-                  <p
-                    className={`num text-xs font-bold sm:text-sm ${
-                      owed > 0 ? "text-[#172D66] dark:text-slate-200" : "text-[#345BC1] dark:text-[#79C8FA]"
-                    }`}
-                  >
-                    {owed > 0 ? formatLkrPrice(owed) : "Settled"}
-                  </p>
-                </div>
-              </div>
-              <ProgressBar
-                tone="teal"
-                value={resolvedFeeTotal ? (resolvedPaidTotal / resolvedFeeTotal) * 100 : 100}
-              />
-            </>
-          )}
+          <StudentMonthlyPaymentDetails details={monthlyDetails} loading={loadingBalance} />
         </div>
 
         {/* Inactive Student Warning */}
         {student.status !== "active" && (
-          <p className="rounded-xl bg-[#79C8FA]/15 px-3 py-2 text-xs font-medium text-[#172D66] dark:text-[#79C8FA]">
+          <p className="rounded-xl bg-secondary/15 px-3 py-2 text-xs font-medium text-navy dark:text-secondary">
             This student is currently {student.status}. Please check with the administrator before admitting to class.
           </p>
         )}
@@ -495,11 +528,45 @@ export function ScanResult({
         }
         onDone={(res) => {
           const s = res.studentSummary;
-          setLiveBalance({
-            feeTotal: s.feeTotal,
-            paidTotal: s.paidTotal,
-            outstanding: s.outstanding,
-            paymentStatus: s.paymentStatus ?? deriveStatus(s.paidTotal, s.outstanding),
+          const paidAmount = res.payment?.amount ?? 0;
+          const paidDate = res.payment?.date ?? today;
+          const isTuitionFee = !res.payment?.category || res.payment.category === "Tuition fees";
+
+          setLiveBalance((prev) => {
+            const base = prev?.monthly ?? monthlyDetails;
+            const addPrev = isTuitionFee && paidDate.startsWith(base.lastMonth) ? paidAmount : 0;
+            const addCurr = isTuitionFee && paidDate.startsWith(base.paymentMonth) ? paidAmount : 0;
+            const nextLastMonthPaid = base.lastMonthPaid + addPrev;
+            const nextLastMonthPending = Math.max(0, base.previousMonthFee - nextLastMonthPaid);
+            const nextCurrentMonthPaid = base.currentMonthPaid + addCurr;
+            const nextCurrentMonthPending = Math.max(0, base.currentMonthFee - nextCurrentMonthPaid);
+            const nextPercent =
+              base.currentMonthFee > 0
+                ? Math.min(100, Math.round((nextCurrentMonthPaid / base.currentMonthFee) * 100))
+                : 100;
+
+            return {
+              feeTotal: s.feeTotal,
+              paidTotal: s.paidTotal,
+              outstanding: s.outstanding,
+              paymentStatus: s.paymentStatus ?? deriveStatus(s.paidTotal, s.outstanding),
+              monthly: {
+                ...base,
+                lastMonthPaid: nextLastMonthPaid,
+                lastMonthPending: nextLastMonthPending,
+                previousMonthStatus: nextLastMonthPending === 0 ? "paid" : "pending",
+                currentMonthPaid: nextCurrentMonthPaid,
+                currentMonthPending: nextCurrentMonthPending,
+                currentMonthPercent: nextPercent,
+                currentMonthStatus:
+                  nextCurrentMonthPending === 0
+                    ? "paid"
+                    : nextCurrentMonthPaid > 0
+                      ? "partial"
+                      : "pending",
+                totalOutstanding: nextLastMonthPending + nextCurrentMonthPending,
+              },
+            };
           });
         }}
         onClose={() => setPay(false)}

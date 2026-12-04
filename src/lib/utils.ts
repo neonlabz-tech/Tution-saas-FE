@@ -258,6 +258,88 @@ export function downloadDataUrl(url: string, filename: string) {
   a.remove();
 }
 
+export interface MonthlyPaymentDetails {
+  paymentMonth: string;
+  currentMonthFee: number;
+  currentMonthPaid: number;
+  currentMonthPending: number;
+  currentMonthPercent: number;
+  currentMonthStatus: "paid" | "partial" | "pending";
+  lastMonth: string;
+  previousMonthFee: number;
+  lastMonthPaid: number;
+  lastMonthPending: number;
+  previousMonthStatus: "paid" | "pending";
+  enrolledLastMonth: boolean;
+  totalOutstanding: number;
+}
+
+export function getMonthBounds(referenceDate: string) {
+  const safeDate = /^\d{4}-\d{2}-\d{2}/.test(referenceDate) ? referenceDate.slice(0, 10) : todayISO();
+  const [year, month] = safeDate.split("-").map(Number);
+  const lastMonthDate = new Date(Date.UTC(year, month - 2, 1));
+  return {
+    paymentMonth: safeDate.slice(0, 7),
+    lastMonth: lastMonthDate.toISOString().slice(0, 7),
+  };
+}
+
+export function formatMonthLabel(monthKey: string, style: "long" | "short" = "long") {
+  const [year, month] = monthKey.split("-").map(Number);
+  if (!year || !month) return monthKey;
+  return new Intl.DateTimeFormat("en-US", {
+    month: style,
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
+export function computeMonthlyPaymentDetails(
+  feeTotal: number,
+  payments: { type?: string; category?: string; amount: number; date: string }[] | undefined,
+  enrollmentDate: string | undefined,
+  referenceDate = todayISO(),
+): MonthlyPaymentDetails {
+  const { paymentMonth, lastMonth } = getMonthBounds(referenceDate);
+  const tuitionPayments = (payments ?? []).filter(
+    (tx) => (!tx.type || tx.type === "income") && (!tx.category || tx.category === "Tuition fees"),
+  );
+
+  const enrolledLastMonth = !enrollmentDate || enrollmentDate.slice(0, 7) <= lastMonth;
+  const previousMonthFee = enrolledLastMonth ? feeTotal : 0;
+  const lastMonthPaid = tuitionPayments
+    .filter((tx) => tx.date.startsWith(lastMonth))
+    .reduce((sum, tx) => sum + tx.amount, 0);
+  const lastMonthPending = Math.max(0, previousMonthFee - lastMonthPaid);
+  const previousMonthStatus: "paid" | "pending" = lastMonthPending === 0 ? "paid" : "pending";
+
+  const currentMonthFee = feeTotal;
+  const currentMonthPaid = tuitionPayments
+    .filter((tx) => tx.date.startsWith(paymentMonth))
+    .reduce((sum, tx) => sum + tx.amount, 0);
+  const currentMonthPending = Math.max(0, currentMonthFee - currentMonthPaid);
+  const currentMonthPercent =
+    currentMonthFee > 0 ? Math.min(100, Math.round((currentMonthPaid / currentMonthFee) * 100)) : 100;
+  const currentMonthStatus: "paid" | "partial" | "pending" =
+    currentMonthPending === 0 ? "paid" : currentMonthPaid > 0 ? "partial" : "pending";
+
+  return {
+    paymentMonth,
+    currentMonthFee,
+    currentMonthPaid,
+    currentMonthPending,
+    currentMonthPercent,
+    currentMonthStatus,
+    lastMonth,
+    previousMonthFee,
+    lastMonthPaid,
+    lastMonthPending,
+    previousMonthStatus,
+    enrolledLastMonth,
+    totalOutstanding: lastMonthPending + currentMonthPending,
+  };
+}
+
 /** Audio & haptic feedback for QR scanning events */
 export function playScanFeedback(type: "success" | "warning" | "error"): void {
   if (typeof window !== "undefined") {

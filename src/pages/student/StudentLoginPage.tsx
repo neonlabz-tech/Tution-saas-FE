@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+﻿import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { KeyRound, LogIn, LogOut, Mail } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui/primitives";
@@ -110,7 +110,7 @@ export default function StudentLoginPage() {
         <form onSubmit={onForceChangeSubmit} noValidate className="space-y-4">
           {formError && <FormAlert tone="error">{formError}</FormAlert>}
 
-          <div className="rounded-xl border border-[#345BC1]/25 bg-[#EDF4FF] p-3.5 text-xs text-[#172D66] dark:border-[#374FA7]/40 dark:bg-[#182235] dark:text-[#93B4FF]">
+          <div className="rounded-xl border border-callout-border bg-callout p-3.5 text-xs text-callout-ink">
             <p className="font-semibold">Password Update Required</p>
             <p className="mt-0.5 text-muted">
               Signed in as <strong className="text-ink">{account?.email}</strong>. You must replace your temporary password to continue.
