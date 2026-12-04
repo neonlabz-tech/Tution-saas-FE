@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+﻿import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { Button, Card, Field, Input } from "@/components/ui/primitives";
@@ -104,7 +104,7 @@ export default function ResetPasswordPage() {
         {/* Header branding */}
         <div className="mb-8 text-center">
           <div className="mb-4 flex items-center justify-center gap-3 text-left">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#345BC1] via-[#172D66] to-[#79C8FA] shadow-lg shadow-primary/30">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-navy to-secondary shadow-lg shadow-primary/30">
               <svg
                 viewBox="0 0 24 24"
                 className="h-5 w-5 text-white"
@@ -135,7 +135,7 @@ export default function ResetPasswordPage() {
 
         {!token && !success ? (
           <div className="space-y-6 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#172D66]/15 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-navy/15 text-navy dark:bg-white/10 dark:text-secondary">
               <AlertCircle className="h-6 w-6" />
             </div>
             <div>
@@ -152,7 +152,7 @@ export default function ResetPasswordPage() {
           </div>
         ) : success ? (
           <div className="space-y-6 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#345BC1]/15 text-[#345BC1]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/15 text-primary">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <div>
@@ -184,7 +184,7 @@ export default function ResetPasswordPage() {
                   aria-invalid={Boolean(errors.password)}
                   className={cn(
                     "pl-10 pr-10",
-                    errors.password && "border-[#172D66] focus:border-[#172D66] focus:ring-[#172D66]/15",
+                    errors.password && "border-navy focus:border-navy focus:ring-navy/15",
                   )}
                 />
                 <button
@@ -215,7 +215,7 @@ export default function ResetPasswordPage() {
                   aria-invalid={Boolean(errors.confirmPassword)}
                   className={cn(
                     "pl-10 pr-10",
-                    errors.confirmPassword && "border-[#172D66] focus:border-[#172D66] focus:ring-[#172D66]/15",
+                    errors.confirmPassword && "border-navy focus:border-navy focus:ring-navy/15",
                   )}
                 />
                 <button

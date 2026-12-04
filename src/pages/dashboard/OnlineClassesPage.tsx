@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
@@ -368,7 +368,7 @@ export default function OnlineClassesPage() {
               ) : row.original.hall ? (
                 <span
                   title={`Hall: ${row.original.hall}`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[#345BC1] dark:text-[#79C8FA]"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-primary dark:text-secondary"
                 >
                   <MapPin className="h-4 w-4" />
                 </span>
@@ -387,7 +387,7 @@ export default function OnlineClassesPage() {
                 variant="ghost"
                 size="icon"
                 aria-label="Delete"
-                className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
+                className="hover:text-navy dark:hover:text-secondary"
                 onClick={() => setDelTarget({ id: row.original.id, title: row.original.title })}
               >
                 <Trash2 className="h-4 w-4" />
@@ -499,8 +499,8 @@ export default function OnlineClassesPage() {
       </Card>
 
       {error && view === "calendar" && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#172D66]/20 bg-[#172D66]/10 px-4 py-3 text-sm dark:border-[#79C8FA]/30 dark:bg-white/10">
-          <span className="flex items-center gap-2 font-medium text-[#172D66] dark:text-[#79C8FA]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-navy/20 bg-navy/10 px-4 py-3 text-sm dark:border-secondary/30 dark:bg-white/10">
+          <span className="flex items-center gap-2 font-medium text-navy dark:text-secondary">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {error}
           </span>

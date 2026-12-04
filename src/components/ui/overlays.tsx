@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+﻿import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, X } from "lucide-react";
@@ -232,7 +232,7 @@ export function ConfirmDialog({
         <div
           className={cn(
             "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl",
-            confirmVariant === "danger" ? "bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#93B4FF]" : "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]",
+            confirmVariant === "danger" ? "bg-danger-soft text-danger-ink" : "bg-tint text-tint-ink",
           )}
         >
           <AlertTriangle className="h-5 w-5" />

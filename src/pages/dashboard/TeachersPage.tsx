@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Eye, LayoutGrid, List, Mail, Pencil, Phone, Plus, Trash2, Users, Video } from "lucide-react";
@@ -218,7 +218,7 @@ export default function TeachersPage() {
               size="icon"
               aria-label="Delete"
               title="Delete teacher"
-              className="text-muted hover:bg-[#172D66]/10 hover:text-[#172D66] dark:hover:bg-white/10 dark:hover:text-[#79C8FA] transition-colors"
+              className="text-muted hover:bg-navy/10 hover:text-navy dark:hover:bg-white/10 dark:hover:text-secondary transition-colors"
               onClick={() => setDelId(row.original.id)}
             >
               <Trash2 className="h-4 w-4" />
@@ -322,7 +322,7 @@ export default function TeachersPage() {
                           size="icon"
                           aria-label="Delete"
                           title="Delete teacher"
-                          className="text-muted hover:bg-[#172D66]/10 hover:text-[#172D66] dark:hover:bg-white/10 dark:hover:text-[#79C8FA] transition-colors"
+                          className="text-muted hover:bg-navy/10 hover:text-navy dark:hover:bg-white/10 dark:hover:text-secondary transition-colors"
                           onClick={() => setDelId(t.id)}
                         >
                           <Trash2 className="h-4 w-4" />

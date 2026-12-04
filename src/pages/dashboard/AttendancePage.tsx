@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import * as XLSX from "xlsx";
 import { Bar, BarChart, CartesianGrid, Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -56,10 +56,10 @@ const ST_COLOR: Record<AttendanceStatus, string> = {
   excused: "#172D66",
 };
 const ST_ACTIVE: Record<AttendanceStatus, string> = {
-  present: "bg-[#345BC1] text-white shadow-sm shadow-[#345BC1]/30",
-  absent: "bg-[#172D66] text-white shadow-sm shadow-[#172D66]/30 dark:bg-[#172D66]",
-  late: "bg-[#79C8FA] text-[#172D66] shadow-sm shadow-[#79C8FA]/30",
-  excused: "bg-[#172D66] text-white shadow-sm shadow-[#172D66]/30",
+  present: "bg-primary text-white shadow-sm shadow-primary/30",
+  absent: "bg-navy text-white shadow-sm shadow-navy/30 dark:bg-navy",
+  late: "bg-secondary text-navy shadow-sm shadow-secondary/30",
+  excused: "bg-navy text-white shadow-sm shadow-navy/30",
 };
 
 interface Row {
@@ -776,22 +776,22 @@ export default function AttendancePage() {
       {
         accessorKey: "present",
         header: "Present",
-        cell: (c) => <span className="num font-semibold text-[#345BC1] dark:text-[#79C8FA]">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-primary dark:text-secondary">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "late",
         header: "Late",
-        cell: (c) => <span className="num font-semibold text-[#79C8FA]">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-secondary">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "absent",
         header: "Absent",
-        cell: (c) => <span className="num font-semibold text-[#172D66] dark:text-slate-200">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-navy dark:text-slate-200">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "excused",
         header: "Excused",
-        cell: (c) => <span className="num font-semibold text-[#172D66] dark:text-[#79C8FA]">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-navy dark:text-secondary">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "rate",
@@ -896,7 +896,7 @@ export default function AttendancePage() {
           <button
             onClick={() => setDelTarget(row.original)}
             aria-label="Delete attendance record"
-            className="rounded-lg p-1 text-muted hover:text-[#172D66] dark:hover:text-[#79C8FA] transition"
+            className="rounded-lg p-1 text-muted hover:text-navy dark:hover:text-secondary transition"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -1164,7 +1164,7 @@ export default function AttendancePage() {
         {recentBulkRecords.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/20 bg-primary/5 px-5 py-2.5 text-xs sm:text-sm">
             <div className="flex items-center gap-2 text-ink">
-              <CheckCircle2 className="h-4 w-4 text-[#345BC1] dark:text-[#79C8FA] shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-primary dark:text-secondary shrink-0" />
               <span>
                 Marked <strong>{recentBulkRecords.length}</strong> unmarked students present for {formatShortDate(date)}.
               </span>

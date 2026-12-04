@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -207,12 +207,12 @@ export default function AnalyticsPage() {
 
   const dash = loading && !overview ? "…" : undefined;
   const kpis = [
-    { l: "Revenue", v: dash ?? formatLkrPrice(income), i: TrendingUp, c: "from-[#345BC1] to-[#172D66]" },
-    { l: "Expenses", v: dash ?? formatLkrPrice(expense), i: TrendingDown, c: "from-[#172D66] to-[#345BC1]" },
-    { l: "Profit margin", v: dash ?? `${margin}%`, i: Percent, c: "from-[#79C8FA] to-[#345BC1]" },
-    { l: "New students", v: dash ?? String(overview?.kpis.newEnrollments ?? 0), i: GraduationCap, c: "from-[#345BC1] to-[#172D66]" },
-    { l: "Avg attendance", v: dash ?? `${Math.round(overview?.kpis.attendanceRate ?? 0)}%`, i: UserCheck, c: "from-[#79C8FA] to-[#172D66]" },
-    { l: "Outstanding", v: dash ?? formatLkrPrice(overview?.kpis.totalOutstanding ?? 0), i: Banknote, c: "from-[#172D66] to-[#345BC1]" },
+    { l: "Revenue", v: dash ?? formatLkrPrice(income), i: TrendingUp, c: "from-primary to-navy" },
+    { l: "Expenses", v: dash ?? formatLkrPrice(expense), i: TrendingDown, c: "from-navy to-primary" },
+    { l: "Profit margin", v: dash ?? `${margin}%`, i: Percent, c: "from-secondary to-primary" },
+    { l: "New students", v: dash ?? String(overview?.kpis.newEnrollments ?? 0), i: GraduationCap, c: "from-primary to-navy" },
+    { l: "Avg attendance", v: dash ?? `${Math.round(overview?.kpis.attendanceRate ?? 0)}%`, i: UserCheck, c: "from-secondary to-navy" },
+    { l: "Outstanding", v: dash ?? formatLkrPrice(overview?.kpis.totalOutstanding ?? 0), i: Banknote, c: "from-navy to-primary" },
   ];
 
   return (
@@ -622,8 +622,8 @@ export default function AnalyticsPage() {
                       </div>
                     </td>
                     <td className="num px-4 py-3 font-semibold">{m.enrolled}</td>
-                    <td className="num px-4 py-3 font-semibold text-[#345BC1] dark:text-[#79C8FA]">{formatLkrPrice(m.collected)}</td>
-                    <td className="num px-4 py-3 font-semibold text-[#172D66] dark:text-slate-200">{formatLkrPrice(m.owed)}</td>
+                    <td className="num px-4 py-3 font-semibold text-primary dark:text-secondary">{formatLkrPrice(m.collected)}</td>
+                    <td className="num px-4 py-3 font-semibold text-navy dark:text-slate-200">{formatLkrPrice(m.owed)}</td>
                     <td className="px-4 py-3">
                       <div className="flex min-w-[130px] items-center gap-2">
                         <ProgressBar

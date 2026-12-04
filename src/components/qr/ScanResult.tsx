@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AlertCircle, AlertTriangle, CheckCircle2, Clock, CreditCard, RefreshCw, UserCheck, X } from "lucide-react";
 import type {
@@ -197,24 +197,24 @@ export function ScanResult({
       animate={{ opacity: 1, y: 0 }}
       className={`overflow-hidden rounded-3xl border shadow-card transition-colors ${
         isDuplicate
-          ? "border-[#79C8FA]/50 bg-surface dark:border-[#79C8FA]/30"
-          : "border-[#345BC1]/40 bg-surface dark:border-[#79C8FA]/30"
+          ? "border-secondary/50 bg-surface dark:border-secondary/30"
+          : "border-primary/40 bg-surface dark:border-secondary/30"
       }`}
     >
       <div
         className={`flex items-center justify-between px-5 py-3 ${
-          isDuplicate ? "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]" : "bg-[#345BC1]/10 text-[#345BC1] dark:bg-[#374FA7]/25 dark:text-[#93B4FF]"
+          isDuplicate ? "bg-tint text-tint-ink" : "bg-soft-primary text-soft-primary-ink"
         }`}
       >
         <span className="flex items-center gap-2 text-sm font-semibold">
           {isDuplicate ? (
             <>
-              <AlertTriangle className="h-4 w-4 text-[#172D66] dark:text-[#79C8FA]" />
+              <AlertTriangle className="h-4 w-4 text-navy dark:text-secondary" />
               Duplicate Scan — Already Marked Present Today
             </>
           ) : (
             <>
-              <CheckCircle2 className="h-4 w-4 text-[#345BC1] dark:text-[#79C8FA]" />
+              <CheckCircle2 className="h-4 w-4 text-primary dark:text-secondary" />
               Student Verified & Eligible
             </>
           )}
@@ -256,9 +256,9 @@ export function ScanResult({
 
         {/* Duplicate / Existing Status Alert */}
         {isDuplicate && (
-          <div className="flex items-start gap-3 rounded-2xl border border-[#79C8FA]/40 bg-[#79C8FA]/15 p-3.5">
-            <Clock className="h-4 w-4 shrink-0 text-[#172D66] dark:text-[#79C8FA] mt-0.5" />
-            <div className="text-xs text-[#172D66] dark:text-[#79C8FA]">
+          <div className="flex items-start gap-3 rounded-2xl border border-secondary/40 bg-secondary/15 p-3.5">
+            <Clock className="h-4 w-4 shrink-0 text-navy dark:text-secondary mt-0.5" />
+            <div className="text-xs text-navy dark:text-secondary">
               <p className="font-semibold">Student already recorded today</p>
               <p className="mt-0.5 opacity-90">
                 Marked as <b className="capitalize">{existing?.status ?? initialExistingRecord?.status ?? "present"}</b> via{" "}
@@ -300,7 +300,7 @@ export function ScanResult({
                         className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
                           moduleId.toLowerCase() === id.toLowerCase()
                             ? "bg-white/20 text-white"
-                            : "bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]"
+                            : "bg-primary/15 text-primary dark:text-secondary"
                         }`}
                       >
                         ✓ Present
@@ -310,14 +310,14 @@ export function ScanResult({
                 );
               })
             ) : (
-              <span className="text-xs text-[#172D66] dark:text-[#79C8FA]">No modules registered</span>
+              <span className="text-xs text-navy dark:text-secondary">No modules registered</span>
             )}
           </div>
         </div>
 
         {/* Module enrollment warning if teacher selected another module */}
         {!isEnrolledInSelected && (
-          <div className="flex items-center gap-2 rounded-xl bg-[#172D66]/10 px-3 py-2 text-xs text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
+          <div className="flex items-center gap-2 rounded-xl bg-navy/10 px-3 py-2 text-xs text-navy dark:bg-white/10 dark:text-secondary">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>Student is not registered for the selected class. Choose one of their registered modules above.</span>
           </div>
@@ -327,8 +327,8 @@ export function ScanResult({
         <div
           className={`space-y-3 rounded-2xl border p-4 ${
             owed > 0
-              ? "border-[#172D66]/20 bg-[#172D66]/5 dark:border-[#79C8FA]/30 dark:bg-white/5"
-              : "border-[#345BC1]/20 bg-[#345BC1]/10"
+              ? "border-navy/20 bg-navy/5 dark:border-secondary/30 dark:bg-white/5"
+              : "border-primary/20 bg-primary/10"
           }`}
         >
           <div className="flex items-center justify-between gap-2">
@@ -374,7 +374,7 @@ export function ScanResult({
                 </div>
                 <div>
                   <p className="text-[10px] font-medium text-muted">Paid</p>
-                  <p className="num text-xs font-bold text-[#345BC1] dark:text-[#79C8FA] sm:text-sm">
+                  <p className="num text-xs font-bold text-primary dark:text-secondary sm:text-sm">
                     {formatLkrPrice(resolvedPaidTotal)}
                   </p>
                 </div>
@@ -382,7 +382,7 @@ export function ScanResult({
                   <p className="text-[10px] font-medium text-muted">Balance</p>
                   <p
                     className={`num text-xs font-bold sm:text-sm ${
-                      owed > 0 ? "text-[#172D66] dark:text-slate-200" : "text-[#345BC1] dark:text-[#79C8FA]"
+                      owed > 0 ? "text-navy dark:text-slate-200" : "text-primary dark:text-secondary"
                     }`}
                   >
                     {owed > 0 ? formatLkrPrice(owed) : "Settled"}
@@ -399,7 +399,7 @@ export function ScanResult({
 
         {/* Inactive Student Warning */}
         {student.status !== "active" && (
-          <p className="rounded-xl bg-[#79C8FA]/15 px-3 py-2 text-xs font-medium text-[#172D66] dark:text-[#79C8FA]">
+          <p className="rounded-xl bg-secondary/15 px-3 py-2 text-xs font-medium text-navy dark:text-secondary">
             This student is currently {student.status}. Please check with the administrator before admitting to class.
           </p>
         )}

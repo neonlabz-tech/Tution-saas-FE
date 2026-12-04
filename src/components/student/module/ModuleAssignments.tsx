@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   CalendarClock,
@@ -290,7 +290,7 @@ export function ModuleAssignments({
                   "cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-semibold transition",
                   isActive
                     ? isSubmittedFilter
-                      ? "border-[#345BC1] bg-[#345BC1]/10 text-[#345BC1] dark:text-[#79C8FA]"
+                      ? "border-primary bg-primary/10 text-primary dark:text-secondary"
                       : "border-primary bg-primary/10 text-brand"
                     : "border-line bg-surface text-muted hover:border-primary/40 hover:text-ink"
                 )}
@@ -300,7 +300,7 @@ export function ModuleAssignments({
                   className={cn(
                     "num ml-1",
                     isSubmittedFilter && count > 0
-                      ? "font-bold text-[#345BC1] dark:text-[#79C8FA]"
+                      ? "font-bold text-primary dark:text-secondary"
                       : "opacity-70"
                   )}
                 >
@@ -336,8 +336,8 @@ export function ModuleAssignments({
               {/* Status and dates */}
               <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line/60 pt-3 text-xs">
                 {/* Due Date */}
-                <span className="flex items-center gap-1.5 font-semibold text-[#172D66] dark:text-[#79C8FA]">
-                  <CalendarClock className="h-4 w-4 text-[#172D66] dark:text-[#79C8FA] shrink-0" />
+                <span className="flex items-center gap-1.5 font-semibold text-navy dark:text-secondary">
+                  <CalendarClock className="h-4 w-4 text-navy dark:text-secondary shrink-0" />
                   <span>
                     <span className="font-bold">{dueText(a)}</span> · {fmtDate(a.dueDate)} at{" "}
                     {fmtTime(a.dueDate)}
@@ -346,8 +346,8 @@ export function ModuleAssignments({
 
                 {/* Submitted Date */}
                 {a.submittedAt && (
-                  <span className="flex items-center gap-1.5 font-semibold text-[#345BC1] dark:text-[#79C8FA]">
-                    <CheckCircle2 className="h-4 w-4 text-[#345BC1] dark:text-[#79C8FA] shrink-0" />
+                  <span className="flex items-center gap-1.5 font-semibold text-primary dark:text-secondary">
+                    <CheckCircle2 className="h-4 w-4 text-primary dark:text-secondary shrink-0" />
                     <span>Submitted {fmtDate(a.submittedAt)}</span>
                   </span>
                 )}
@@ -410,8 +410,8 @@ export function ModuleAssignments({
                     </div>
                   ) : isPastDeadline ? (
                     /* If not submitted and deadline passed: submissions closed */
-                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#172D66]/20 bg-[#172D66]/10 px-3 py-1.5 text-xs font-semibold text-[#172D66] dark:border-[#79C8FA]/30 dark:bg-[#79C8FA]/15 dark:text-[#79C8FA]">
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#172D66] dark:text-[#79C8FA]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-navy/20 bg-navy/10 px-3 py-1.5 text-xs font-semibold text-navy dark:border-secondary/30 dark:bg-secondary/15 dark:text-secondary">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0 text-navy dark:text-secondary" />
                       Submissions closed
                     </span>
                   ) : (

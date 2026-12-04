@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Search, X } from "lucide-react";
 import { Modal } from "@/components/ui/overlays";
 import { Avatar, Badge, Button, Field, Input, ProgressBar, Select, Skeleton } from "@/components/ui/primitives";
@@ -347,7 +347,7 @@ function PaymentForm({
                       <span
                         className={cn(
                           "num shrink-0 text-xs font-semibold",
-                          s.outstanding > 0 ? "text-[#172D66] dark:text-[#79C8FA]" : "text-[#345BC1] dark:text-[#79C8FA]",
+                          s.outstanding > 0 ? "text-navy dark:text-secondary" : "text-primary dark:text-secondary",
                         )}
                       >
                         {s.outstanding > 0 ? formatLkrPrice(s.outstanding) : "Settled"}
@@ -381,11 +381,11 @@ function PaymentForm({
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] text-muted">Paid</p>
-                  <p className="num truncate text-xs sm:text-sm font-semibold text-[#345BC1] dark:text-[#79C8FA]">{formatLkrPrice(totalPaid)}</p>
+                  <p className="num truncate text-xs sm:text-sm font-semibold text-primary dark:text-secondary">{formatLkrPrice(totalPaid)}</p>
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] text-muted">Outstanding</p>
-                  <p className="num truncate text-xs sm:text-sm font-semibold text-[#172D66] dark:text-slate-200">{formatLkrPrice(owed)}</p>
+                  <p className="num truncate text-xs sm:text-sm font-semibold text-navy dark:text-slate-200">{formatLkrPrice(owed)}</p>
                 </div>
               </div>
               <ProgressBar className="mt-3" tone="teal" value={totalFee ? (totalPaid / totalFee) * 100 : 0} />
@@ -480,7 +480,7 @@ function PaymentForm({
         />
       </Field>
 
-      {error && <p className="rounded-xl bg-[#172D66]/10 px-3 py-2 text-xs font-medium text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">{error}</p>}
+      {error && <p className="rounded-xl bg-navy/10 px-3 py-2 text-xs font-medium text-navy dark:bg-white/10 dark:text-secondary">{error}</p>}
     </form>
   );
 }
