@@ -49,7 +49,7 @@ const STATUS_OPTIONS: { id: Filter; label: string }[] = [
   { id: "draft", label: "Draft" },
 ];
 const isAllBatches = (n: Notice) => n.allBatches === true || n.batches.length === 0;
-const PRIORITY_BAR = { high: "bg-rose-500", medium: "bg-amber-500", low: "bg-teal-500" };
+const PRIORITY_BAR = { high: "bg-[#172D66] dark:bg-[#79C8FA]", medium: "bg-[#345BC1]", low: "bg-[#79C8FA]" };
 
 function formatExpiryLabel(n: Notice, st: NoticeState, now: Date): string {
   if (st === "draft") return "Draft";
@@ -343,7 +343,7 @@ export default function NoticesPage() {
                           variant="ghost"
                           size="icon"
                           aria-label="Delete"
-                          className="hover:text-rose-500"
+                          className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
                           onClick={() => setDelId(n.id)}
                         >
                           <Trash2 className="h-4 w-4" />

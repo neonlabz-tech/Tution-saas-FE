@@ -216,8 +216,8 @@ export default function StudentRegisterPage() {
         }
       >
         <div className="space-y-5">
-          <div className="flex flex-col items-center justify-center rounded-2xl bg-amber-500/10 p-6 text-center text-amber-600 dark:text-amber-400">
-            <Clock className="mb-2 h-10 w-10 animate-pulse text-amber-500" />
+          <div className="flex flex-col items-center justify-center rounded-2xl bg-[#79C8FA]/15 p-6 text-center text-[#172D66] dark:text-[#79C8FA]">
+            <Clock className="mb-2 h-10 w-10 animate-pulse text-[#345BC1] dark:text-[#79C8FA]" />
             <h3 className="font-heading text-base font-bold text-ink">
               Pending Admin Verification
             </h3>

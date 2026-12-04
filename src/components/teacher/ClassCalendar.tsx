@@ -171,7 +171,7 @@ export function ClassCalendar({ classes, showFilter = true }: { classes: Teacher
               {open.kind === "physical" ? <InfoRow label="Location"><span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{open.location || "Hall TBD"}</span></InfoRow> : <InfoRow label="Meeting link"><span className="break-all text-xs">{open.link || "—"}</span></InfoRow>}
             </div>
             {open.status === "postponed" && open.originalStart && (
-              <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">Moved from {fmtDate(open.originalStart, false)}, {fmtTime(open.originalStart)}.</p>
+              <p className="rounded-xl bg-[#79C8FA]/15 px-3 py-2 text-xs text-[#172D66] dark:text-[#79C8FA]">Moved from {fmtDate(open.originalStart, false)}, {fmtTime(open.originalStart)}.</p>
             )}
             {open.reason && (<div><p className="mb-1 text-xs font-semibold text-muted">Reason given to students</p><p className="rounded-xl bg-surface-2 p-3 text-sm">{open.reason}</p></div>)}
             {!allowed && open.status !== "cancelled" && open.status !== "completed" && <p className="text-xs text-muted">This class can no longer be changed.</p>}

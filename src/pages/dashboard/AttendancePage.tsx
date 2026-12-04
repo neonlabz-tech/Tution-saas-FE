@@ -50,16 +50,16 @@ import { addDays, cn, formatShortDate, startOfWeek, toISO, todayISO } from "@/li
 type View = "daily" | "weekly" | "monthly" | "records";
 const STATUSES: AttendanceStatus[] = ["present", "absent", "late", "excused"];
 const ST_COLOR: Record<AttendanceStatus, string> = {
-  present: "#7D41AB",
-  late: "#A771CF",
-  absent: "#4D1882",
-  excused: "#BC99D9",
+  present: "#345BC1",
+  late: "#79C8FA",
+  absent: "#172D66",
+  excused: "#172D66",
 };
 const ST_ACTIVE: Record<AttendanceStatus, string> = {
-  present: "bg-[#7D41AB] text-white shadow-sm shadow-[#7D41AB]/30",
-  absent: "bg-[#4D1882] text-white shadow-sm shadow-[#4D1882]/30",
-  late: "bg-[#A771CF] text-white shadow-sm shadow-[#A771CF]/30",
-  excused: "bg-[#BC99D9] text-white shadow-sm shadow-[#BC99D9]/30",
+  present: "bg-[#345BC1] text-white shadow-sm shadow-[#345BC1]/30",
+  absent: "bg-[#172D66] text-white shadow-sm shadow-[#172D66]/30 dark:bg-[#172D66]",
+  late: "bg-[#79C8FA] text-[#172D66] shadow-sm shadow-[#79C8FA]/30",
+  excused: "bg-[#172D66] text-white shadow-sm shadow-[#172D66]/30",
 };
 
 interface Row {
@@ -80,7 +80,7 @@ interface Summary {
 }
 
 function HistoryModal({ student, onClose }: { student: Student; onClose: () => void }) {
-  const { attendance, getModule, getModuleName, modules } = useAppData();
+  const { attendance, modules } = useAppData();
   const [historyData, setHistoryData] = useState<StudentHistoryResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -178,7 +178,6 @@ export default function AttendancePage() {
     undoBulkAttendance,
     deleteAttendanceRecord,
     getModule,
-    getModuleName,
     getStudent,
     refreshStudents,
     refreshAttendance,
@@ -441,8 +440,14 @@ export default function AttendancePage() {
   const unmarked = rows.filter((r) => !r.record).length;
 
   /* Mark single attendance */
-  const mark = (s: Student, mid: string, status: AttendanceStatus, method: "manual" | "qr" = "manual") => {
-    const res = markAttendance(s.id, mid, date, status, method);
+  const mark = async (s: Student, mid: string, status: AttendanceStatus, method: "manual" | "qr" = "manual") => {
+    let res: "created" | "updated";
+    try {
+      res = await markAttendance(s.id, mid, date, status, method);
+    } catch (err) {
+      toast.error(`Attendance for ${s.fullName} was not saved: ${err instanceof Error ? err.message : "server error"}`);
+      return;
+    }
     const modCode = getModule(mid)?.code ?? "module";
 
     if (status === "absent") {
@@ -771,22 +776,22 @@ export default function AttendancePage() {
       {
         accessorKey: "present",
         header: "Present",
-        cell: (c) => <span className="num font-semibold text-[#7D41AB]">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-[#345BC1] dark:text-[#79C8FA]">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "late",
         header: "Late",
-        cell: (c) => <span className="num font-semibold text-[#A771CF]">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-[#79C8FA]">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "absent",
         header: "Absent",
-        cell: (c) => <span className="num font-semibold text-[#4D1882]">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-[#172D66] dark:text-slate-200">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "excused",
         header: "Excused",
-        cell: (c) => <span className="num font-semibold text-[#BC99D9]">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-[#172D66] dark:text-[#79C8FA]">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "rate",
@@ -868,8 +873,10 @@ export default function AttendancePage() {
                   row.original.moduleId,
                   row.original.date,
                   e.target.value as AttendanceStatus,
+                ).then(
+                  () => toast.success("Attendance status updated"),
+                  () => toast.error("Attendance status was not saved. Please try again."),
                 );
-                toast.success("Attendance status updated");
               }}
             >
               {STATUSES.map((s) => (
@@ -889,7 +896,7 @@ export default function AttendancePage() {
           <button
             onClick={() => setDelTarget(row.original)}
             aria-label="Delete attendance record"
-            className="rounded-lg p-1 text-muted hover:text-rose-500 transition"
+            className="rounded-lg p-1 text-muted hover:text-[#172D66] dark:hover:text-[#79C8FA] transition"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -1071,8 +1078,8 @@ export default function AttendancePage() {
                     <AreaChart data={trend} margin={{ left: -15, right: 8, top: 8 }}>
                       <defs>
                         <linearGradient id="rateFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#7D41AB" stopOpacity={0.4} />
-                          <stop offset="100%" stopColor="#BC99D9" stopOpacity={0.05} />
+                          <stop offset="0%" stopColor="#345BC1" stopOpacity={0.4} />
+                          <stop offset="100%" stopColor="#79C8FA" stopOpacity={0.05} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid {...gridProps} />
@@ -1083,7 +1090,7 @@ export default function AttendancePage() {
                         type="monotone"
                         dataKey="rate"
                         name="Rate"
-                        stroke="#7D41AB"
+                        stroke="#345BC1"
                         strokeWidth={2.5}
                         fill="url(#rateFill)"
                       />
@@ -1157,7 +1164,7 @@ export default function AttendancePage() {
         {recentBulkRecords.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/20 bg-primary/5 px-5 py-2.5 text-xs sm:text-sm">
             <div className="flex items-center gap-2 text-ink">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-[#345BC1] dark:text-[#79C8FA] shrink-0" />
               <span>
                 Marked <strong>{recentBulkRecords.length}</strong> unmarked students present for {formatShortDate(date)}.
               </span>
@@ -1165,7 +1172,7 @@ export default function AttendancePage() {
             <div className="flex items-center gap-2">
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 onClick={() => handleUndoBulkMark(recentBulkRecords)}
                 disabled={undoing}
                 className="h-7 px-2.5 text-xs"
@@ -1199,6 +1206,7 @@ export default function AttendancePage() {
               <span className="text-xs font-semibold text-muted">Filter module:</span>
               <div className="w-60 max-w-full">
                 <Select
+                  aria-label="Filter by module"
                   value={moduleId}
                   onChange={(e) => setModuleId(e.target.value)}
                   className="h-8.5 text-xs bg-surface"
@@ -1263,8 +1271,12 @@ export default function AttendancePage() {
         confirmVariant="danger"
         onConfirm={async () => {
           if (delTarget) {
-            await deleteAttendanceRecord(delTarget.id);
-            toast.success("Attendance record removed");
+            try {
+              await deleteAttendanceRecord(delTarget.id);
+              toast.success("Attendance record removed");
+            } catch {
+              toast.error("Could not remove the record. Please try again.");
+            }
             setDelTarget(null);
           }
         }}

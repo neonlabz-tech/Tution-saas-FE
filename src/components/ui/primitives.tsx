@@ -5,12 +5,12 @@ import { cn, initials } from "@/lib/utils";
 
 /* ---------- Button ---------- */
 const variants = {
-  primary: "bg-gradient-to-br from-primary to-[#6D3599] text-white shadow-lg shadow-primary/25 hover:brightness-110",
+  primary: "bg-gradient-to-br from-primary to-primary-hover text-white shadow-lg shadow-primary/25 hover:brightness-110 dark:from-[#5471EE] dark:to-[#3E58D4] dark:shadow-[#5471EE]/20",
   secondary: "border border-line bg-surface text-ink hover:bg-surface-2",
   ghost: "text-muted hover:bg-surface-2 hover:text-ink",
-  soft: "bg-primary/10 text-brand hover:bg-primary/15",
-  danger: "bg-[#4D1882] text-white shadow-lg shadow-[#4D1882]/20 hover:bg-[#3D1168]",
-  dangerSoft: "bg-[#4D1882]/10 text-[#4D1882] hover:bg-[#4D1882]/15 dark:text-[#CBADE3]",
+  soft: "bg-primary/10 text-brand hover:bg-primary/15 dark:bg-[#374FA7]/25 dark:text-[#93B4FF] dark:hover:bg-[#374FA7]/35",
+  danger: "bg-[#172D66] text-white shadow-lg shadow-[#172D66]/20 hover:bg-[#172D66] dark:bg-[#2E4690] dark:hover:bg-[#3C58B2] dark:shadow-none",
+  dangerSoft: "bg-[#172D66]/10 text-[#172D66] hover:bg-[#172D66]/15 dark:bg-white/10 dark:text-[#93B4FF] dark:hover:bg-white/15",
 };
 const sizes = {
   sm: "h-8 gap-1.5 rounded-lg px-3 text-xs",
@@ -60,11 +60,11 @@ export function CardHeader({ title, subtitle, action, className }: { title: Reac
 /* ---------- Badge ---------- */
 const tones = {
   neutral: "bg-surface-2 text-muted",
-  primary: "bg-primary/15 text-brand",
-  teal: "bg-[#BC99D9]/20 text-[#6D3599] dark:text-[#E8DAF3]",
-  amber: "bg-[#A771CF]/20 text-[#552780] dark:text-[#DEC8ED]",
-  rose: "bg-[#4D1882]/15 text-[#3D1168] dark:text-[#CBADE3]",
-  green: "bg-[#7D41AB]/15 text-[#6D3599] dark:text-[#DEC8ED]",
+  primary: "bg-[#345BC1]/15 text-[#345BC1] dark:bg-[#4B68DF]/20 dark:text-[#93B4FF]",
+  teal: "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]",
+  amber: "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#93B4FF]",
+  rose: "bg-[#172D66]/12 text-[#172D66] dark:bg-white/10 dark:text-[#B6D3F5]",
+  green: "bg-[#345BC1]/15 text-[#172D66] dark:bg-[#274E8F]/35 dark:text-[#93B4FF]",
 };
 export type Tone = keyof typeof tones;
 export function Badge({ tone = "neutral", className, children }: { tone?: Tone; className?: string; children: ReactNode }) {
@@ -119,7 +119,7 @@ export function Field({ label, error, hint, className, children }: { label: stri
       <span className="mb-1.5 block text-xs font-semibold text-ink/80">{label}</span>
       {children}
       {hint && !error && <span className="mt-1 block text-[11px] text-muted">{hint}</span>}
-      {error && <span className="mt-1 block text-[11px] font-medium text-rose-500">{error}</span>}
+      {error && <span className="mt-1 block text-[11px] font-medium text-[#172D66] dark:text-[#79C8FA]">{error}</span>}
     </label>
   );
 }
@@ -221,13 +221,12 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
 
 /* ---------- Misc ---------- */
 const GRADS = [
-  "from-[#8B51BE] to-[#6D3599]",
-  "from-[#BC99D9] to-[#713E99]",
-  "from-[#A771CF] to-[#552780]",
-  "from-[#CBADE3] to-[#A774D1]",
-  "from-[#A774D1] to-[#461A71]",
-  "from-[#4D1882] to-[#2B0A4D]",
-  "from-[#693AA0] to-[#2F164E]",
+  "from-[#345BC1] to-[#172D66]",
+  "from-[#79C8FA] to-[#345BC1]",
+  "from-[#172D66] to-[#345BC1]",
+  "from-[#79C8FA] to-[#172D66]",
+  "from-[#345BC1] to-[#172D66]",
+  "from-[#172D66] to-[#345BC1]",
 ];
 export function Avatar({ name, size = "md", className }: { name: string; size?: "sm" | "md" | "lg" | "xl"; className?: string }) {
   const h = [...name].reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -272,7 +271,7 @@ export function Tabs<T extends string>({
 }
 
 export function ProgressBar({ value, tone = "primary", className }: { value: number; tone?: "primary" | "teal" | "amber" | "rose"; className?: string }) {
-  const c = { primary: "bg-primary", teal: "bg-secondary", amber: "bg-accent", rose: "bg-[#4D1882]" }[tone];
+  const c = { primary: "bg-[#345BC1]", teal: "bg-[#79C8FA]", amber: "bg-[#172D66]", rose: "bg-[#172D66] dark:bg-[#79C8FA]" }[tone];
   return (
     <div className={cn("h-2 w-full overflow-hidden rounded-full bg-surface-2", className)}>
       <motion.div initial={{ width: 0 }} animate={{ width: `${Math.min(100, Math.max(0, value))}%` }} transition={{ duration: 0.8, ease: "easeOut" }} className={cn("h-full rounded-full", c)} />

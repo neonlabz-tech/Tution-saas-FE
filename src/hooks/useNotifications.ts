@@ -134,17 +134,17 @@ export function useNotifications() {
     };
   }, []);
 
-  // Automatically reset notifications and clear local storage keys when user logs out
+  // Automatically reset notifications and clear local storage keys when user changes or logs out
   useEffect(() => {
+    sharedBackendItems = [];
+    lastFetchTimestamp = 0;
+    setBackendItems([]);
     if (!user) {
-      sharedBackendItems = [];
-      lastFetchTimestamp = 0;
-      setBackendItems([]);
       setLocalReadIds(new Set());
       setLocalDeletedIds(new Set());
       clearNotificationStorage();
     }
-  }, [user]);
+  }, [user?.id]);
 
   // Load from backend - only for admin/staff inside the dashboard
   const fetchBackendNotifications = useCallback(
@@ -178,20 +178,28 @@ export function useNotifications() {
     const controller = new AbortController();
     void fetchBackendNotifications(false, controller.signal);
 
-    // Steady 60s background polling (avoids excessive polling while keeping alerts fresh)
+    // Steady 20s background polling (keeps teacher notices and alerts fresh)
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
       void fetchBackendNotifications(false);
-    }, 60000);
+    }, 20000);
 
     const onFocus = () => {
-      if (Date.now() - lastFetchTimestamp > 30000) {
-        void fetchBackendNotifications(false);
+      if (Date.now() - lastFetchTimestamp > 3000) {
+        void fetchBackendNotifications(true);
+      }
+    };
+
+    const onVisibility = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        if (Date.now() - lastFetchTimestamp > 3000) {
+          void fetchBackendNotifications(true);
+        }
       }
     };
 
     const onNotifsUpdated = () => {
-      if (Date.now() - lastFetchTimestamp > 5000) {
+      if (Date.now() - lastFetchTimestamp > 1000) {
         void fetchBackendNotifications(true);
       }
     };
@@ -208,6 +216,7 @@ export function useNotifications() {
     };
 
     window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("notifications-updated", onNotifsUpdated);
     window.addEventListener("eduflow:new-notification", onNewNotification);
 
@@ -215,6 +224,7 @@ export function useNotifications() {
       controller.abort();
       clearInterval(interval);
       window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("notifications-updated", onNotifsUpdated);
       window.removeEventListener("eduflow:new-notification", onNewNotification);
     };

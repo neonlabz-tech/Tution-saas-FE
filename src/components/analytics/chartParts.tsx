@@ -2,13 +2,9 @@ import type { ReactNode } from "react";
 import { fmtCompact, formatLkrPrice } from "@/lib/utils";
 
 export const COLORS = [
-  "#7D41AB",
-  "#A771CF",
-  "#BC99D9",
-  "#4D1882",
-  "#693AA0",
-  "#A774D1",
-  "#CBADE3",
+  "#345BC1",
+  "#79C8FA",
+  "#172D66",
 ];
 
 export const axisTick = { fill: "var(--muted)", fontSize: 11 };

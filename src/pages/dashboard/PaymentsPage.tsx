@@ -343,7 +343,7 @@ function EditPaymentModal({
           className="space-y-4"
         >
           {error && (
-            <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-500">
+            <p className="rounded-xl bg-[#172D66]/10 px-3 py-2 text-xs font-medium text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
               {error}
             </p>
           )}
@@ -433,7 +433,7 @@ function EditPaymentModal({
             </Field>
           </div>
           {status !== "completed" && (
-            <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-300">
+            <p className="rounded-xl bg-[#79C8FA]/15 px-3 py-2 text-xs font-medium text-[#172D66] dark:text-[#79C8FA]">
               Setting status to <b>{status}</b> removes the synced income transaction from Finance
               and restores the student’s outstanding balance.
             </p>
@@ -459,6 +459,7 @@ function StudentPaymentDrawer({
   onEditPayment: (p: PaymentItem) => void;
   onDeletePayment: (p: PaymentItem) => void;
 }) {
+  const { config } = useAuth();
   const toast = useToast();
   const [detail, setDetail] = useState<StudentDetail | null>(null);
   const [receipts, setReceipts] = useState<PaymentItem[]>([]);
@@ -580,8 +581,8 @@ function StudentPaymentDrawer({
       )}
 
       {!loading && error && (
-        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-5 text-center">
-          <AlertCircle className="mx-auto mb-2 h-6 w-6 text-rose-500" />
+        <div className="rounded-2xl border border-[#172D66]/25 bg-[#172D66]/5 p-5 text-center dark:border-[#79C8FA]/30 dark:bg-white/5">
+          <AlertCircle className="mx-auto mb-2 h-6 w-6 text-[#172D66] dark:text-[#79C8FA]" />
           <p className="text-sm font-semibold">Failed to load student ledger</p>
           <p className="mt-1 text-xs text-muted">{error}</p>
           <Button
@@ -617,23 +618,23 @@ function StudentPaymentDrawer({
 
           {/* Fee overview */}
           <div className="rounded-2xl border border-line bg-surface p-4">
-            <div className="grid grid-cols-3 gap-3 text-center">
-              <div>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+              <div className="min-w-0">
                 <p className="text-[11px] text-muted">Total fees</p>
-                <p className="num mt-0.5 text-sm font-bold">{formatLkrPrice(detail.feeTotal)}</p>
+                <p className="num mt-0.5 truncate text-xs sm:text-sm font-bold">{formatLkrPrice(detail.feeTotal)}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-[11px] text-muted">Paid</p>
-                <p className="num mt-0.5 text-sm font-bold text-emerald-500">
+                <p className="num mt-0.5 truncate text-xs sm:text-sm font-bold text-[#345BC1] dark:text-[#79C8FA]">
                   {formatLkrPrice(detail.paidTotal)}
                 </p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-[11px] text-muted">Outstanding</p>
                 <p
                   className={cn(
-                    "num mt-0.5 text-sm font-bold",
-                    detail.outstanding > 0 ? "text-rose-500" : "text-emerald-500",
+                    "num mt-0.5 truncate text-xs sm:text-sm font-bold",
+                    detail.outstanding > 0 ? "text-[#172D66] dark:text-slate-200" : "text-[#345BC1] dark:text-[#79C8FA]",
                   )}
                 >
                   {formatLkrPrice(detail.outstanding)}
@@ -707,7 +708,7 @@ function StudentPaymentDrawer({
                         <span
                           className={cn(
                             "num mr-1.5 text-sm font-bold",
-                            p.status === "completed" ? "text-emerald-500" : "text-muted line-through",
+                            p.status === "completed" ? "text-[#345BC1] dark:text-[#79C8FA]" : "text-muted line-through",
                           )}
                         >
                           +{formatLkrPrice(p.amount)}
@@ -743,7 +744,7 @@ function StudentPaymentDrawer({
                               variant="ghost"
                               size="icon"
                               aria-label="Delete payment"
-                              className="hover:text-rose-500"
+                              className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
                               onClick={() => onDeletePayment(p)}
                             >
                               <Trash2 className="h-4 w-4" />
@@ -1186,7 +1187,7 @@ export default function PaymentsPage() {
           return (
             <div className="w-32 space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="num font-semibold text-emerald-500">
+                <span className="num font-semibold text-[#345BC1] dark:text-[#79C8FA]">
                   {formatLkrPrice(s.paidTotal)}
                 </span>
                 <span className="num text-[10px] text-muted">{Math.round(pct)}%</span>
@@ -1205,7 +1206,7 @@ export default function PaymentsPage() {
             <span
               className={cn(
                 "num whitespace-nowrap text-sm font-bold",
-                val > 0 ? "text-rose-500" : "text-emerald-500",
+                val > 0 ? "text-[#172D66] dark:text-slate-200" : "text-[#345BC1] dark:text-[#79C8FA]",
               )}
             >
               {val > 0 ? formatLkrPrice(val) : "LKR 0"}
@@ -1282,7 +1283,7 @@ export default function PaymentsPage() {
                   Collect
                 </Button>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 px-2 text-xs font-semibold text-[#345BC1] dark:text-[#79C8FA]">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Settled
                 </span>
               )}
@@ -1382,7 +1383,7 @@ export default function PaymentsPage() {
               className={cn(
                 "num text-sm font-bold",
                 row.original.status === "completed"
-                  ? "text-emerald-500"
+                  ? "text-[#345BC1] dark:text-[#79C8FA]"
                   : "text-muted line-through",
               )}
             >
@@ -1431,7 +1432,7 @@ export default function PaymentsPage() {
                 variant="ghost"
                 size="icon"
                 aria-label="Delete payment"
-                className="hover:text-rose-500"
+                className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
                 onClick={() => setDelPaymentItem(p)}
               >
                 <Trash2 className="h-4 w-4" />
@@ -1450,28 +1451,28 @@ export default function PaymentsPage() {
       value: formatLkrPrice(globalSummary.totalCollected),
       sub: "Total paid across active students",
       icon: Wallet,
-      color: "from-emerald-500 to-teal-500",
+      color: "from-[#345BC1] to-[#172D66]",
     },
     {
       label: "Total outstanding",
       value: formatLkrPrice(globalSummary.totalOutstanding),
       sub: "Pending tuition balance",
       icon: Banknote,
-      color: "from-rose-500 to-pink-500",
+      color: "from-[#172D66] to-[#345BC1]",
     },
     {
       label: "Students owing",
       value: String(globalSummary.debtorCount),
       sub: "Unpaid or partial fees",
       icon: Users,
-      color: "from-amber-500 to-orange-500",
+      color: "from-[#79C8FA] to-[#345BC1]",
     },
     {
       label: "Fully settled",
       value: String(globalSummary.settledCount),
       sub: `Out of ${globalSummary.totalStudents} students`,
       icon: CheckCircle2,
-      color: "from-indigo-500 to-violet-500",
+      color: "from-[#345BC1] to-[#172D66]",
     },
   ];
 
@@ -1548,7 +1549,7 @@ export default function PaymentsPage() {
                 />
               </div>
 
-              <div className="w-44">
+              <div className="w-full sm:w-44">
                 <Select
                   value={batchFilter}
                   onChange={(e) => {
@@ -1566,7 +1567,7 @@ export default function PaymentsPage() {
                 </Select>
               </div>
 
-              <div className="w-44">
+              <div className="w-full sm:w-44">
                 <Select
                   value={paymentStatusFilter}
                   onChange={(e) => {
@@ -1582,7 +1583,7 @@ export default function PaymentsPage() {
                 </Select>
               </div>
 
-              <div className="w-40">
+              <div className="w-full sm:w-40">
                 <Select
                   value={statusFilter}
                   onChange={(e) => {
@@ -1636,7 +1637,7 @@ export default function PaymentsPage() {
               <p className="text-xs text-muted">
                 {formatShortDate(period.range.from)} – {formatShortDate(period.range.to)} ·{" "}
                 <b className="num text-ink">{historySummary.totalCount}</b> receipts ·{" "}
-                <b className="num text-emerald-500">{formatLkrPrice(historySummary.totalCollected)}</b>
+                <b className="num text-[#345BC1] dark:text-[#79C8FA]">{formatLkrPrice(historySummary.totalCollected)}</b>
               </p>
             </div>
 
@@ -1651,7 +1652,7 @@ export default function PaymentsPage() {
                 />
               </div>
 
-              <div className="w-44">
+              <div className="w-full sm:w-44">
                 <Select
                   value={methodFilter}
                   onChange={(e) => setMethodFilter(e.target.value)}
@@ -1666,7 +1667,7 @@ export default function PaymentsPage() {
                 </Select>
               </div>
 
-              <div className="w-40">
+              <div className="w-full sm:w-40">
                 <Select
                   value={receiptStatusFilter}
                   onChange={(e) => setReceiptStatusFilter(e.target.value)}
@@ -1734,8 +1735,9 @@ export default function PaymentsPage() {
         studentSummary={payModal.summary}
         onClose={() => setPayModal({ open: false })}
         onDone={(res) => {
-          if (res?.payment) {
-            setHistoryList((prev) => [res.payment, ...prev.filter((p) => p.id !== res.payment.id)]);
+          const payment = res?.payment;
+          if (payment) {
+            setHistoryList((prev) => [payment, ...prev.filter((p) => p.id !== payment.id)]);
             setHistoryPagination((prev) => ({ ...prev, total: prev.total + 1 }));
           }
           if (res?.studentSummary) {

@@ -368,7 +368,7 @@ export default function OnlineClassesPage() {
               ) : row.original.hall ? (
                 <span
                   title={`Hall: ${row.original.hall}`}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-teal-600 dark:text-teal-400"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[#345BC1] dark:text-[#79C8FA]"
                 >
                   <MapPin className="h-4 w-4" />
                 </span>
@@ -387,7 +387,7 @@ export default function OnlineClassesPage() {
                 variant="ghost"
                 size="icon"
                 aria-label="Delete"
-                className="hover:text-rose-500"
+                className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
                 onClick={() => setDelTarget({ id: row.original.id, title: row.original.title })}
               >
                 <Trash2 className="h-4 w-4" />
@@ -499,8 +499,8 @@ export default function OnlineClassesPage() {
       </Card>
 
       {error && view === "calendar" && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm">
-          <span className="flex items-center gap-2 font-medium text-rose-600 dark:text-rose-400">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#172D66]/20 bg-[#172D66]/10 px-4 py-3 text-sm dark:border-[#79C8FA]/30 dark:bg-white/10">
+          <span className="flex items-center gap-2 font-medium text-[#172D66] dark:text-[#79C8FA]">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {error}
           </span>

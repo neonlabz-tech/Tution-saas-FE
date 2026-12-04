@@ -9,10 +9,36 @@ import { useLock } from "@/components/ui/overlays";
 import { useAuth } from "@/hooks/useAuth";
 
 const PORTAL_STYLES: Record<string, string> = {
-  "Admin Portal": "bg-purple-500/20 text-purple-200 border-purple-400/30",
-  "Teacher Portal": "bg-indigo-500/20 text-indigo-200 border-indigo-400/30",
-  "Student Portal": "bg-emerald-500/20 text-emerald-200 border-emerald-400/30",
+  "Admin Portal": "bg-[#79C8FA]/20 text-white border-[#79C8FA]/30 dark:bg-[#374FA7]/45 dark:border-[#6385F7]/40",
+  "Teacher Portal": "bg-[#79C8FA]/20 text-white border-[#79C8FA]/30 dark:bg-[#374FA7]/45 dark:border-[#6385F7]/40",
+  "Student Portal": "bg-[#79C8FA]/20 text-white border-[#79C8FA]/30 dark:bg-[#374FA7]/45 dark:border-[#6385F7]/40",
 };
+
+export const SIDEBAR_CLASSES = {
+  shell: "sidebar-glow flex h-full flex-col bg-sidebar text-slate-300 overscroll-contain dark:border-r dark:border-white/[0.06]",
+  collapseBtn: "hidden cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white lg:block",
+  sectionLabel: "mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400/75",
+  divider: "mx-3 mb-2 h-px bg-white/10",
+  navLink: (isActive: boolean, collapsed: boolean) =>
+    cn(
+      "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+      collapsed && "justify-center px-0",
+      isActive ? "text-white" : "hover:bg-white/5 hover:text-white",
+    ),
+  activePill:
+    "absolute inset-0 rounded-xl bg-gradient-to-r from-primary to-primary-hover shadow-lg shadow-primary/30 dark:from-[#4C68DF] dark:to-[#354EA6] dark:shadow-black/30",
+  navIcon: (isActive: boolean) => cn("relative h-[19px] w-[19px] shrink-0", !isActive && "text-slate-400 group-hover:text-white"),
+  footerWrap: "shrink-0 border-t border-white/10 p-3 dark:border-white/[0.06]",
+  footerCard: (collapsed: boolean) =>
+    cn(
+      "flex items-center gap-3 rounded-2xl bg-white/5 p-2.5 dark:border dark:border-white/[0.06] dark:bg-[#1E2533]",
+      collapsed && "flex-col border-transparent bg-transparent p-0 dark:border-transparent dark:bg-transparent",
+    ),
+  footerSub: "truncate text-[11px] text-slate-400",
+  footerAction: "flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white transition",
+  footerLogout: "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-[#345BC1]/25 hover:text-[#79C8FA] transition dark:hover:bg-[#374FA7]/35 dark:hover:text-[#93B4FF]",
+  mobileClose: "absolute right-3 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white transition",
+} as const;
 
 export function Logo({
   compact = false,
@@ -27,7 +53,7 @@ export function Logo({
 
   return (
     <div className="flex items-center gap-3">
-      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-secondary via-primary to-accent shadow-lg shadow-primary/40">
+      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-secondary via-primary to-accent shadow-lg shadow-primary/40 dark:from-[#5472EE] dark:via-[#415CD6] dark:to-[#2E46A8] dark:shadow-none">
         <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
           <path d="M4 8c3-3 5-3 8 0s5 3 8 0" />
           <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
@@ -59,7 +85,7 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
   const displayName = user?.fullName ?? "Amara Perera";
   const displayRole = user?.role ? user.role.replace("_", " ") : "Administrator";
   return (
-    <div className="sidebar-glow flex h-full flex-col bg-sidebar text-slate-300 overscroll-contain">
+    <div className={SIDEBAR_CLASSES.shell}>
       <div className={cn("flex h-[72px] shrink-0 items-center", collapsed ? "justify-center gap-1 px-2" : "justify-between px-5")}>
         <Logo compact={collapsed} subtitle={config?.instituteName} portalTag="Admin Portal" />
         {onCollapse && (
@@ -67,7 +93,7 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
             onClick={onCollapse}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white lg:block"
+            className={SIDEBAR_CLASSES.collapseBtn}
           >
             {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
           </button>
@@ -77,7 +103,7 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
       <nav className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-3">
         {NAV_GROUPS.map((g) => (
           <div key={g.label}>
-            {collapsed ? <div className="mx-3 mb-2 h-px bg-white/10" /> : <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{g.label}</p>}
+            {collapsed ? <div className={SIDEBAR_CLASSES.divider} /> : <p className={SIDEBAR_CLASSES.sectionLabel}>{g.label}</p>}
             <ul className="space-y-1">
               {g.items.map((item) => (
                 <li key={item.route}>
@@ -86,20 +112,14 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
                     end={item.route === "/dashboard"}
                     onClick={onNavigate}
                     title={collapsed ? item.title : undefined}
-                    className={({ isActive }) =>
-                      cn(
-                        "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
-                        collapsed && "justify-center px-0",
-                        isActive ? "text-white" : "hover:bg-white/5 hover:text-white",
-                      )
-                    }
+                    className={({ isActive }) => SIDEBAR_CLASSES.navLink(isActive, collapsed)}
                   >
                     {({ isActive }) => (
                       <>
                         {isActive && (
-                          <motion.span layoutId={collapsed ? "nav-active-c" : "nav-active"} className="absolute inset-0 rounded-xl bg-gradient-to-r from-primary to-[#6D3599] shadow-lg shadow-primary/30" transition={{ type: "spring", bounce: 0.18, duration: 0.45 }} />
+                          <motion.span layoutId={collapsed ? "nav-active-c" : "nav-active"} className={SIDEBAR_CLASSES.activePill} transition={{ type: "spring", bounce: 0.18, duration: 0.45 }} />
                         )}
-                        <item.icon className={cn("relative h-[19px] w-[19px] shrink-0", !isActive && "text-slate-400 group-hover:text-white")} />
+                        <item.icon className={SIDEBAR_CLASSES.navIcon(isActive)} />
                         {!collapsed && <span className="relative truncate">{item.title}</span>}
                       </>
                     )}
@@ -111,13 +131,13 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-white/10 p-3">
-        <div className={cn("flex items-center gap-3 rounded-2xl bg-white/5 p-2.5", collapsed && "flex-col bg-transparent p-0")}>
+      <div className={SIDEBAR_CLASSES.footerWrap}>
+        <div className={SIDEBAR_CLASSES.footerCard(collapsed)}>
           <Avatar name={displayName} size="md" />
           {!collapsed && (
             <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate text-sm font-semibold text-white">{displayName}</p>
-              <p className="truncate text-[11px] capitalize text-slate-400">{displayRole}</p>
+              <p className={cn(SIDEBAR_CLASSES.footerSub, "capitalize")}>{displayRole}</p>
             </div>
           )}
           <div className={cn("flex gap-1", collapsed && "flex-col")}>
@@ -128,7 +148,7 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
                 nav("/dashboard/settings");
                 onNavigate?.();
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white transition"
+              className={SIDEBAR_CLASSES.footerAction}
             >
               <Settings className="h-4 w-4" />
             </button>
@@ -142,7 +162,7 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
                   toast.success("Logged out");
                 });
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-[#4D1882]/40 hover:text-[#DEC8ED] transition"
+              className={SIDEBAR_CLASSES.footerLogout}
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -171,7 +191,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onClose }: { collapse
           <div className="fixed inset-0 z-[60] lg:hidden">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" />
             <motion.aside initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", damping: 32, stiffness: 320 }} className="absolute inset-y-0 left-0 h-dvh w-[280px] max-w-[85vw] shadow-pop overscroll-contain">
-              <button onClick={onClose} aria-label="Close menu" className="absolute right-3 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white transition">
+              <button onClick={onClose} aria-label="Close menu" className={SIDEBAR_CLASSES.mobileClose}>
                 <X className="h-5 w-5" />
               </button>
               <SidebarContent collapsed={false} onNavigate={onClose} />

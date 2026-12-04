@@ -39,11 +39,11 @@ export function StatCard({
     <motion.div className="h-full min-w-0" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05, duration: 0.4 }}>
       <Card className="group relative flex h-full min-w-0 flex-col overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-pop">
         <div className="relative z-10 flex items-start justify-between">
-          <div className={cn("flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg", gradient)}>
+          <div className={cn("flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg dark:border dark:border-white/10 dark:bg-[#232B3B] dark:bg-none dark:shadow-none", gradient)}>
             <Icon className="h-5 w-5" />
           </div>
           {delta !== undefined && delta !== null && delta !== 0 && (
-            <span className={cn("inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold", good ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-rose-500/10 text-rose-600 dark:text-rose-400")}>
+            <span className={cn("inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold", good ? "bg-[#345BC1]/15 text-[#345BC1] dark:bg-[#374FA7]/30 dark:text-[#93B4FF]" : "bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#B6D3F5]")}>
               {delta >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
               {Math.abs(delta)}%
             </span>

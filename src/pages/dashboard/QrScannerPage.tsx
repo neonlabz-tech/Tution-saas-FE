@@ -320,7 +320,7 @@ export default function QrScannerPage() {
               date: today,
               status: "present",
             });
-            markAttendance(currentStudent.id, moduleToMark, today, "present", "qr");
+            await markAttendance(currentStudent.id, moduleToMark, today, "present", "qr").catch(() => {});
             playScanFeedback("success");
             toast.success(
               `Marked ${currentStudent.fullName} present in ${modName}`,
@@ -333,18 +333,13 @@ export default function QrScannerPage() {
               at,
             };
             setRecent((r) => [entry, ...r].slice(0, 10));
-          } catch {
-            markAttendance(currentStudent.id, moduleToMark, today, "present", "qr");
-            playScanFeedback("success");
-            toast.success(`Marked ${currentStudent.fullName} present in ${modName}`);
-            const entry: RecentScan = {
-              id: currentStudent.id,
-              name: currentStudent.fullName,
-              status: "Present",
-              ok: true,
-              at,
-            };
-            setRecent((r) => [entry, ...r].slice(0, 10));
+          } catch (markErr) {
+            playScanFeedback("error");
+            toast.error(
+              `Attendance for ${currentStudent.fullName} was not saved: ${markErr instanceof Error ? markErr.message : "server error"}`,
+            );
+            setRecent((r) => [{ id: currentStudent.id, name: currentStudent.fullName, status: "Failed" as const, ok: false, at }, ...r].slice(0, 10));
+            return false;
           }
         } else {
           playScanFeedback("success");
@@ -373,7 +368,14 @@ export default function QrScannerPage() {
 
           const moduleToMark = targetModule ?? local.moduleIds[0];
           if (autoMark && moduleToMark) {
-            markAttendance(local.id, moduleToMark, todayISO(), "present", "qr");
+            try {
+              await markAttendance(local.id, moduleToMark, todayISO(), "present", "qr");
+            } catch {
+              playScanFeedback("error");
+              toast.error(`Attendance for ${local.fullName} was not saved. Check the connection and scan again.`);
+              setRecent((r) => [{ id: local.id, name: local.fullName, status: "Failed" as const, ok: false, at }, ...r].slice(0, 10));
+              return false;
+            }
             playScanFeedback("success");
             toast.success(`Marked ${local.fullName} present`);
             const entry: RecentScan = {
@@ -515,7 +517,7 @@ export default function QrScannerPage() {
             <BookOpen className="h-4 w-4 text-brand" />
             <span className="text-xs font-semibold text-ink">Active Class / Subject:</span>
           </div>
-          <div className="w-64 max-w-full">
+          <div className="w-full sm:w-64">
             <Select
               value={selectedModuleId}
               onChange={(e) => handleModuleChange(e.target.value)}
@@ -553,7 +555,7 @@ export default function QrScannerPage() {
                   <Camera className="h-4 w-4 text-brand" />
                   Camera scanner
                   {scanning && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#7D41AB]/15 px-2 py-0.5 text-[11px] font-bold text-[#7D41AB] animate-pulse">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#345BC1]/15 px-2 py-0.5 text-[11px] font-bold text-[#345BC1] animate-pulse">
                       ● Live
                     </span>
                   )}
@@ -591,16 +593,16 @@ export default function QrScannerPage() {
                 <div id={READER_ID} className="h-full w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover" />
 
                 {!scanning && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-6 text-center text-white">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-[#172D66] via-[#172D66] to-[#345BC1] p-6 text-center text-white">
                     <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-white/20 bg-white/5 shadow-2xl">
-                      <ScanLine className="h-10 w-10 text-[#A771CF]" />
+                      <ScanLine className="h-10 w-10 text-[#79C8FA]" />
                       {[
                         "left-0 top-0 border-l-2 border-t-2 rounded-tl-2xl",
                         "right-0 top-0 border-r-2 border-t-2 rounded-tr-2xl",
                         "left-0 bottom-0 border-l-2 border-b-2 rounded-bl-2xl",
                         "right-0 bottom-0 border-r-2 border-b-2 rounded-br-2xl",
                       ].map((c) => (
-                        <span key={c} className={`absolute h-5 w-5 border-[#7D41AB] ${c}`} />
+                        <span key={c} className={`absolute h-5 w-5 border-[#345BC1] ${c}`} />
                       ))}
                     </div>
 
@@ -624,8 +626,8 @@ export default function QrScannerPage() {
                 {/* Laser scan animation when camera is live */}
                 {scanning && (
                   <>
-                    <div className="pointer-events-none absolute inset-x-12 top-1/2 h-0.5 animate-pulse bg-gradient-to-r from-transparent via-[#A771CF] to-transparent shadow-[0_0_12px_#A771CF]" />
-                    <div className="pointer-events-none absolute inset-10 rounded-2xl border-2 border-[#7D41AB]/40" />
+                    <div className="pointer-events-none absolute inset-x-12 top-1/2 h-0.5 animate-pulse bg-gradient-to-r from-transparent via-[#79C8FA] to-transparent shadow-[0_0_12px_#79C8FA]" />
+                    <div className="pointer-events-none absolute inset-10 rounded-2xl border-2 border-[#345BC1]/40" />
                   </>
                 )}
               </div>
@@ -717,7 +719,7 @@ export default function QrScannerPage() {
                               onMouseEnter={() => setSelectedIndex(idx)}
                               className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
                                 isSelected
-                                  ? "bg-[#7D41AB]/15 text-foreground"
+                                  ? "bg-[#345BC1]/15 text-foreground"
                                   : "hover:bg-surface-elevated text-foreground"
                               }`}
                             >
@@ -741,7 +743,7 @@ export default function QrScannerPage() {
                               </div>
                               <div className="shrink-0 flex items-center gap-2">
                                 <StatusBadge status={s.status} />
-                                <span className="text-[11px] font-bold text-[#7D41AB] opacity-0 group-hover:opacity-100 sm:inline-block hidden">
+                                <span className="text-[11px] font-bold text-[#345BC1] opacity-0 group-hover:opacity-100 sm:inline-block hidden">
                                   Select ↵
                                 </span>
                               </div>
@@ -766,10 +768,10 @@ export default function QrScannerPage() {
           </Card>
 
           {error && (
-            <div className="flex gap-3 rounded-3xl border border-rose-500/30 bg-rose-500/10 p-5 shadow-sm">
-              <AlertCircle className="h-5 w-5 shrink-0 text-rose-500" />
+            <div className="flex gap-3 rounded-3xl border border-[#172D66]/25 bg-[#172D66]/10 p-5 shadow-sm dark:border-[#79C8FA]/30 dark:bg-white/10">
+              <AlertCircle className="h-5 w-5 shrink-0 text-[#172D66] dark:text-[#79C8FA]" />
               <div>
-                <p className="font-heading text-sm font-bold text-rose-600 dark:text-rose-400">Scan Failed</p>
+                <p className="font-heading text-sm font-bold text-[#172D66] dark:text-[#79C8FA]">Scan Failed</p>
                 <p className="mt-1 text-xs text-muted">{error}</p>
               </div>
             </div>
@@ -837,12 +839,12 @@ export default function QrScannerPage() {
                       <span
                         className={`h-2 w-2 rounded-full ${
                           r.status === "Present"
-                            ? "bg-[#7D41AB]"
+                            ? "bg-[#345BC1]"
                             : r.status === "Duplicate"
-                            ? "bg-[#A771CF]"
+                            ? "bg-[#79C8FA]"
                             : r.status === "Verified"
-                            ? "bg-[#BC99D9]"
-                            : "bg-[#4D1882]"
+                            ? "bg-[#172D66]"
+                            : "bg-[#172D66] dark:bg-slate-400"
                         }`}
                       />
                       <b className="font-semibold">{r.name}</b>

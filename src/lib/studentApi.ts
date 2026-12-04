@@ -2,6 +2,7 @@
 import type { Module } from "@/types";
 import type { StudentAccount, StudentNotificationItem, StudentPortalData } from "@/types/student";
 import { getLivePortalData } from "@/lib/studentPortal";
+import { downloadBlobResponse, triggerPresignedFileDownload } from "@/lib/utils";
 
 export const PASSWORD_MIN_LENGTH = 8;
 
@@ -70,7 +71,8 @@ export function clearStudentStorage(): void {
           k &&
           (k.startsWith("student_notif_") ||
             k.startsWith("eduflow-student-") ||
-            k === "student_session_token")
+            k === "student_session_token" ||
+            k === "eduflow-assignment-submissions")
         ) {
           toRemove.push(k);
         }
@@ -131,7 +133,7 @@ export async function downloadStudentNoticeAttachment(
   fallbackFileName = "notice-document.pdf",
 ): Promise<void> {
   const token = getStudentToken();
-  const res = await fetch(`${STUDENT_API_BASE}/notices/${encodeURIComponent(noticeId)}/attachment`, {
+  const res = await fetch(`${STUDENT_API_BASE}/notices/${encodeURIComponent(noticeId)}/attachment?download=1`, {
     method: "GET",
     credentials: "include",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -161,26 +163,11 @@ export async function downloadStudentNoticeAttachment(
     const url = json.data?.url ?? json.url;
     const fileName = json.data?.fileName ?? json.fileName ?? fallbackFileName;
     if (!url) throw new Error("Download URL missing in server response");
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    a.target = "_blank";
-    a.rel = "noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    await triggerPresignedFileDownload(url, fileName);
     return;
   }
 
-  const blob = await res.blob();
-  const objectUrl = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = objectUrl;
-  a.download = fallbackFileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  await downloadBlobResponse(res, fallbackFileName);
 }
 
 export async function uploadStudentAssignmentFile(

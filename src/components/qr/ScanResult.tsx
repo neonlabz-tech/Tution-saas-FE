@@ -172,7 +172,8 @@ export function ScanResult({
         status,
       });
 
-      markAttendance(student.id, moduleId, today, status, "qr");
+      // The server already accepted the mark above; this only syncs local state.
+      await markAttendance(student.id, moduleId, today, status, "qr").catch(() => {});
 
       if (onMarkSuccess && res.record) {
         onMarkSuccess(res.record);
@@ -183,10 +184,8 @@ export function ScanResult({
           ? `${student.fullName} marked ${status} in ${res.module?.name ?? formatModuleName(getModule(moduleId)?.name ?? moduleId, modules)} (QR scan recorded)`
           : `Updated ${student.fullName} attendance to ${status}`,
       );
-    } catch {
-      // Offline fallback
-      markAttendance(student.id, moduleId, today, status, "qr");
-      toast.success(`${student.fullName} marked ${status} — ${formatModuleName(getModule(moduleId)?.name ?? moduleId, modules)}`);
+    } catch (err) {
+      toast.error(`Attendance was not saved: ${err instanceof Error ? err.message : "server error"}`);
     } finally {
       setMarking(false);
     }
@@ -198,24 +197,24 @@ export function ScanResult({
       animate={{ opacity: 1, y: 0 }}
       className={`overflow-hidden rounded-3xl border shadow-card transition-colors ${
         isDuplicate
-          ? "border-amber-500/40 bg-surface dark:border-amber-500/30"
-          : "border-emerald-500/40 bg-surface dark:border-emerald-500/30"
+          ? "border-[#79C8FA]/50 bg-surface dark:border-[#79C8FA]/30"
+          : "border-[#345BC1]/40 bg-surface dark:border-[#79C8FA]/30"
       }`}
     >
       <div
         className={`flex items-center justify-between px-5 py-3 ${
-          isDuplicate ? "bg-amber-500/10 text-amber-700 dark:text-amber-300" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+          isDuplicate ? "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]" : "bg-[#345BC1]/10 text-[#345BC1] dark:bg-[#374FA7]/25 dark:text-[#93B4FF]"
         }`}
       >
         <span className="flex items-center gap-2 text-sm font-semibold">
           {isDuplicate ? (
             <>
-              <AlertTriangle className="h-4 w-4 text-amber-500" />
+              <AlertTriangle className="h-4 w-4 text-[#172D66] dark:text-[#79C8FA]" />
               Duplicate Scan — Already Marked Present Today
             </>
           ) : (
             <>
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-[#345BC1] dark:text-[#79C8FA]" />
               Student Verified & Eligible
             </>
           )}
@@ -257,9 +256,9 @@ export function ScanResult({
 
         {/* Duplicate / Existing Status Alert */}
         {isDuplicate && (
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5">
-            <Clock className="h-4 w-4 shrink-0 text-amber-500 mt-0.5" />
-            <div className="text-xs text-amber-900 dark:text-amber-200">
+          <div className="flex items-start gap-3 rounded-2xl border border-[#79C8FA]/40 bg-[#79C8FA]/15 p-3.5">
+            <Clock className="h-4 w-4 shrink-0 text-[#172D66] dark:text-[#79C8FA] mt-0.5" />
+            <div className="text-xs text-[#172D66] dark:text-[#79C8FA]">
               <p className="font-semibold">Student already recorded today</p>
               <p className="mt-0.5 opacity-90">
                 Marked as <b className="capitalize">{existing?.status ?? initialExistingRecord?.status ?? "present"}</b> via{" "}
@@ -301,7 +300,7 @@ export function ScanResult({
                         className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
                           moduleId.toLowerCase() === id.toLowerCase()
                             ? "bg-white/20 text-white"
-                            : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                            : "bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]"
                         }`}
                       >
                         ✓ Present
@@ -311,14 +310,14 @@ export function ScanResult({
                 );
               })
             ) : (
-              <span className="text-xs text-rose-500">No modules registered</span>
+              <span className="text-xs text-[#172D66] dark:text-[#79C8FA]">No modules registered</span>
             )}
           </div>
         </div>
 
         {/* Module enrollment warning if teacher selected another module */}
         {!isEnrolledInSelected && (
-          <div className="flex items-center gap-2 rounded-xl bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-400">
+          <div className="flex items-center gap-2 rounded-xl bg-[#172D66]/10 px-3 py-2 text-xs text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>Student is not registered for the selected class. Choose one of their registered modules above.</span>
           </div>
@@ -328,8 +327,8 @@ export function ScanResult({
         <div
           className={`space-y-3 rounded-2xl border p-4 ${
             owed > 0
-              ? "border-rose-500/20 bg-rose-500/10"
-              : "border-emerald-500/20 bg-emerald-500/10"
+              ? "border-[#172D66]/20 bg-[#172D66]/5 dark:border-[#79C8FA]/30 dark:bg-white/5"
+              : "border-[#345BC1]/20 bg-[#345BC1]/10"
           }`}
         >
           <div className="flex items-center justify-between gap-2">
@@ -375,7 +374,7 @@ export function ScanResult({
                 </div>
                 <div>
                   <p className="text-[10px] font-medium text-muted">Paid</p>
-                  <p className="num text-xs font-bold text-emerald-500 sm:text-sm">
+                  <p className="num text-xs font-bold text-[#345BC1] dark:text-[#79C8FA] sm:text-sm">
                     {formatLkrPrice(resolvedPaidTotal)}
                   </p>
                 </div>
@@ -383,7 +382,7 @@ export function ScanResult({
                   <p className="text-[10px] font-medium text-muted">Balance</p>
                   <p
                     className={`num text-xs font-bold sm:text-sm ${
-                      owed > 0 ? "text-rose-500" : "text-emerald-500"
+                      owed > 0 ? "text-[#172D66] dark:text-slate-200" : "text-[#345BC1] dark:text-[#79C8FA]"
                     }`}
                   >
                     {owed > 0 ? formatLkrPrice(owed) : "Settled"}
@@ -400,7 +399,7 @@ export function ScanResult({
 
         {/* Inactive Student Warning */}
         {student.status !== "active" && (
-          <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-600 dark:text-amber-400">
+          <p className="rounded-xl bg-[#79C8FA]/15 px-3 py-2 text-xs font-medium text-[#172D66] dark:text-[#79C8FA]">
             This student is currently {student.status}. Please check with the administrator before admitting to class.
           </p>
         )}

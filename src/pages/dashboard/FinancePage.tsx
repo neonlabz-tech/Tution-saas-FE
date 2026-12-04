@@ -632,7 +632,7 @@ export default function FinancePage() {
               title="Cancel"
               disabled={inlineSaving}
               onClick={() => setInlineRow(null)}
-              className="h-8 w-8 hover:text-rose-500"
+              className="h-8 w-8 hover:text-[#172D66] dark:hover:text-[#79C8FA]"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -797,7 +797,7 @@ export default function FinancePage() {
         <span
           className={cn(
             "num whitespace-nowrap text-sm font-bold",
-            type === "income" ? "text-emerald-500" : "text-rose-500",
+            type === "income" ? "text-[#345BC1] dark:text-[#79C8FA]" : "text-[#172D66] dark:text-slate-200",
           )}
         >
           {type === "income" ? "+" : "−"}
@@ -823,7 +823,7 @@ export default function FinancePage() {
             variant="ghost"
             size="icon"
             aria-label="Delete"
-            className="hover:text-rose-500"
+            className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
             onClick={() => setDelTx(row.original)}
           >
             <Trash2 className="h-4 w-4" />
@@ -897,7 +897,7 @@ export default function FinancePage() {
         accessorKey: "amount",
         header: "Amount",
         cell: (c) => (
-          <span className="num text-sm font-bold text-emerald-500">
+          <span className="num text-sm font-bold text-[#345BC1] dark:text-[#79C8FA]">
             +{formatLkrPrice(c.getValue() as number)}
           </span>
         ),
@@ -920,7 +920,7 @@ export default function FinancePage() {
               variant="ghost"
               size="icon"
               aria-label="Delete"
-              className="hover:text-rose-500"
+              className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
               onClick={() => setDelTx(row.original)}
             >
               <Trash2 className="h-4 w-4" />
@@ -986,7 +986,7 @@ export default function FinancePage() {
           <span
             className={cn(
               "num whitespace-nowrap text-sm font-bold",
-              row.original.type === "income" ? "text-emerald-500" : "text-rose-500",
+              row.original.type === "income" ? "text-[#345BC1] dark:text-[#79C8FA]" : "text-[#172D66] dark:text-slate-200",
             )}
           >
             {row.original.type === "income" ? "+" : "−"}
@@ -1012,7 +1012,7 @@ export default function FinancePage() {
               variant="ghost"
               size="icon"
               aria-label="Delete"
-              className="hover:text-rose-500"
+              className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
               onClick={() => setDelTx(row.original)}
             >
               <Trash2 className="h-4 w-4" />
@@ -1029,13 +1029,13 @@ export default function FinancePage() {
       l: "Total income",
       v: formatLkrPrice(kpis.totalIncome),
       i: ArrowUpRight,
-      c: "from-emerald-500 to-teal-500",
+      c: "from-[#345BC1] to-[#172D66]",
     },
     {
       l: "Total expenses",
       v: formatLkrPrice(kpis.totalExpense),
       i: ArrowDownRight,
-      c: "from-rose-500 to-pink-500",
+      c: "from-[#172D66] to-[#345BC1]",
     },
     {
       l: "Net balance",
@@ -1043,14 +1043,14 @@ export default function FinancePage() {
       i: Scale,
       c:
         kpis.netBalance >= 0
-          ? "from-indigo-500 to-violet-500"
-          : "from-orange-500 to-red-500",
+          ? "from-[#79C8FA] to-[#345BC1]"
+          : "from-[#172D66] to-[#345BC1]",
     },
     {
       l: "Outstanding payments",
       v: formatLkrPrice(kpis.totalOutstanding),
       i: Banknote,
-      c: "from-amber-500 to-orange-500",
+      c: "from-[#172D66] to-[#345BC1]",
     },
   ];
 
@@ -1103,7 +1103,7 @@ export default function FinancePage() {
       <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <PeriodFilter state={period} />
-          <div className="w-52">
+          <div className="w-full sm:w-52">
             <Select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -1154,9 +1154,9 @@ export default function FinancePage() {
               action={
                 <ChartLegend
                   items={[
-                    { label: "Income", color: "#7D41AB" },
-                    { label: "Expenses", color: "#4D1882" },
-                    { label: "Net", color: "#A771CF" },
+                    { label: "Income", color: "#345BC1" },
+                    { label: "Expenses", color: "#172D66" },
+                    { label: "Net", color: "#79C8FA" },
                   ]}
                 />
               }
@@ -1194,14 +1194,14 @@ export default function FinancePage() {
                     <Bar
                       dataKey="income"
                       name="Income"
-                      fill="#7D41AB"
+                      fill="#345BC1"
                       radius={[6, 6, 0, 0]}
                       maxBarSize={28}
                     />
                     <Bar
                       dataKey="expense"
                       name="Expenses"
-                      fill="#4D1882"
+                      fill="#172D66"
                       radius={[6, 6, 0, 0]}
                       maxBarSize={28}
                     />
@@ -1209,7 +1209,7 @@ export default function FinancePage() {
                       dataKey="net"
                       name="Net"
                       type="monotone"
-                      stroke="#A771CF"
+                      stroke="#79C8FA"
                       strokeWidth={2.5}
                       dot={false}
                     />
@@ -1487,7 +1487,7 @@ export default function FinancePage() {
                 <div className="py-8 text-center text-xs text-muted">
                   {debtorsError ? (
                     <div className="space-y-2">
-                      <p className="text-rose-500">{debtorsError}</p>
+                      <p className="text-[#172D66] dark:text-[#79C8FA]">{debtorsError}</p>
                       <Button size="sm" variant="secondary" onClick={triggerRefresh}>
                         Retry
                       </Button>
@@ -1513,7 +1513,7 @@ export default function FinancePage() {
                         <p
                           className={cn(
                             "num text-xs font-bold",
-                            item.outstanding > 0 ? "text-rose-500" : "text-emerald-500",
+                            item.outstanding > 0 ? "text-[#172D66] dark:text-slate-200" : "text-[#345BC1] dark:text-[#79C8FA]",
                           )}
                         >
                           {item.outstanding > 0 ? formatLkrPrice(item.outstanding) : "Settled"}
@@ -1624,15 +1624,15 @@ export default function FinancePage() {
               category: "Tuition fees",
               amount: p.amount,
               date: p.date,
-              description: p.description || `Tuition payment — ${p.studentName || ""}`,
+              description: p.description || `Tuition payment — ${p.student?.fullName || ""}`,
               method: p.method,
               studentId: p.studentId,
-              studentName: p.studentName,
+              studentName: p.student?.fullName,
               reference: p.receiptNo,
             };
             setOverviewList((prev) => [newTx, ...prev]);
             setIncomeList((prev) => [newTx, ...prev]);
-            setHistoryList((prev) => [p, ...prev]);
+            setHistoryList((prev) => [newTx, ...prev]);
           }
           triggerRefresh();
         }}

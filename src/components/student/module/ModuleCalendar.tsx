@@ -12,8 +12,8 @@ import type { OnlineClass } from "@/types";
 import type { PhysicalClass } from "@/types/student";
 import { fmtDate, fmtTime, toLocalDT } from "@/lib/utils";
 
-const ONLINE = "#4F46E5";
-const PHYSICAL = "#14B8A6";
+const ONLINE = "#345BC1";
+const PHYSICAL = "#79C8FA";
 
 type Session = { kind: "online"; item: OnlineClass } | { kind: "physical"; item: PhysicalClass };
 
@@ -132,9 +132,9 @@ export function ModuleCalendar({ online, physical }: { online: OnlineClass[]; ph
               {title}
             </h2>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
               {enrolledModules.length > 1 && (
-                <div className="w-44">
+                <div className="w-full sm:w-44">
                   <Select
                     value={selectedModule}
                     onChange={(e) => setSelectedModule(e.target.value)}
@@ -150,7 +150,7 @@ export function ModuleCalendar({ online, physical }: { online: OnlineClass[]; ph
                   </Select>
                 </div>
               )}
-              <div className="w-32">
+              <div className="w-full sm:w-32">
                 <Select
                   value={currentView}
                   onChange={(e) => handleViewChange(e.target.value)}

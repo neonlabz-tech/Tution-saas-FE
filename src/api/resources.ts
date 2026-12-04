@@ -97,15 +97,6 @@ function readLocal<T>(key: string): T[] {
   }
 }
 
-function writeLocal<T>(key: string, items: T[]): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(key, JSON.stringify(items));
-  } catch {
-    /* ignore quota errors */
-  }
-}
-
 function normalizeResource(raw: Record<string, unknown>): LearningResourceItem {
   const id = String(raw.id ?? raw._id ?? "");
   const createdAt = String(raw.createdAt ?? raw.uploadedAt ?? new Date().toISOString());
@@ -232,85 +223,27 @@ export async function listResources(
 }
 
 export async function createResource(payload: CreateResourcePayload): Promise<LearningResourceItem> {
-  try {
-    const res = await request<Record<string, unknown>>("/resources", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
-    return normalizeResource(res);
-  } catch (err) {
-    if (!isMissingEndpointError(err)) throw err;
-    const created: LearningResourceItem = {
-      id: `res_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
-      category: payload.category,
-      moduleId: payload.moduleId,
-      batch: payload.batch,
-      teacherId: payload.teacherId ?? "",
-      title: payload.title.trim(),
-      description: (payload.description ?? "").trim(),
-      kind: payload.kind,
-      url: payload.url ?? "",
-      storageKey: payload.storageKey,
-      fileName: payload.fileName,
-      mimeType: payload.mimeType,
-      sizeBytes: payload.sizeBytes,
-      dueDate: payload.category === "assignment" ? payload.dueDate : undefined,
-      allowLateSubmission: payload.category === "assignment" ? (payload.allowLateSubmission ?? true) : true,
-      createdAt: new Date().toISOString(),
-      submissionCount: 0,
-    };
-    const all = readLocal<LearningResourceItem>(FALLBACK_RESOURCES_KEY);
-    writeLocal(FALLBACK_RESOURCES_KEY, [created, ...all]);
-    return created;
-  }
+  const res = await request<Record<string, unknown>>("/resources", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return normalizeResource(res);
 }
 
 export async function updateResource(id: string, payload: UpdateResourcePayload): Promise<LearningResourceItem> {
-  try {
-    const res = await request<Record<string, unknown>>(`/resources/${encodeURIComponent(id)}`, {
-      method: "PATCH",
-      body: JSON.stringify(payload),
-    });
-    return normalizeResource(res);
-  } catch (err) {
-    if (!isMissingEndpointError(err)) throw err;
-    const all = readLocal<LearningResourceItem>(FALLBACK_RESOURCES_KEY);
-    let updated: LearningResourceItem | null = null;
-    const next = all.map((r) => {
-      if (r.id !== id) return r;
-      const category = payload.category ?? r.category;
-      updated = {
-        ...r,
-        ...payload,
-        category,
-        dueDate: category === "assignment" ? (payload.dueDate ?? r.dueDate) : undefined,
-        updatedAt: new Date().toISOString(),
-      };
-      return updated;
-    });
-    if (!updated) throw new Error("Resource not found.");
-    writeLocal(FALLBACK_RESOURCES_KEY, next);
-    return updated;
-  }
+  const res = await request<Record<string, unknown>>(`/resources/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+  return normalizeResource(res);
 }
 
 export async function deleteResource(id: string, storageKey?: string): Promise<void> {
-  try {
-    await request<unknown>(`/resources/${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    });
-    if (storageKey) {
-      void storageApi.delete(storageKey).catch(() => undefined);
-    }
-  } catch (err) {
-    if (!isMissingEndpointError(err)) throw err;
-    if (storageKey) {
-      void storageApi.delete(storageKey).catch(() => undefined);
-    }
-    const all = readLocal<LearningResourceItem>(FALLBACK_RESOURCES_KEY);
-    writeLocal(FALLBACK_RESOURCES_KEY, all.filter((r) => r.id !== id));
-    const subs = readLocal<ResourceSubmissionItem>(FALLBACK_SUBMISSIONS_KEY);
-    writeLocal(FALLBACK_SUBMISSIONS_KEY, subs.filter((s) => s.assignmentId !== id));
+  await request<unknown>(`/resources/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+  if (storageKey) {
+    void storageApi.delete(storageKey).catch(() => undefined);
   }
 }
 
@@ -331,40 +264,13 @@ export async function listResourceSubmissions(assignmentId: string): Promise<Res
 export async function submitAssignmentResource(
   assignmentId: string,
   payload: SubmitAssignmentPayload,
-  meta?: { moduleId: string; batch: string; dueDate?: string },
 ): Promise<ResourceSubmissionItem> {
-  try {
-    const res = await studentRequest<Record<string, unknown>>(
-      `/resources/${encodeURIComponent(assignmentId)}/submissions`,
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-      },
-    );
-    return normalizeSubmission(res);
-  } catch (err) {
-    if (!isMissingEndpointError(err)) throw err;
-    const nowIso = new Date().toISOString();
-    const isLate = meta?.dueDate ? new Date() > new Date(meta.dueDate) : false;
-    const created: ResourceSubmissionItem = {
-      id: `sub_${Date.now().toString(36)}`,
-      assignmentId,
-      moduleId: meta?.moduleId ?? "",
-      batch: meta?.batch ?? "",
-      studentId: payload.studentId ?? "student",
-      studentName: payload.studentName ?? "Student",
-      submissionType: payload.submissionType,
-      submissionUrl: payload.submissionUrl,
-      storageKey: payload.storageKey,
-      fileName: payload.fileName,
-      submittedAt: nowIso,
-      late: isLate,
-    };
-    const subs = readLocal<ResourceSubmissionItem>(FALLBACK_SUBMISSIONS_KEY);
-    const filtered = subs.filter(
-      (s) => !(s.assignmentId === assignmentId && s.studentId === created.studentId),
-    );
-    writeLocal(FALLBACK_SUBMISSIONS_KEY, [created, ...filtered]);
-    return created;
-  }
+  const res = await studentRequest<Record<string, unknown>>(
+    `/resources/${encodeURIComponent(assignmentId)}/submissions`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+  return normalizeSubmission(res);
 }

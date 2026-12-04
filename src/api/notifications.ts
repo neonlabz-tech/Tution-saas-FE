@@ -22,7 +22,7 @@ export async function listNotifications(
     to: params.to,
   });
 
-  const res = await request<any>(`/notifications${qs}`, { signal });
+  const res = await request<any>(`/notifications${qs}`, { signal, skipCache: true });
 
   // Support array response directly or object wrapper
   const rawItems: any[] = Array.isArray(res)
@@ -96,7 +96,10 @@ export async function listNotifications(
 
 export async function getUnreadCount(signal?: AbortSignal): Promise<number> {
   try {
-    const res = await request<{ unreadCount: number }>("/notifications/unread-count", { signal });
+    const res = await request<{ unreadCount: number }>("/notifications/unread-count", {
+      signal,
+      skipCache: true,
+    });
     if (typeof res?.unreadCount === "number") {
       return res.unreadCount;
     }

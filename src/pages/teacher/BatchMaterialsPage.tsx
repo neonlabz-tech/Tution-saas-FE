@@ -274,7 +274,7 @@ export default function BatchMaterialsPage() {
       </div>
 
       {loadError && (
-        <Card className="mb-5 border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-600 dark:text-rose-400">
+        <Card className="mb-5 border-[#172D66]/25 bg-[#172D66]/10 p-4 text-sm text-[#172D66] dark:border-[#79C8FA]/30 dark:bg-white/10 dark:text-[#79C8FA]">
           {loadError}
         </Card>
       )}
@@ -291,7 +291,7 @@ export default function BatchMaterialsPage() {
           <section>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]">
                   <ClipboardList className="h-4 w-4" />
                 </span>
                 <h2 className="font-heading text-lg font-bold">Assignments</h2>
@@ -318,7 +318,7 @@ export default function BatchMaterialsPage() {
                   const isPastDue = Boolean(a.dueDate && a.dueDate < nowDT);
                   return (
                     <Card key={a.id} className="flex flex-wrap items-center gap-4 p-4">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]">
                         <ClipboardList className="h-5 w-5" />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -370,7 +370,7 @@ export default function BatchMaterialsPage() {
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
                         <Button size="sm" variant="secondary" onClick={() => setDel(a)} aria-label={`Remove ${a.title}`}>
-                          <Trash2 className="h-3.5 w-3.5 text-rose-500" />
+                          <Trash2 className="h-3.5 w-3.5 text-[#172D66] dark:text-[#79C8FA]" />
                         </Button>
                       </div>
                     </Card>
@@ -446,7 +446,7 @@ export default function BatchMaterialsPage() {
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
                       <Button size="sm" variant="secondary" onClick={() => setDel(m)} aria-label={`Remove ${m.title}`}>
-                        <Trash2 className="h-3.5 w-3.5 text-rose-500" />
+                        <Trash2 className="h-3.5 w-3.5 text-[#172D66] dark:text-[#79C8FA]" />
                       </Button>
                     </div>
                   </Card>
@@ -484,7 +484,7 @@ export default function BatchMaterialsPage() {
       >
         <div className="space-y-4">
           {error && (
-            <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-600 dark:text-rose-400">
+            <p role="alert" className="rounded-xl bg-[#172D66]/10 px-3 py-2 text-sm text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
               {error}
             </p>
           )}

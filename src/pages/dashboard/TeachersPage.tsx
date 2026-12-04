@@ -218,7 +218,7 @@ export default function TeachersPage() {
               size="icon"
               aria-label="Delete"
               title="Delete teacher"
-              className="text-muted hover:bg-rose-500/10 hover:text-rose-500 transition-colors"
+              className="text-muted hover:bg-[#172D66]/10 hover:text-[#172D66] dark:hover:bg-white/10 dark:hover:text-[#79C8FA] transition-colors"
               onClick={() => setDelId(row.original.id)}
             >
               <Trash2 className="h-4 w-4" />
@@ -322,7 +322,7 @@ export default function TeachersPage() {
                           size="icon"
                           aria-label="Delete"
                           title="Delete teacher"
-                          className="text-muted hover:bg-rose-500/10 hover:text-rose-500 transition-colors"
+                          className="text-muted hover:bg-[#172D66]/10 hover:text-[#172D66] dark:hover:bg-white/10 dark:hover:text-[#79C8FA] transition-colors"
                           onClick={() => setDelId(t.id)}
                         >
                           <Trash2 className="h-4 w-4" />

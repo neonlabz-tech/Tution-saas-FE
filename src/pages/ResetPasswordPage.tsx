@@ -99,12 +99,12 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+    <main className="flex min-h-screen items-center justify-center bg-canvas p-4">
       <Card className="flex min-h-[480px] w-full max-w-[380px] flex-col justify-center px-7 py-12 shadow-pop sm:px-8 sm:py-14">
         {/* Header branding */}
         <div className="mb-8 text-center">
           <div className="mb-4 flex items-center justify-center gap-3 text-left">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8B51BE] via-[#7D41AB] to-[#A771CF] shadow-lg shadow-primary/30">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#345BC1] via-[#172D66] to-[#79C8FA] shadow-lg shadow-primary/30">
               <svg
                 viewBox="0 0 24 24"
                 className="h-5 w-5 text-white"
@@ -123,9 +123,9 @@ export default function ResetPasswordPage() {
             </div>
           </div>
 
-          <h2 className="font-heading text-2xl font-extrabold">
+          <h1 className="font-heading text-2xl font-extrabold">
             {success ? "Password Reset" : "Reset Password"}
-          </h2>
+          </h1>
           <p className="mt-1 text-sm text-muted">
             {success
               ? "Your password has been successfully updated."
@@ -135,7 +135,7 @@ export default function ResetPasswordPage() {
 
         {!token && !success ? (
           <div className="space-y-6 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#4D1882]/15 text-[#4D1882] dark:text-[#CBADE3]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#172D66]/15 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
               <AlertCircle className="h-6 w-6" />
             </div>
             <div>
@@ -152,7 +152,7 @@ export default function ResetPasswordPage() {
           </div>
         ) : success ? (
           <div className="space-y-6 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#7D41AB]/15 text-[#7D41AB]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#345BC1]/15 text-[#345BC1]">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <div>
@@ -184,14 +184,14 @@ export default function ResetPasswordPage() {
                   aria-invalid={Boolean(errors.password)}
                   className={cn(
                     "pl-10 pr-10",
-                    errors.password && "border-[#4D1882] focus:border-[#4D1882] focus:ring-[#4D1882]/15",
+                    errors.password && "border-[#172D66] focus:border-[#172D66] focus:ring-[#172D66]/15",
                   )}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 text-muted hover:text-ink"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -215,14 +215,14 @@ export default function ResetPasswordPage() {
                   aria-invalid={Boolean(errors.confirmPassword)}
                   className={cn(
                     "pl-10 pr-10",
-                    errors.confirmPassword && "border-[#4D1882] focus:border-[#4D1882] focus:ring-[#4D1882]/15",
+                    errors.confirmPassword && "border-[#172D66] focus:border-[#172D66] focus:ring-[#172D66]/15",
                   )}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((s) => !s)}
                   aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 text-muted hover:text-ink"
                 >
                   {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -245,6 +245,6 @@ export default function ResetPasswordPage() {
           </form>
         )}
       </Card>
-    </div>
+    </main>
   );
 }

@@ -101,7 +101,6 @@ export default function LoginPage() {
   const [forgotError, setForgotError] = useState<string | undefined>();
   const [forgotSubmitting, setForgotSubmitting] = useState(false);
   const [forgotSent, setForgotSent] = useState(false);
-  const [devResetUrl, setDevResetUrl] = useState<string | undefined>();
 
   // Restore remembered email on initial load
   useEffect(() => {
@@ -178,15 +177,6 @@ export default function LoginPage() {
       const res = await authApi.forgotPassword({ email: forgotEmail.trim() });
       toast.success(res.message);
       setForgotSent(true);
-      if (res.devResetUrl) {
-        const tokenMatch = res.devResetUrl.match(/token=([a-zA-Z0-9]+)/);
-        const normalizedUrl = tokenMatch
-          ? `${window.location.origin}/reset-password?token=${tokenMatch[1]}`
-          : res.devResetUrl;
-        setDevResetUrl(normalizedUrl);
-      } else {
-        setDevResetUrl(undefined);
-      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to send reset link");
     } finally {
@@ -197,7 +187,7 @@ export default function LoginPage() {
   const brandName = config?.instituteName || "Tuition Management System";
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas p-3 sm:p-4 py-3 sm:py-6">
+    <main className="flex min-h-screen items-center justify-center bg-canvas p-3 sm:p-4 py-3 sm:py-6">
       <Card className="flex w-full max-w-[370px] flex-col justify-center px-6 py-6 sm:px-8 sm:py-8 shadow-pop my-auto">
         {/* Brand Header */}
         <div className="mb-5 text-center">
@@ -225,9 +215,9 @@ export default function LoginPage() {
             <Shield className="h-3 w-3 text-brand" /> Admin Portal
           </div>
 
-          <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-ink">
+          <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-ink">
             {view === "login" ? "Welcome back" : "Reset Password"}
-          </h2>
+          </h1>
           <p className="mt-1 text-xs text-muted">
             {view === "login"
               ? "Enter your credentials to access the administrative dashboard."
@@ -239,7 +229,7 @@ export default function LoginPage() {
         {view === "forgot" ? (
           forgotSent ? (
             <div className="space-y-4 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#7D41AB]/15 text-[#7D41AB]">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#345BC1]/15 text-[#345BC1]">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <div>
@@ -255,7 +245,6 @@ export default function LoginPage() {
                 onClick={() => {
                   setView("login");
                   setForgotSent(false);
-                  setDevResetUrl(undefined);
                 }}
               >
                 <ArrowLeft className="h-4 w-4" /> Back to sign in
@@ -279,7 +268,7 @@ export default function LoginPage() {
                     aria-invalid={Boolean(forgotError)}
                     className={cn(
                       "pl-10",
-                      forgotError && "border-[#4D1882] focus:border-[#4D1882] focus:ring-[#4D1882]/15",
+                      forgotError && "border-[#172D66] focus:border-[#172D66] focus:ring-[#172D66]/15",
                     )}
                   />
                 </div>
@@ -321,7 +310,7 @@ export default function LoginPage() {
                   }}
                   placeholder="admin@example.com"
                   aria-invalid={Boolean(loginErrors.email)}
-                  className={cn("pl-10", loginErrors.email && "border-[#4D1882] focus:border-[#4D1882]")}
+                  className={cn("pl-10", loginErrors.email && "border-[#172D66] focus:border-[#172D66]")}
                 />
               </div>
             </Field>
@@ -342,7 +331,7 @@ export default function LoginPage() {
                   }}
                   placeholder="Enter password"
                   aria-invalid={Boolean(loginErrors.password)}
-                  className={cn("pl-10 pr-10", loginErrors.password && "border-[#4D1882] focus:border-[#4D1882]")}
+                  className={cn("pl-10 pr-10", loginErrors.password && "border-[#172D66] focus:border-[#172D66]")}
                 />
                 <button
                   type="button"
@@ -394,6 +383,6 @@ export default function LoginPage() {
           </form>
         )}
       </Card>
-    </div>
+    </main>
   );
 }
