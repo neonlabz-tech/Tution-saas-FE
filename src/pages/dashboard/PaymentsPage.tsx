@@ -61,7 +61,8 @@ import {
   RecordPaymentModal,
   type PaymentStudentSummary,
 } from "@/components/finance/RecordPaymentModal";
-import { cn, formatLkrPrice, formatShortDate, todayISO } from "@/lib/utils";
+import { StudentMonthlyPaymentDetails } from "@/components/finance/StudentMonthlyPaymentDetails";
+import { cn, computeMonthlyPaymentDetails, formatLkrPrice, formatShortDate, todayISO } from "@/lib/utils";
 
 type Tab = "students" | "history";
 
@@ -528,6 +529,15 @@ function StudentPaymentDrawer({
         : "unpaid"
     : "unpaid";
 
+  const monthly = detail
+    ? computeMonthlyPaymentDetails(
+        detail.feeTotal,
+        detail.payments,
+        detail.enrollmentDate,
+        todayISO(),
+      )
+    : null;
+
   return (
     <Drawer
       open={Boolean(studentId)}
@@ -616,37 +626,8 @@ function StudentPaymentDrawer({
             </div>
           </div>
 
-          {/* Fee overview */}
-          <div className="rounded-2xl border border-line bg-surface p-4">
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
-              <div className="min-w-0">
-                <p className="text-[11px] text-muted">Total fees</p>
-                <p className="num mt-0.5 truncate text-xs sm:text-sm font-bold">{formatLkrPrice(detail.feeTotal)}</p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] text-muted">Paid</p>
-                <p className="num mt-0.5 truncate text-xs sm:text-sm font-bold text-primary dark:text-secondary">
-                  {formatLkrPrice(detail.paidTotal)}
-                </p>
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] text-muted">Outstanding</p>
-                <p
-                  className={cn(
-                    "num mt-0.5 truncate text-xs sm:text-sm font-bold",
-                    detail.outstanding > 0 ? "text-navy dark:text-slate-200" : "text-primary dark:text-secondary",
-                  )}
-                >
-                  {formatLkrPrice(detail.outstanding)}
-                </p>
-              </div>
-            </div>
-            <ProgressBar
-              className="mt-3"
-              tone="teal"
-              value={detail.feeTotal ? (detail.paidTotal / detail.feeTotal) * 100 : 100}
-            />
-          </div>
+          {/* Monthly Payment Details: Previous Month, Current Month & Total Outstanding */}
+          {monthly && <StudentMonthlyPaymentDetails details={monthly} />}
 
           {/* Enrolled modules fee breakdown */}
           <div>

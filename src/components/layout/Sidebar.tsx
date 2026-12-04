@@ -61,7 +61,7 @@ export function Logo({
       </div>
       {!compact && (
         <div className="min-w-0 leading-tight">
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex flex-col items-start gap-1">
             <p className="font-heading text-base font-extrabold tracking-tight text-white">EduFlow</p>
             {portalTag && (
               <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide", badgeStyle)}>

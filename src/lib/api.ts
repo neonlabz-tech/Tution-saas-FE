@@ -1025,6 +1025,16 @@ export interface VerifyQrResponse {
     paidTotal?: number;
     outstanding?: number;
     paymentStatus?: "paid" | "partial" | "unpaid";
+    paymentMonth?: string;
+    currentMonthFee?: number;
+    currentMonthPaid?: number;
+    currentMonthPending?: number;
+    lastMonth?: string;
+    previousMonthFee?: number;
+    lastMonthPaid?: number;
+    lastMonthPending?: number;
+    enrolledLastMonth?: boolean;
+    totalMonthlyOutstanding?: number;
   };
   enrolledInModule?: boolean;
   alreadyMarked?: boolean;
