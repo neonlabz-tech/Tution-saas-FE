@@ -8,7 +8,6 @@ import type {
   Teacher,
   Transaction,
 } from "@/types";
-import { buildMockData } from "@/data/mock";
 import { useAuth } from "@/hooks/useAuth";
 import { attendanceApi, invalidateApiCache, modulesApi, notificationsApi, teachersApi, type TeacherListItem, type TeachersMetrics } from "@/lib/api";
 import { createStudent, deleteStudent as deleteStudentApi, listStudents, updateStudent } from "@/api/students";
@@ -60,7 +59,7 @@ interface AppData {
   saveModule: (data: SaveModule, id?: string) => Promise<Module>;
   deleteModule: (id: string) => Promise<void>;
   setModuleStudents: (moduleId: string, studentIds: string[]) => Promise<void>;
-  markAttendance: (studentId: string, moduleId: string, date: string, status: AttendanceStatus, method?: "manual" | "qr") => "created" | "updated";
+  markAttendance: (studentId: string, moduleId: string, date: string, status: AttendanceStatus, method?: "manual" | "qr") => Promise<"created" | "updated">;
   bulkMarkAttendance: (date: string, moduleId?: string, batch?: string, status?: AttendanceStatus) => Promise<{ count: number; records: AttendanceRecord[] }>;
   undoBulkAttendance: (records: AttendanceRecord[]) => Promise<void>;
   deleteAttendanceRecord: (id: string) => Promise<void>;
@@ -163,13 +162,14 @@ export function resolveModule(idOrCode: string | null | undefined, modules: Modu
     duration: "",
     batches: [],
     status: "active",
+    teacherId: "",
   };
 }
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [seed] = useState(buildMockData);
-  const [students, setStudents] = useState(seed.students);
+  // Start empty: these lists must only ever show real server data.
+  const [students, setStudents] = useState<Student[]>([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
   const [teachers, setTeachers] = useState<TeacherListItem[]>([]);
   const [teacherMetrics, setTeacherMetrics] = useState<TeachersMetrics>({
@@ -181,10 +181,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [teachersLoading, setTeachersLoading] = useState(false);
   const [modules, setModules] = useState<Module[]>([]);
   const [modulesLoading, setModulesLoading] = useState(false);
-  const [attendance, setAttendance] = useState(seed.attendance);
+  const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
-  const [transactions, setTransactions] = useState(seed.transactions);
-  const [classes, setClasses] = useState(seed.classes);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [classes, setClasses] = useState<OnlineClass[]>([]);
 
   const refreshTeachers = useCallback(async () => {
     if (!user) {
@@ -233,7 +233,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         });
       }
     } catch {
-      /* backend offline; retain mock attendance */
+      /* backend offline; keep current state */
     } finally {
       setAttendanceLoading(false);
     }
@@ -260,27 +260,25 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
           });
         }
 
-        if (allItems.length > 0) {
-          const mapped: Student[] = allItems.map((item) => ({
-            id: item.id,
-            ref: item.ref,
-            fullName: item.fullName,
-            email: item.email,
-            phone: item.phone,
-            dob: item.dob,
-            address: item.address,
-            guardianName: item.guardianName,
-            guardianPhone: item.guardianPhone,
-            batch: item.batch,
-            moduleIds: item.moduleIds ?? (item.modules?.map((m) => m.id) ?? []),
-            enrollmentDate: item.enrollmentDate,
-            status: item.status,
-          }));
-          setStudents(mapped);
-        }
+        const mapped: Student[] = allItems.map((item) => ({
+          id: item.id,
+          ref: item.ref,
+          fullName: item.fullName,
+          email: item.email,
+          phone: item.phone,
+          dob: item.dob,
+          address: item.address,
+          guardianName: item.guardianName,
+          guardianPhone: item.guardianPhone,
+          batch: item.batch,
+          moduleIds: item.moduleIds ?? (item.modules?.map((m) => m.id) ?? []),
+          enrollmentDate: item.enrollmentDate,
+          status: item.status,
+        }));
+        setStudents(mapped);
       }
     } catch {
-      /* backend offline; retain mock or current students */
+      /* backend offline; keep current students */
     } finally {
       setStudentsLoading(false);
     }
@@ -291,6 +289,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       setTeachers([]);
       setModules([]);
       setStudents([]);
+      setAttendance([]);
+      setTransactions([]);
+      setClasses([]);
       return;
     }
     void Promise.allSettled([refreshTeachers(), refreshModules(), refreshAttendance(), refreshStudents()]);
@@ -446,7 +447,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
           ...m,
           totalTeachers: Math.max(0, m.totalTeachers - 1),
           activeTeachers: Math.max(0, m.activeTeachers - (wasActive ? 1 : 0)),
-          inactiveTeachers: Math.max(0, m.inactiveTeachers - (!wasActive && targetTeacher ? 1 : 0)),
+          inactiveTeachers: Math.max(0, (m.inactiveTeachers ?? 0) - (!wasActive && targetTeacher ? 1 : 0)),
         }));
         setClasses((p) => p.filter((c) => c.teacherId !== id));
 
@@ -510,18 +511,24 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         await refreshModules();
       },
 
-      markAttendance: (studentId, moduleId, date, status, method = "manual") => {
+      markAttendance: async (studentId, moduleId, date, status, method = "manual") => {
         const key = `att_${studentId}_${moduleId}_${date}`;
-        const exists = attendance.some((a) => a.id === key);
+        const previous = attendance.find((a) => a.id === key);
         setAttendance((p) =>
           p.some((a) => a.id === key)
             ? p.map((a) => (a.id === key ? { ...a, status, method } : a))
             : [...p, { id: key, studentId, moduleId, date, status, method }],
         );
-        void attendanceApi
-          .mark({ studentId, moduleId, date, status, method })
-          .catch(() => {});
-        return exists ? "updated" : "created";
+        try {
+          await attendanceApi.mark({ studentId, moduleId, date, status, method });
+        } catch (err) {
+          // Roll back the optimistic change so the UI never shows an unsaved mark.
+          setAttendance((p) =>
+            previous ? p.map((a) => (a.id === key ? previous : a)) : p.filter((a) => a.id !== key),
+          );
+          throw err;
+        }
+        return previous ? "updated" : "created";
       },
       bulkMarkAttendance: async (date, moduleId, batch, status = "present") => {
         const res = await attendanceApi.bulkMarkUnmarked({ date, moduleId, batch, status });
@@ -537,17 +544,15 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         return { count: res.markedCount || records.length, records };
       },
       undoBulkAttendance: async (records) => {
-        const idSet = new Set(records.map((r) => r.id));
-        setAttendance((p) => p.filter((a) => !idSet.has(a.id)));
-        await Promise.allSettled(records.map((r) => attendanceApi.deleteRecord(r.id)));
+        const results = await Promise.allSettled(records.map((r) => attendanceApi.deleteRecord(r.id)));
+        const removed = new Set(records.filter((_, i) => results[i].status === "fulfilled").map((r) => r.id));
+        setAttendance((p) => p.filter((a) => !removed.has(a.id)));
+        const failed = records.length - removed.size;
+        if (failed) throw new Error(`Could not undo ${failed} of ${records.length} records`);
       },
       deleteAttendanceRecord: async (id) => {
+        await attendanceApi.deleteRecord(id);
         setAttendance((p) => p.filter((a) => a.id !== id));
-        try {
-          await attendanceApi.deleteRecord(id);
-        } catch {
-          /* ignore offline delete */
-        }
       },
 
       saveTransaction: (data, id) => {

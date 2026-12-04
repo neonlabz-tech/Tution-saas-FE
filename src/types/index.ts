@@ -69,6 +69,7 @@ export interface StudentListItem extends Student {
   feeTotal?: number;
   paidTotal?: number;
   outstanding?: number;
+  paymentStatus?: StudentPaymentStatus;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -622,6 +623,8 @@ export interface Notice {
   state?: NoticeState;
   attachment?: NoticeAttachment | null;
   attachmentExpired?: boolean;
+  createdById?: string | null;
+  createdByRole?: string | null;
 }
 
 export type BatchStatus = "active" | "upcoming" | "archived";

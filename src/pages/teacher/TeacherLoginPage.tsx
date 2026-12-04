@@ -23,6 +23,13 @@ export default function TeacherLoginPage() {
 
   if (!loading && user?.role === "teacher") return <Navigate to={from ?? "/teacher"} replace />;
 
+  const switchView = (next: "login" | "forgot") => {
+    setView(next);
+    setErrors({});
+    setFormError(null);
+    setSent(false);
+  };
+
   const onLogin = async (e: FormEvent) => {
     e.preventDefault();
     const next = { email: vEmail(email), password: vLoginPassword(password) };
@@ -64,7 +71,7 @@ export default function TeacherLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+    <main className="flex min-h-screen items-center justify-center bg-canvas p-4">
       <Card className="flex min-h-[480px] w-full max-w-[400px] flex-col justify-center px-7 py-10 shadow-pop sm:px-9 sm:py-12">
         <div className="mb-7 text-center">
           <div className="mb-4 flex items-center justify-center gap-3 text-left">
@@ -90,26 +97,26 @@ export default function TeacherLoginPage() {
             <Field label="Password" error={errors.password}>
               <PasswordInput autoComplete="current-password" value={password} placeholder="Enter your password" invalid={Boolean(errors.password)} onChange={(e) => { setPassword(e.target.value); if (errors.password) setErrors((p) => ({ ...p, password: vLoginPassword(e.target.value) })); }} onBlur={() => setErrors((p) => ({ ...p, password: vLoginPassword(password) }))} />
             </Field>
-            <div className="-mt-2 text-right text-xs"><button type="button" onClick={() => { setView("forgot"); setFormError(null); setSent(false); }} className="cursor-pointer font-semibold text-brand hover:underline">Forgot password?</button></div>
+            <div className="-mt-2 text-right text-xs"><button type="button" onClick={() => switchView("forgot")} className="cursor-pointer font-semibold text-brand hover:underline">Forgot password?</button></div>
             <Button type="submit" className="w-full" disabled={submitting}><LogIn className="h-4 w-4" />{submitting ? "Signing in…" : "Sign in"}</Button>
           </form>
         ) : sent ? (
           <div className="space-y-5 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-brand"><CheckCircle2 className="h-6 w-6" /></div>
             <p className="text-sm text-muted">If <strong className="text-ink">{email.trim()}</strong> belongs to a teacher account, a password reset link is on its way.</p>
-            <Button variant="secondary" className="w-full" onClick={() => setView("login")}><ArrowLeft className="h-4 w-4" /> Back to sign in</Button>
+            <Button variant="secondary" className="w-full" onClick={() => switchView("login")}><ArrowLeft className="h-4 w-4" /> Back to sign in</Button>
           </div>
         ) : (
           <form onSubmit={onForgot} noValidate className="space-y-5">
             {formError && <FormAlert tone="error">{formError}</FormAlert>}
             <Field label="Email" error={errors.email}>
-              <div className="relative"><Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /><Input type="email" autoComplete="email" value={email} placeholder="you@example.com" className={`pl-10 ${inputErr(errors.email)}`} onChange={(e) => setEmail(e.target.value)} /></div>
+              <div className="relative"><Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /><Input type="email" autoComplete="email" value={email} placeholder="you@example.com" aria-invalid={Boolean(errors.email)} className={`pl-10 ${inputErr(errors.email)}`} onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((p) => ({ ...p, email: vEmail(e.target.value) })); }} /></div>
             </Field>
             <Button type="submit" className="w-full" disabled={submitting}><Send className="h-4 w-4" />{submitting ? "Sending…" : "Send reset link"}</Button>
-            <button type="button" onClick={() => setView("login")} className="mx-auto flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-brand hover:underline"><KeyRound className="h-3.5 w-3.5" /> Back to sign in</button>
+            <button type="button" onClick={() => switchView("login")} className="mx-auto flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-brand hover:underline"><KeyRound className="h-3.5 w-3.5" /> Back to sign in</button>
           </form>
         )}
       </Card>
-    </div>
+    </main>
   );
 }

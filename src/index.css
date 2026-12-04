@@ -56,12 +56,12 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
 /* Decorative mesh used in hero cards */
 .bg-mesh {
-  background-color: #2b0a4d;
+  background-color: var(--color-primary-hover);
   background-image:
-    radial-gradient(at 12% 18%, rgb(167 113 207 / 0.85) 0px, transparent 50%),
-    radial-gradient(at 88% 8%, rgb(188 153 217 / 0.7) 0px, transparent 45%),
-    radial-gradient(at 78% 92%, rgb(125 65 171 / 0.65) 0px, transparent 45%),
-    radial-gradient(at 8% 95%, rgb(77 24 130 / 0.75) 0px, transparent 50%);
+    radial-gradient(at 12% 18%, rgb(121 200 250 / 0.65) 0px, transparent 50%),
+    radial-gradient(at 88% 8%, rgb(52 91 193 / 0.85) 0px, transparent 45%),
+    radial-gradient(at 78% 92%, rgb(23 45 102 / 0.85) 0px, transparent 45%),
+    radial-gradient(at 8% 95%, rgb(52 91 193 / 0.7) 0px, transparent 50%);
 }
 .grain::after {
   content: "";
@@ -75,8 +75,20 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
 .sidebar-glow {
   background-image:
-    radial-gradient(circle at 0% 0%, rgb(139 81 190 / 0.28), transparent 45%),
-    radial-gradient(circle at 100% 100%, rgb(77 24 130 / 0.25), transparent 40%);
+    radial-gradient(circle at 0% 0%, rgb(52 91 193 / 0.35), transparent 45%),
+    radial-gradient(circle at 100% 100%, rgb(121 200 250 / 0.22), transparent 40%);
+}
+.dark .bg-mesh {
+  background-color: #274E8F;
+  background-image:
+    radial-gradient(at 85% 18%, rgb(78 108 232 / 0.45) 0px, transparent 55%),
+    linear-gradient(135deg, #274E8F 0%, #2B4FA2 50%, #2F4DA7 100%);
+}
+.dark .grain::after {
+  opacity: 0.04;
+}
+.dark .sidebar-glow {
+  background-image: none;
 }
 
 @media print {
@@ -92,7 +104,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   --fc-neutral-bg-color: var(--surface-2);
   --fc-list-event-hover-bg-color: var(--surface-2);
   --fc-today-bg-color: color-mix(in oklab, var(--color-primary) 8%, transparent);
-  --fc-now-indicator-color: #7d41ab;
+  --fc-now-indicator-color: var(--color-primary);
   --fc-button-bg-color: var(--surface);
   --fc-button-border-color: var(--line);
   --fc-button-text-color: var(--ink);

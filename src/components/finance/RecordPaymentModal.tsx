@@ -347,7 +347,7 @@ function PaymentForm({
                       <span
                         className={cn(
                           "num shrink-0 text-xs font-semibold",
-                          s.outstanding > 0 ? "text-rose-500" : "text-emerald-500",
+                          s.outstanding > 0 ? "text-[#172D66] dark:text-[#79C8FA]" : "text-[#345BC1] dark:text-[#79C8FA]",
                         )}
                       >
                         {s.outstanding > 0 ? formatLkrPrice(s.outstanding) : "Settled"}
@@ -374,18 +374,18 @@ function PaymentForm({
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-3 text-center">
-                <div>
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+                <div className="min-w-0">
                   <p className="text-[11px] text-muted">Total fees</p>
-                  <p className="num text-sm font-semibold">{formatLkrPrice(totalFee)}</p>
+                  <p className="num truncate text-xs sm:text-sm font-semibold">{formatLkrPrice(totalFee)}</p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[11px] text-muted">Paid</p>
-                  <p className="num text-sm font-semibold text-emerald-500">{formatLkrPrice(totalPaid)}</p>
+                  <p className="num truncate text-xs sm:text-sm font-semibold text-[#345BC1] dark:text-[#79C8FA]">{formatLkrPrice(totalPaid)}</p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[11px] text-muted">Outstanding</p>
-                  <p className="num text-sm font-semibold text-rose-500">{formatLkrPrice(owed)}</p>
+                  <p className="num truncate text-xs sm:text-sm font-semibold text-[#172D66] dark:text-slate-200">{formatLkrPrice(owed)}</p>
                 </div>
               </div>
               <ProgressBar className="mt-3" tone="teal" value={totalFee ? (totalPaid / totalFee) * 100 : 0} />
@@ -480,7 +480,7 @@ function PaymentForm({
         />
       </Field>
 
-      {error && <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-500">{error}</p>}
+      {error && <p className="rounded-xl bg-[#172D66]/10 px-3 py-2 text-xs font-medium text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">{error}</p>}
     </form>
   );
 }

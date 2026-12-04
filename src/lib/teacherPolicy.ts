@@ -27,11 +27,16 @@ export interface Actor {
   batchNames: ReadonlySet<string>;
 }
 
-export const makeActor = (teacherId: string, userId: string, batches: TeacherBatch[]): Actor => ({
+export const makeActor = (
+  teacherId: string,
+  userId: string,
+  batches: TeacherBatch[],
+  extraBatchNames: string[] = [],
+): Actor => ({
   teacherId,
   userId,
   batchIds: new Set(batches.map((b) => b.id)),
-  batchNames: new Set(batches.map((b) => b.batch)),
+  batchNames: new Set([...batches.map((b) => b.batch), ...extraBatchNames.filter(Boolean)]),
 });
 
 export function assertOwnsBatch(a: Actor, batchId: string): void {

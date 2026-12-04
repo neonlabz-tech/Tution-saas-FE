@@ -28,7 +28,6 @@ import {
 } from "@/lib/teacherPolicy";
 import { buildSalary, ensureBatchSeed, ensureSubmissions, loadStore, newId, saveStore } from "@/lib/teacherStore";
 import { addDays, pad, toISO, toLocalDT, todayISO } from "@/lib/utils";
-import { hashStr } from "@/data/mock/student";
 import type { Notice } from "@/types";
 import type {
   AssignmentSubmission,
@@ -50,12 +49,30 @@ export const makeBatchId = (moduleId: string, batch: string) => `${moduleId}__${
 
 /* ------------------------------------------------------------------ identity */
 export async function resolveProfile(user: AuthUser): Promise<TeacherProfile> {
-  let rec: { id: string; phone?: string; qualification?: string; specialization?: string; fullName?: string } | undefined;
+  let rec:
+    | {
+        id: string;
+        phone?: string;
+        qualification?: string;
+        specialization?: string;
+        fullName?: string;
+        batches?: string[];
+        moduleIds?: string[];
+        assignedModules?: { id: string }[];
+      }
+    | undefined;
   try {
-    const res = await teachersApi.list({ q: user.email });
-    rec = res.data?.find((t) => t.email?.toLowerCase() === user.email.toLowerCase());
+    rec = await teachersApi.me();
   } catch {
-    /* teacher role may not be allowed to list teachers */
+    /* fallback to admin endpoints if /teachers/me is unavailable */
+  }
+  if (!rec) {
+    try {
+      const res = await teachersApi.list({ q: user.email });
+      rec = res.data?.find((t) => t.email?.toLowerCase() === user.email.toLowerCase());
+    } catch {
+      /* teacher role may not be allowed to list teachers */
+    }
   }
   if (!rec) {
     try {
@@ -66,6 +83,12 @@ export async function resolveProfile(user: AuthUser): Promise<TeacherProfile> {
     }
   }
   const teacherId = rec?.id ?? user.teacherId ?? user.id;
+  const assignedModuleIds = Array.from(
+    new Set([
+      ...(rec?.moduleIds ?? []),
+      ...(rec?.assignedModules?.map((m) => m.id) ?? []),
+    ]),
+  );
   return {
     userId: user.id,
     teacherId,
@@ -74,14 +97,27 @@ export async function resolveProfile(user: AuthUser): Promise<TeacherProfile> {
     phone: rec?.phone ?? "",
     qualification: rec?.qualification ?? "",
     specialization: rec?.specialization ?? "",
-    employeeNo: `TCH-${String(hashStr(teacherId) % 10000).padStart(4, "0")}`,
+    employeeNo: teacherId,
+    batches: Array.isArray(rec?.batches) ? rec.batches.filter(Boolean) : [],
+    assignedModuleIds,
   };
 }
 
 /* ------------------------------------------------------------------ batches & students */
 export async function loadBatches(profile: TeacherProfile): Promise<TeacherBatch[]> {
-  const modules = (await listModules({ teacherId: profile.teacherId })).filter((m) => (m.teacherId ?? m.teacher?.id) === profile.teacherId);
-  const pairs = modules.flatMap((m) => (m.batches ?? []).map((batch) => ({ m, batch })));
+  const byTeacher = await listModules({ teacherId: profile.teacherId });
+  const assignedSet = new Set(profile.assignedModuleIds ?? []);
+  const needsFullLookup = assignedSet.size > 0 && Array.from(assignedSet).some((id) => !byTeacher.some((m) => m.id === id));
+  const pool = needsFullLookup ? await listModules() : byTeacher;
+  const modules = pool.filter(
+    (m) => (m.teacherId ?? m.teacher?.id) === profile.teacherId || assignedSet.has(m.id),
+  );
+  const assignedBatches = new Set((profile.batches ?? []).map((b) => b.trim()).filter(Boolean));
+  const pairs = modules.flatMap((m) =>
+    (m.batches ?? [])
+      .filter((batch) => assignedBatches.size === 0 || assignedBatches.has(batch.trim()))
+      .map((batch) => ({ m, batch })),
+  );
   // Count only students the client can confirm belong to the module+batch (never trust server-side filtering alone).
   const counts = await Promise.all(pairs.map(({ m, batch }) => fetchBatchStudents(m.id, batch).then((r) => r.length).catch(() => 0)));
   return pairs.map(({ m, batch }, i) => ({
@@ -382,15 +418,27 @@ export interface TeacherNoticeView {
 }
 export async function listNotices(a: Actor): Promise<TeacherNoticeView[]> {
   const res = await noticesApi.list();
-  const own = new Map(loadStore(a.teacherId).noticeOwnership.map((o) => [o.noticeId, o]));
-  return res.items
+  const store = loadStore(a.teacherId);
+  const own = new Map(store.noticeOwnership.map((o) => [o.noticeId, o]));
+  const discovered: typeof store.noticeOwnership = [];
+  const views = res.items
     .flatMap((n): TeacherNoticeView[] => {
       const o = own.get(n.id);
       if (o) return [{ notice: n, owned: true, kind: o.kind }];
+      if (n.createdById && n.createdById === a.userId) {
+        const inferredKind: NoticeKind =
+          n.attachment && /\.(xlsx?|csv)$/i.test(n.attachment.fileName) ? "result" : "academic";
+        discovered.push({ noticeId: n.id, teacherId: a.teacherId, kind: inferredKind });
+        return [{ notice: n, owned: true, kind: inferredKind }];
+      }
       const relevant = n.status === "published" && (n.allBatches || n.batches.length === 0 || n.batches.some((b) => a.batchNames.has(b)));
       return relevant && n.state !== "expired" ? [{ notice: n, owned: false, kind: "admin" }] : [];
     })
     .sort((x, y) => y.notice.publishDate.localeCompare(x.notice.publishDate));
+  if (discovered.length > 0) {
+    saveStore(a.teacherId, { ...store, noticeOwnership: [...store.noticeOwnership, ...discovered] });
+  }
+  return views;
 }
 export interface NoticeInput {
   title: string;
@@ -398,16 +446,22 @@ export interface NoticeInput {
   batches: string[];
   priority: Notice["priority"];
   expiryDate: string;
+  marksFile?: File | null;
+  removeAttachment?: boolean;
 }
 function checkNotice(a: Actor, i: NoticeInput) {
   const title = i.title.trim();
   const description = i.description.trim();
-  if (title.length < 3) throw new ValidationError("Title must be at least 3 characters.");
-  if (description.length < 5) throw new ValidationError("Please add a description.");
+  if (title.length < 4) throw new ValidationError("Title must be at least 4 characters.");
+  if (description.length < 10) throw new ValidationError("Message must be at least 10 characters.");
   if (!i.batches.length) throw new ValidationError("Choose at least one of your batches.");
   i.batches.forEach((b) => assertOwnsBatchName(a, b));
   if (!i.expiryDate || i.expiryDate < todayISO()) throw new ValidationError("Expiry date can't be in the past.");
   return { title, description };
+}
+function buildEndOfDayExpiresAt(expiryDate: string): string {
+  const [y, m, d] = expiryDate.split("-").map(Number);
+  return new Date(y, (m || 1) - 1, d || 1, 23, 59, 0, 0).toISOString();
 }
 const noticePayload = (i: NoticeInput, t: { title: string; description: string }): NoticePayload => ({
   title: t.title,
@@ -417,14 +471,22 @@ const noticePayload = (i: NoticeInput, t: { title: string; description: string }
   publishDate: todayISO(),
   expiryDate: i.expiryDate,
   expiryTime: "23:59",
+  expiresAt: buildEndOfDayExpiresAt(i.expiryDate),
   priority: i.priority,
   status: "published",
 });
 export async function createNotice(a: Actor, i: NoticeInput, kind: NoticeKind = "academic", assignmentId?: string): Promise<Notice> {
   const t = checkNotice(a, i);
+  const effectiveKind: NoticeKind = i.marksFile ? "result" : kind;
   const n = await noticesApi.create(noticePayload(i, t));
   const store = loadStore(a.teacherId);
-  saveStore(a.teacherId, { ...store, noticeOwnership: [...store.noticeOwnership, { noticeId: n.id, teacherId: a.teacherId, kind, assignmentId }] });
+  saveStore(a.teacherId, {
+    ...store,
+    noticeOwnership: [...store.noticeOwnership, { noticeId: n.id, teacherId: a.teacherId, kind: effectiveKind, assignmentId }],
+  });
+  if (i.marksFile) {
+    return noticesApi.uploadAttachment(n.id, i.marksFile);
+  }
   return n;
 }
 function assertOwnsNotice(a: Actor, id: string) {
@@ -434,7 +496,40 @@ export async function updateNotice(a: Actor, id: string, i: NoticeInput): Promis
   assertOwnsNotice(a, id);
   const t = checkNotice(a, i);
   const { publishDate: _p, ...rest } = noticePayload(i, t);
-  return noticesApi.update(id, rest);
+  let updated = await noticesApi.update(id, rest);
+  if (i.marksFile) {
+    updated = await noticesApi.uploadAttachment(id, i.marksFile);
+    const store = loadStore(a.teacherId);
+    saveStore(a.teacherId, {
+      ...store,
+      noticeOwnership: store.noticeOwnership.map((o) => (o.noticeId === id ? { ...o, kind: "result" } : o)),
+    });
+  } else if (i.removeAttachment) {
+    await noticesApi.removeAttachment(id);
+    updated = { ...updated, attachment: null };
+  }
+  return updated;
+}
+export async function setNoticeAttachment(
+  a: Actor,
+  id: string,
+  file: File | null,
+  removeExisting = false,
+): Promise<Notice | null> {
+  assertOwnsNotice(a, id);
+  if (file) {
+    const updated = await noticesApi.uploadAttachment(id, file);
+    const store = loadStore(a.teacherId);
+    saveStore(a.teacherId, {
+      ...store,
+      noticeOwnership: store.noticeOwnership.map((o) => (o.noticeId === id ? { ...o, kind: "result" } : o)),
+    });
+    return updated;
+  }
+  if (removeExisting) {
+    await noticesApi.removeAttachment(id);
+  }
+  return null;
 }
 export async function deleteNotice(a: Actor, id: string): Promise<void> {
   assertOwnsNotice(a, id);

@@ -13,7 +13,7 @@ export const ClassStatusBadge = ({ status }: { status: TeacherClassStatus }) => 
 );
 export const ClassKindBadge = ({ kind }: { kind: TeacherClassKind }) => <Badge tone={kind === "online" ? "primary" : "teal"}>{kind === "online" ? "Online" : "Physical"}</Badge>;
 
-export const ONLINE_COLOR = "#4F46E5";
-export const PHYSICAL_COLOR = "#14B8A6";
-export const POSTPONED_COLOR = "#D97706";
+export const ONLINE_COLOR = "#345BC1";
+export const PHYSICAL_COLOR = "#79C8FA";
+export const POSTPONED_COLOR = "#172D66";
 export const CANCELLED_COLOR = "#94A3B8";

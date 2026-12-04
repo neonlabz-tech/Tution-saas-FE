@@ -2,13 +2,9 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 export type ThemeMode = "light" | "dark" | "system";
 export const ACCENTS = [
-  { id: "medium-purple", label: "Medium Purple", color: "#8B51BE" },
-  { id: "soft-lilac", label: "Soft Lilac", color: "#BC99D9" },
-  { id: "vibrant-violet", label: "Vibrant Violet", color: "#A771CF" },
-  { id: "pastel-lavender", label: "Pastel Lavender", color: "#CBADE3" },
-  { id: "deep-violet", label: "Deep Violet", color: "#7948A2" },
-  { id: "royal-purple", label: "Royal Purple", color: "#4D1882" },
-  { id: "midnight-plum", label: "Midnight Plum", color: "#693AA0" },
+  { id: "royal-blue", label: "Royal Blue", color: "#345BC1" },
+  { id: "deep-blue", label: "Deep Navy", color: "#172D66" },
+  { id: "sky-blue", label: "Sky Blue", color: "#79C8FA" },
 ] as const;
 
 export type AccentId = (typeof ACCENTS)[number]["id"];
@@ -41,8 +37,8 @@ const write = (k: string, v: string) => {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>(() => read("eduflow-theme", "light") as ThemeMode);
   const [accent, setAccent] = useState(() => {
-    const saved = read("eduflow-accent", "medium-purple");
-    return ACCENTS.some((a) => a.id === saved) ? saved : "medium-purple";
+    const saved = read("eduflow-accent", "royal-blue");
+    return ACCENTS.some((a) => a.id === saved) ? saved : "royal-blue";
   });
   const [sysDark, setSysDark] = useState(() => matchMedia("(prefers-color-scheme: dark)").matches);
 

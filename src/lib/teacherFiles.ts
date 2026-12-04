@@ -83,8 +83,8 @@ export function downloadSalaryReceipt(
   const receiptNumber = p.receiptNo || p.reference || p.id;
   const showExtraRef = Boolean(p.reference && p.receiptNo && p.reference !== p.receiptNo);
 
-  // Header Banner (EduFlow Purple)
-  pdf.setFillColor(125, 65, 171);
+  // Header Banner (EduFlow Primary Blue)
+  pdf.setFillColor(52, 91, 193);
   pdf.rect(0, 0, W, 38, "F");
   pdf.setTextColor(255, 255, 255);
   pdf.setFont("helvetica", "bold");
@@ -92,7 +92,7 @@ export function downloadSalaryReceipt(
   pdf.text("EduFlow", m, 15);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(9);
-  pdf.setTextColor(237, 228, 247);
+  pdf.setTextColor(237, 244, 255);
   pdf.text(instituteName, m, 21.5);
 
   pdf.setTextColor(255, 255, 255);
@@ -102,7 +102,7 @@ export function downloadSalaryReceipt(
   if (receiptNumber) {
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(8.5);
-    pdf.setTextColor(237, 228, 247);
+    pdf.setTextColor(237, 244, 255);
     pdf.text(`No: ${receiptNumber}`, W - m, 20.5, { align: "right" });
   }
 
@@ -248,4 +248,79 @@ export function downloadSalaryReceipt(
   pdf.text("EduFlow LMS", W - m, H - 9.5, { align: "right" });
 
   pdf.save(`${receiptNumber || p.id || "salary-receipt"}.pdf`);
+}
+
+export const MAX_MARKS_EXCEL_BYTES = 10 * 1024 * 1024;
+export const MARKS_EXCEL_EXT_RE = /\.(xlsx?|csv)$/i;
+
+export interface ParsedMarksExcel {
+  sheetName: string;
+  rowCount: number;
+  columns: string[];
+}
+
+export async function parseMarksExcelFile(file: File): Promise<ParsedMarksExcel> {
+  if (!MARKS_EXCEL_EXT_RE.test(file.name)) {
+    throw new Error("Please choose an Excel file (.xlsx, .xls, or .csv).");
+  }
+  if (file.size === 0) {
+    throw new Error("The selected Excel file is empty.");
+  }
+  if (file.size > MAX_MARKS_EXCEL_BYTES) {
+    throw new Error("Excel file exceeds the 10 MB limit.");
+  }
+
+  let wb: XLSX.WorkBook;
+  try {
+    const buffer = await file.arrayBuffer();
+    wb = XLSX.read(buffer, { type: "array" });
+  } catch {
+    throw new Error("Could not read this Excel file. Please verify it is a valid .xlsx or .xls spreadsheet.");
+  }
+
+  const sheetName = wb.SheetNames[0];
+  if (!sheetName) {
+    throw new Error("The Excel workbook does not contain any sheets.");
+  }
+
+  const sheet = wb.Sheets[sheetName];
+  const rawRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: "" });
+  const nonEmptyRows = rawRows.filter((row) =>
+    Array.isArray(row) && row.some((cell) => String(cell ?? "").trim() !== ""),
+  );
+  if (nonEmptyRows.length === 0) {
+    throw new Error(`Sheet "${sheetName}" is empty. Add student marks before uploading.`);
+  }
+
+  const headerIndex = Math.max(
+    0,
+    nonEmptyRows.findIndex((row) => row.filter((cell) => String(cell ?? "").trim() !== "").length >= 2),
+  );
+  const columns = nonEmptyRows[headerIndex]
+    .map((cell) => String(cell ?? "").trim())
+    .filter(Boolean);
+  const dataRows = nonEmptyRows.slice(headerIndex + 1);
+
+  return {
+    sheetName,
+    rowCount: dataRows.length,
+    columns,
+  };
+}
+
+export function downloadMarksTemplateXlsx(batchLabel?: string) {
+  const ws = XLSX.utils.aoa_to_sheet([
+    ["Registration No.", "Student Name", "Marks", "Max Marks", "Remarks"],
+    ["STU-2026-001", "Nimal Perera", 84, 100, "Good progress"],
+    ["STU-2026-002", "Kasun Silva", 91, 100, "Excellent"],
+  ]);
+  ws["!cols"] = [{ wch: 18 }, { wch: 26 }, { wch: 10 }, { wch: 12 }, { wch: 24 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Marks");
+  const out = XLSX.write(wb, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
+  const suffix = batchLabel ? `-${safe(batchLabel)}` : "";
+  saveBlob(
+    new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
+    `marks-template${suffix}.xlsx`,
+  );
 }

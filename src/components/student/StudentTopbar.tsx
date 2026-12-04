@@ -1,43 +1,105 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AlertTriangle, Bell, CalendarClock, CheckCheck, ChevronRight, LogOut, Menu, Moon, PanelLeft, Receipt, Sparkles, Sun, User, UserCheck } from "lucide-react";
+import { AlertTriangle, Bell, CalendarClock, CheckCheck, ChevronRight, Download, FileSpreadsheet, LogOut, Menu, Moon, PanelLeft, Receipt, Sparkles, Sun, User, UserCheck } from "lucide-react";
 import { Avatar, Badge } from "@/components/ui/primitives";
 import { Dropdown } from "@/components/ui/overlays";
 import { useToast } from "@/components/ui/toast";
 import { useTheme } from "@/hooks/useTheme";
 import { useStudentAuth } from "@/hooks/useStudentAuth";
 import { useStudentData } from "@/hooks/useStudentData";
-import { studentAuthApi } from "@/lib/studentApi";
+import { downloadStudentNoticeAttachment, studentAuthApi } from "@/lib/studentApi";
 import { STUDENT_HOME, STUDENT_NAV } from "@/lib/studentNav";
+import { getExcelNoticeAttachment } from "@/lib/utils";
 import type { StudentNotificationItem } from "@/types/student";
 
 function iconForNotification(type: StudentNotificationItem["type"]) {
   switch (type) {
     case "student":
-      return { icon: Sparkles, tone: "bg-indigo-500/10 text-indigo-500" };
+      return { icon: Sparkles, tone: "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]" };
     case "notice":
-      return { icon: AlertTriangle, tone: "bg-rose-500/10 text-rose-500" };
+      return { icon: AlertTriangle, tone: "bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]" };
     case "class":
-      return { icon: CalendarClock, tone: "bg-primary/10 text-brand" };
+      return { icon: CalendarClock, tone: "bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]" };
     case "payment":
-      return { icon: Receipt, tone: "bg-emerald-500/10 text-emerald-500" };
+      return { icon: Receipt, tone: "bg-[#345BC1]/15 text-[#172D66] dark:text-[#79C8FA]" };
     case "attendance":
-      return { icon: UserCheck, tone: "bg-teal-500/10 text-teal-500" };
+      return { icon: UserCheck, tone: "bg-[#79C8FA]/20 text-[#345BC1] dark:text-[#79C8FA]" };
     default:
-      return { icon: Bell, tone: "bg-primary/10 text-brand" };
+      return { icon: Bell, tone: "bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]" };
   }
 }
 
 function Notifications() {
-  const { data } = useStudentData();
+  const { data, reload } = useStudentData();
+  const { account } = useStudentAuth();
+  const toast = useToast();
   const [items, setItems] = useState<StudentNotificationItem[]>([]);
   const [locallyRead, setLocallyRead] = useState<Set<string>>(() => new Set());
+  const locallyReadRef = useRef<Set<string>>(new Set());
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const knownIdsRef = useRef<Set<string>>(new Set());
+  const seededRef = useRef(false);
+
+  useEffect(() => {
+    locallyReadRef.current = locallyRead;
+  }, [locallyRead]);
 
   useEffect(() => {
     if (data?.notifications) {
       setItems(data.notifications);
+      data.notifications.forEach((n) => knownIdsRef.current.add(n.id));
+      seededRef.current = true;
     }
   }, [data?.notifications]);
+
+  const refreshNotifications = useCallback(async () => {
+    if (!account || account.mustChangePassword) return;
+    try {
+      const res = await studentAuthApi.getNotifications();
+      const nextItems = Array.isArray(res?.items) ? res.items : [];
+      setItems(nextItems);
+
+      if (!seededRef.current) {
+        nextItems.forEach((n) => knownIdsRef.current.add(n.id));
+        seededRef.current = true;
+        return;
+      }
+
+      const freshUnreadNotices = nextItems.filter(
+        (n) => !n.read && !locallyReadRef.current.has(n.id) && !knownIdsRef.current.has(n.id) && n.type === "notice",
+      );
+      nextItems.forEach((n) => knownIdsRef.current.add(n.id));
+      if (freshUnreadNotices.length > 0) {
+        reload();
+        toast.info(`New notice: ${freshUnreadNotices[0].title}`);
+      }
+    } catch {
+      /* ignore transient polling failures */
+    }
+  }, [account, reload, toast]);
+
+  useEffect(() => {
+    if (!account || account.mustChangePassword) {
+      knownIdsRef.current.clear();
+      seededRef.current = false;
+      return;
+    }
+    void refreshNotifications();
+    const timer = window.setInterval(() => {
+      void refreshNotifications();
+    }, 20_000);
+    const onFocus = () => void refreshNotifications();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void refreshNotifications();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [account, refreshNotifications]);
 
   const enriched = useMemo(
     () =>
@@ -68,15 +130,39 @@ function Notifications() {
     void studentAuthApi.markNotificationRead(id).catch(() => {});
   };
 
+  const handleDownloadExcel = async (item: StudentNotificationItem) => {
+    const att = getExcelNoticeAttachment(item);
+    if (!att || downloadingId) return;
+    setDownloadingId(item.id);
+    try {
+      await downloadStudentNoticeAttachment(att.noticeId, att.fileName);
+      if (!item.read && !locallyRead.has(item.id)) {
+        markOneRead(item.id);
+      }
+      toast.success(`Downloading ${att.fileName}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to download attachment");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
   return (
     <Dropdown
       width="w-84"
       mobileFixed
       trigger={({ toggle }) => (
-        <button onClick={toggle} aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition hover:text-ink">
+        <button
+          onClick={() => {
+            toggle();
+            void refreshNotifications();
+          }}
+          aria-label="Notifications"
+          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition hover:text-ink"
+        >
           <Bell className="h-[18px] w-[18px]" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface">
+            <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#345BC1] px-1 text-[10px] font-bold text-white ring-2 ring-surface">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
@@ -106,25 +192,47 @@ function Notifications() {
               const isUnread = !i.read;
               const { icon: Icon, tone } = iconForNotification(i.type);
               const targetTo = i.link && i.link.startsWith("/student") ? i.link : STUDENT_HOME;
+              const excelAtt = getExcelNoticeAttachment(i);
               return (
-                <Link
+                <div
                   key={i.id}
-                  to={targetTo}
-                  onClick={() => {
-                    markOneRead(i.id);
-                    close();
-                  }}
                   className={`flex items-start gap-3 px-4 py-3 transition hover:bg-surface-2 ${isUnread ? "bg-primary/5" : ""}`}
                 >
                   <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${tone}`}>
                     <Icon className="h-4 w-4" />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 block text-sm font-semibold leading-snug">{i.title}</span>
-                    <span className="mt-0.5 block text-[11px] text-muted">{i.subtitle}</span>
-                  </span>
-                  {isUnread && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-rose-500" />}
-                </Link>
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      to={targetTo}
+                      onClick={() => {
+                        markOneRead(i.id);
+                        close();
+                      }}
+                      className="block"
+                    >
+                      <span className="line-clamp-2 block text-sm font-semibold leading-snug">{i.title}</span>
+                      <span className="mt-0.5 block text-[11px] text-muted">{i.subtitle}</span>
+                    </Link>
+                    {excelAtt && (
+                      <button
+                        type="button"
+                        disabled={downloadingId === i.id}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          void handleDownloadExcel(i);
+                        }}
+                        className="mt-2 inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-brand transition hover:bg-primary/15 disabled:opacity-60"
+                      >
+                        <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate max-w-[140px]">{excelAtt.fileName}</span>
+                        <Download className="h-3 w-3 shrink-0" />
+                        <span>{downloadingId === i.id ? "Downloading…" : "Download"}</span>
+                      </button>
+                    )}
+                  </div>
+                  {isUnread && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#345BC1]" />}
+                </div>
               );
             })}
           </div>
@@ -153,7 +261,7 @@ export function StudentTopbar({
   const name = account?.fullName ?? "Student";
   const short = name.split(" ")[0] + (name.split(" ")[1] ? ` ${name.split(" ")[1][0]}.` : "");
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-xl dark:bg-[#0D1218]/90">
       <div className="flex h-[72px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <button onClick={onMenu} aria-label="Open menu" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface lg:hidden">
           <Menu className="h-5 w-5" />
@@ -219,7 +327,7 @@ export function StudentTopbar({
                     toast.success("Signed out");
                   });
                 }}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-500 hover:bg-rose-500/10"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#172D66] dark:text-[#79C8FA] hover:bg-[#345BC1]/10"
               >
                 <LogOut className="h-4 w-4" /> Log out
               </button>
