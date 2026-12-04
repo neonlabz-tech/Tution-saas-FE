@@ -1,4 +1,4 @@
-import { Badge, type Tone } from "@/components/ui/primitives";
+﻿import { Badge, type Tone } from "@/components/ui/primitives";
 import type { AssignmentStatus, DueStatus, PaymentStatus } from "@/types/student";
 
 const dot = <span className="h-1.5 w-1.5 rounded-full bg-current" />;
@@ -19,8 +19,8 @@ export const DueBadge = make<DueStatus>({ overdue: { tone: "rose", label: "Overd
 export function AssignmentBadge({ status }: { status: AssignmentStatus }) {
   if (status === "submitted") {
     return (
-      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#345BC1]/30 bg-[#345BC1]/15 px-2.5 py-0.5 text-[11px] font-bold capitalize text-[#345BC1] dark:border-[#79C8FA]/30 dark:bg-[#79C8FA]/15 dark:text-[#79C8FA]">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#345BC1] dark:bg-[#79C8FA]" />
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-primary/30 bg-primary/15 px-2.5 py-0.5 text-[11px] font-bold capitalize text-primary dark:border-secondary/30 dark:bg-secondary/15 dark:text-secondary">
+        <span className="h-1.5 w-1.5 rounded-full bg-primary dark:bg-secondary" />
         Submitted
       </span>
     );

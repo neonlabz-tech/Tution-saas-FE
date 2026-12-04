@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Download, Lock, Megaphone, Pencil } from "lucide-react";
 import { Avatar, Badge, Button, Card, CardHeader, Field, Input, Textarea } from "@/components/ui/primitives";
@@ -82,7 +82,7 @@ export default function AssignmentDetailPage() {
           <div className="min-w-0"><h2 className="font-heading text-lg font-bold">{assignment.title}</h2><p className="mt-1 max-w-2xl text-sm text-muted">{assignment.description}</p><p className="mt-2 text-xs text-muted">Due {fmtDateTime(assignment.dueDate)} · {assignment.maxMarks} marks · {submitted.length}/{rows.length} submitted</p></div>
           {locked ? <Badge tone="green"><Lock className="mr-1 inline h-3 w-3" />Published · locked</Badge> : <Button onClick={() => setConfirm(true)} disabled={submitted.length === 0}><Megaphone className="h-4 w-4" /> Publish marks</Button>}
         </div>
-        {!locked && unmarked > 0 && <p className="border-t border-line px-5 py-2.5 text-xs text-[#172D66] dark:text-[#79C8FA]">{unmarked} submission{unmarked > 1 ? "s" : ""} still need marks before you can publish.</p>}
+        {!locked && unmarked > 0 && <p className="border-t border-line px-5 py-2.5 text-xs text-navy dark:text-secondary">{unmarked} submission{unmarked > 1 ? "s" : ""} still need marks before you can publish.</p>}
       </Card>
       <Card>
         <CardHeader title="Submissions" subtitle="Students only ever see their own mark, and only after you publish." />
@@ -92,7 +92,7 @@ export default function AssignmentDetailPage() {
       <Modal open={!!edit} onClose={() => setEdit(null)} title={`Marks · ${edit?.student.fullName ?? ""}`} description={assignment.title}
         footer={<><Button variant="secondary" onClick={() => setEdit(null)}>Cancel</Button><Button onClick={saveMarks}>Save marks</Button></>}>
         <div className="space-y-4">
-          {err && <p role="alert" className="rounded-xl bg-[#172D66]/10 px-3 py-2 text-sm text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">{err}</p>}
+          {err && <p role="alert" className="rounded-xl bg-navy/10 px-3 py-2 text-sm text-navy dark:bg-white/10 dark:text-secondary">{err}</p>}
           <Field label={`Marks (0–${assignment.maxMarks})`}><Input type="number" min={0} max={assignment.maxMarks} step="0.5" value={marks} onChange={(e) => setMarksVal(e.target.value)} aria-label="Marks" /></Field>
           <Field label="Feedback (optional)"><Textarea rows={3} value={feedback} onChange={(e) => setFeedback(e.target.value)} aria-label="Feedback" /></Field>
         </div>

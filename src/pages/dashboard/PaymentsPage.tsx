@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
@@ -343,7 +343,7 @@ function EditPaymentModal({
           className="space-y-4"
         >
           {error && (
-            <p className="rounded-xl bg-[#172D66]/10 px-3 py-2 text-xs font-medium text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
+            <p className="rounded-xl bg-navy/10 px-3 py-2 text-xs font-medium text-navy dark:bg-white/10 dark:text-secondary">
               {error}
             </p>
           )}
@@ -433,7 +433,7 @@ function EditPaymentModal({
             </Field>
           </div>
           {status !== "completed" && (
-            <p className="rounded-xl bg-[#79C8FA]/15 px-3 py-2 text-xs font-medium text-[#172D66] dark:text-[#79C8FA]">
+            <p className="rounded-xl bg-secondary/15 px-3 py-2 text-xs font-medium text-navy dark:text-secondary">
               Setting status to <b>{status}</b> removes the synced income transaction from Finance
               and restores the student’s outstanding balance.
             </p>
@@ -581,8 +581,8 @@ function StudentPaymentDrawer({
       )}
 
       {!loading && error && (
-        <div className="rounded-2xl border border-[#172D66]/25 bg-[#172D66]/5 p-5 text-center dark:border-[#79C8FA]/30 dark:bg-white/5">
-          <AlertCircle className="mx-auto mb-2 h-6 w-6 text-[#172D66] dark:text-[#79C8FA]" />
+        <div className="rounded-2xl border border-navy/25 bg-navy/5 p-5 text-center dark:border-secondary/30 dark:bg-white/5">
+          <AlertCircle className="mx-auto mb-2 h-6 w-6 text-navy dark:text-secondary" />
           <p className="text-sm font-semibold">Failed to load student ledger</p>
           <p className="mt-1 text-xs text-muted">{error}</p>
           <Button
@@ -625,7 +625,7 @@ function StudentPaymentDrawer({
               </div>
               <div className="min-w-0">
                 <p className="text-[11px] text-muted">Paid</p>
-                <p className="num mt-0.5 truncate text-xs sm:text-sm font-bold text-[#345BC1] dark:text-[#79C8FA]">
+                <p className="num mt-0.5 truncate text-xs sm:text-sm font-bold text-primary dark:text-secondary">
                   {formatLkrPrice(detail.paidTotal)}
                 </p>
               </div>
@@ -634,7 +634,7 @@ function StudentPaymentDrawer({
                 <p
                   className={cn(
                     "num mt-0.5 truncate text-xs sm:text-sm font-bold",
-                    detail.outstanding > 0 ? "text-[#172D66] dark:text-slate-200" : "text-[#345BC1] dark:text-[#79C8FA]",
+                    detail.outstanding > 0 ? "text-navy dark:text-slate-200" : "text-primary dark:text-secondary",
                   )}
                 >
                   {formatLkrPrice(detail.outstanding)}
@@ -708,7 +708,7 @@ function StudentPaymentDrawer({
                         <span
                           className={cn(
                             "num mr-1.5 text-sm font-bold",
-                            p.status === "completed" ? "text-[#345BC1] dark:text-[#79C8FA]" : "text-muted line-through",
+                            p.status === "completed" ? "text-primary dark:text-secondary" : "text-muted line-through",
                           )}
                         >
                           +{formatLkrPrice(p.amount)}
@@ -744,7 +744,7 @@ function StudentPaymentDrawer({
                               variant="ghost"
                               size="icon"
                               aria-label="Delete payment"
-                              className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
+                              className="hover:text-navy dark:hover:text-secondary"
                               onClick={() => onDeletePayment(p)}
                             >
                               <Trash2 className="h-4 w-4" />
@@ -1187,7 +1187,7 @@ export default function PaymentsPage() {
           return (
             <div className="w-32 space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="num font-semibold text-[#345BC1] dark:text-[#79C8FA]">
+                <span className="num font-semibold text-primary dark:text-secondary">
                   {formatLkrPrice(s.paidTotal)}
                 </span>
                 <span className="num text-[10px] text-muted">{Math.round(pct)}%</span>
@@ -1206,7 +1206,7 @@ export default function PaymentsPage() {
             <span
               className={cn(
                 "num whitespace-nowrap text-sm font-bold",
-                val > 0 ? "text-[#172D66] dark:text-slate-200" : "text-[#345BC1] dark:text-[#79C8FA]",
+                val > 0 ? "text-navy dark:text-slate-200" : "text-primary dark:text-secondary",
               )}
             >
               {val > 0 ? formatLkrPrice(val) : "LKR 0"}
@@ -1283,7 +1283,7 @@ export default function PaymentsPage() {
                   Collect
                 </Button>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2 text-xs font-semibold text-[#345BC1] dark:text-[#79C8FA]">
+                <span className="inline-flex items-center gap-1 px-2 text-xs font-semibold text-primary dark:text-secondary">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Settled
                 </span>
               )}
@@ -1383,7 +1383,7 @@ export default function PaymentsPage() {
               className={cn(
                 "num text-sm font-bold",
                 row.original.status === "completed"
-                  ? "text-[#345BC1] dark:text-[#79C8FA]"
+                  ? "text-primary dark:text-secondary"
                   : "text-muted line-through",
               )}
             >
@@ -1432,7 +1432,7 @@ export default function PaymentsPage() {
                 variant="ghost"
                 size="icon"
                 aria-label="Delete payment"
-                className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
+                className="hover:text-navy dark:hover:text-secondary"
                 onClick={() => setDelPaymentItem(p)}
               >
                 <Trash2 className="h-4 w-4" />
@@ -1451,28 +1451,28 @@ export default function PaymentsPage() {
       value: formatLkrPrice(globalSummary.totalCollected),
       sub: "Total paid across active students",
       icon: Wallet,
-      color: "from-[#345BC1] to-[#172D66]",
+      color: "from-primary to-navy",
     },
     {
       label: "Total outstanding",
       value: formatLkrPrice(globalSummary.totalOutstanding),
       sub: "Pending tuition balance",
       icon: Banknote,
-      color: "from-[#172D66] to-[#345BC1]",
+      color: "from-navy to-primary",
     },
     {
       label: "Students owing",
       value: String(globalSummary.debtorCount),
       sub: "Unpaid or partial fees",
       icon: Users,
-      color: "from-[#79C8FA] to-[#345BC1]",
+      color: "from-secondary to-primary",
     },
     {
       label: "Fully settled",
       value: String(globalSummary.settledCount),
       sub: `Out of ${globalSummary.totalStudents} students`,
       icon: CheckCircle2,
-      color: "from-[#345BC1] to-[#172D66]",
+      color: "from-primary to-navy",
     },
   ];
 
@@ -1637,7 +1637,7 @@ export default function PaymentsPage() {
               <p className="text-xs text-muted">
                 {formatShortDate(period.range.from)} – {formatShortDate(period.range.to)} ·{" "}
                 <b className="num text-ink">{historySummary.totalCount}</b> receipts ·{" "}
-                <b className="num text-[#345BC1] dark:text-[#79C8FA]">{formatLkrPrice(historySummary.totalCollected)}</b>
+                <b className="num text-primary dark:text-secondary">{formatLkrPrice(historySummary.totalCollected)}</b>
               </p>
             </div>
 

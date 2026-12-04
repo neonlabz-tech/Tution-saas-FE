@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
@@ -103,21 +103,21 @@ export default function OverviewPage() {
   ];
 
   const kpis = [
-    { label: "Total students", value: String(kpiData.totalStudents.value), icon: GraduationCap, gradient: "from-[#345BC1] to-[#172D66]", color: "#345BC1", spark: kpiData.totalStudents.spark, delta: kpiData.totalStudents.delta },
-    { label: "Active students", value: String(kpiData.activeStudents.value), icon: UserCheck, gradient: "from-[#79C8FA] to-[#345BC1]", color: "#79C8FA", sub: kpiData.activeStudents.percentOfEnrollment > 0 ? `${kpiData.activeStudents.percentOfEnrollment}% of enrollment` : undefined, spark: kpiData.activeStudents.spark },
-    { label: "Total teachers", value: String(kpiData.totalTeachers.value), icon: Users, gradient: "from-[#172D66] to-[#345BC1]", color: "#172D66", sub: `${kpiData.totalTeachers.activeTeachers} currently active` },
-    { label: "Active modules", value: String(kpiData.activeModules.value), icon: BookOpen, gradient: "from-[#79C8FA] to-[#172D66]", color: "#79C8FA", sub: `${kpiData.activeModules.totalModules} modules in total` },
-    { label: "Today's attendance", value: kpiData.todayAttendance.markedCount && kpiData.todayAttendance.rate > 0 ? `${kpiData.todayAttendance.rate}%` : "—", icon: Percent, gradient: "from-[#345BC1] to-[#172D66]", color: "#345BC1", sub: kpiData.todayAttendance.markedCount > 0 ? `${kpiData.todayAttendance.markedCount} students marked today` : undefined, spark: kpiData.todayAttendance.spark },
-    { label: "Monthly income", value: formatLkrPrice(kpiData.monthlyIncome.value), icon: TrendingUp, gradient: "from-[#345BC1] to-[#172D66]", color: "#345BC1", spark: kpiData.monthlyIncome.spark, delta: kpiData.monthlyIncome.delta },
-    { label: "Monthly expenses", value: formatLkrPrice(kpiData.monthlyExpenses.value), icon: TrendingDown, gradient: "from-[#172D66] to-[#345BC1]", color: "#172D66", spark: kpiData.monthlyExpenses.spark, delta: kpiData.monthlyExpenses.delta, deltaGoodWhenUp: false },
-    { label: "Outstanding payments", value: formatLkrPrice(kpiData.outstandingPayments.value), icon: Banknote, gradient: "from-[#172D66] to-[#345BC1]", color: "#172D66", sub: `${kpiData.outstandingPayments.studentsWithBalances} students with balances` },
+    { label: "Total students", value: String(kpiData.totalStudents.value), icon: GraduationCap, gradient: "from-primary to-navy", color: "#345BC1", spark: kpiData.totalStudents.spark, delta: kpiData.totalStudents.delta },
+    { label: "Active students", value: String(kpiData.activeStudents.value), icon: UserCheck, gradient: "from-secondary to-primary", color: "#79C8FA", sub: kpiData.activeStudents.percentOfEnrollment > 0 ? `${kpiData.activeStudents.percentOfEnrollment}% of enrollment` : undefined, spark: kpiData.activeStudents.spark },
+    { label: "Total teachers", value: String(kpiData.totalTeachers.value), icon: Users, gradient: "from-navy to-primary", color: "#172D66", sub: `${kpiData.totalTeachers.activeTeachers} currently active` },
+    { label: "Active modules", value: String(kpiData.activeModules.value), icon: BookOpen, gradient: "from-secondary to-navy", color: "#79C8FA", sub: `${kpiData.activeModules.totalModules} modules in total` },
+    { label: "Today's attendance", value: kpiData.todayAttendance.markedCount && kpiData.todayAttendance.rate > 0 ? `${kpiData.todayAttendance.rate}%` : "—", icon: Percent, gradient: "from-primary to-navy", color: "#345BC1", sub: kpiData.todayAttendance.markedCount > 0 ? `${kpiData.todayAttendance.markedCount} students marked today` : undefined, spark: kpiData.todayAttendance.spark },
+    { label: "Monthly income", value: formatLkrPrice(kpiData.monthlyIncome.value), icon: TrendingUp, gradient: "from-primary to-navy", color: "#345BC1", spark: kpiData.monthlyIncome.spark, delta: kpiData.monthlyIncome.delta },
+    { label: "Monthly expenses", value: formatLkrPrice(kpiData.monthlyExpenses.value), icon: TrendingDown, gradient: "from-navy to-primary", color: "#172D66", spark: kpiData.monthlyExpenses.spark, delta: kpiData.monthlyExpenses.delta, deltaGoodWhenUp: false },
+    { label: "Outstanding payments", value: formatLkrPrice(kpiData.outstandingPayments.value), icon: Banknote, gradient: "from-navy to-primary", color: "#172D66", sub: `${kpiData.outstandingPayments.studentsWithBalances} students with balances` },
   ];
 
   return (
     <>
       {/* Error alert banner */}
       {error && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#172D66]/20 bg-[#172D66]/10 p-4 text-sm text-[#172D66] dark:border-[#79C8FA]/30 dark:bg-white/10 dark:text-[#79C8FA]">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-navy/20 bg-navy/10 p-4 text-sm text-navy dark:border-secondary/30 dark:bg-white/10 dark:text-secondary">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -224,7 +224,7 @@ export default function OverviewPage() {
                           <span
                             className={cn(
                               "rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                              isPhysical ? "bg-[#EDF4FF] text-[#172D66] dark:bg-[#1E2B45] dark:text-[#79C8FA]" : "bg-[#345BC1]/15 text-[#345BC1] dark:bg-[#374FA7]/25 dark:text-[#93B4FF]"
+                              isPhysical ? "bg-tint text-tint-ink" : "bg-soft-primary text-soft-primary-ink"
                             )}
                           >
                             {isPhysical ? (c.hall ? `Hall ${c.hall}` : "Physical") : "Online"}
@@ -233,7 +233,7 @@ export default function OverviewPage() {
                         <p className="num truncate text-[11px] text-muted">{formatTime(c.start)} · {c.teacherName}</p>
                       </div>
                       {isPhysical ? (
-                        <div title={c.hall ? `Physical session in ${c.hall}` : "Physical session"} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface text-[#172D66] dark:text-[#79C8FA] shadow-sm">
+                        <div title={c.hall ? `Physical session in ${c.hall}` : "Physical session"} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface text-navy dark:text-secondary shadow-sm">
                           <Building2 className="h-4 w-4" />
                         </div>
                       ) : c.link ? (
@@ -347,9 +347,9 @@ export default function OverviewPage() {
               <>
                 {activityFeeds.recentPayments.map((p) => (
                   <div key={p.id} className="flex items-center gap-3 rounded-xl p-2.5 hover:bg-surface-2 transition">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#345BC1]/15 text-[#345BC1] dark:text-[#79C8FA]"><Wallet className="h-4 w-4" /></div>
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15 text-primary dark:text-secondary"><Wallet className="h-4 w-4" /></div>
                     <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{p.studentName}</p><p className="truncate text-[11px] text-muted">{formatShortDate(p.date)} · {p.method}</p></div>
-                    <span className="num text-xs font-bold text-[#345BC1] dark:text-[#79C8FA]">+{formatLkrPrice(p.amount)}</span>
+                    <span className="num text-xs font-bold text-primary dark:text-secondary">+{formatLkrPrice(p.amount)}</span>
                   </div>
                 ))}
                 {activityFeeds.recentPayments.length === 0 && <p className="py-8 text-center text-sm text-muted">No recent payments</p>}

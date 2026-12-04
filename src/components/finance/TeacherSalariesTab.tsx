@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+﻿import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Banknote, CheckCircle2, Clock, Download, Plus, Trash2, Wallet } from "lucide-react";
 import {
   Badge,
@@ -331,7 +331,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           <Button
             size="icon"
             variant="ghost"
-            className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
+            className="hover:text-navy dark:hover:text-secondary"
             aria-label="Delete teacher payment"
             onClick={() => setDelTarget(p)}
           >
@@ -350,7 +350,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           label="Paid teacher salaries"
           value={formatLkrPrice(totalPaid)}
           icon={Wallet}
-          gradient="from-[#345BC1] to-[#172D66]"
+          gradient="from-primary to-navy"
           color="#345BC1"
           sub={`${paidItems.length} paid payout${paidItems.length === 1 ? "" : "s"}`}
         />
@@ -359,7 +359,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           label="Pending payouts"
           value={formatLkrPrice(totalPending)}
           icon={Clock}
-          gradient="from-[#79C8FA] to-[#345BC1]"
+          gradient="from-secondary to-primary"
           color="#79C8FA"
           sub={`${items.length - paidItems.length} awaiting payout`}
         />
@@ -368,7 +368,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           label="Total records"
           value={String(items.length)}
           icon={Banknote}
-          gradient="from-[#172D66] to-[#345BC1]"
+          gradient="from-navy to-primary"
           color="#172D66"
           sub={`Filter: ${yearFilter === "all" ? "All years" : yearFilter}`}
         />
@@ -578,7 +578,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           </div>
 
           {formErr && (
-            <p className="text-xs font-medium text-[#172D66] dark:text-[#79C8FA] sm:col-span-2">{formErr}</p>
+            <p className="text-xs font-medium text-navy dark:text-secondary sm:col-span-2">{formErr}</p>
           )}
         </form>
       </Modal>

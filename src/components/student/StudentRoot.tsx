@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+﻿import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { KeyRound, LogOut, ShieldAlert } from "lucide-react";
 import { Button, Field } from "@/components/ui/primitives";
@@ -55,8 +55,8 @@ function ForcePasswordChangeGate() {
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         {formError && <FormAlert tone="error">{formError}</FormAlert>}
 
-        <div className="flex items-start gap-2.5 rounded-xl border border-[#345BC1]/20 bg-[#EDF4FF] p-3.5 text-xs text-[#172D66] dark:border-[#374FA7]/40 dark:bg-[#182235] dark:text-[#93B4FF]">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#345BC1] dark:text-[#79C8FA]" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-callout-border bg-callout p-3.5 text-xs text-callout-ink">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-primary dark:text-secondary" />
           <div>
             <p className="font-semibold">Security Requirement</p>
             <p className="mt-0.5 leading-relaxed text-muted">

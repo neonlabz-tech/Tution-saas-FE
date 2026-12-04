@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -47,12 +47,12 @@ import { RegisterStudentsModal } from "@/components/modules/RegisterStudentsModa
 import { cn, formatLkrPrice } from "@/lib/utils";
 
 const GRADS = [
-  "from-[#345BC1] to-[#172D66]",
-  "from-[#79C8FA] to-[#345BC1]",
-  "from-[#172D66] to-[#345BC1]",
-  "from-[#79C8FA] to-[#172D66]",
-  "from-[#345BC1] to-[#172D66]",
-  "from-[#172D66] to-[#345BC1]",
+  "from-primary to-navy",
+  "from-secondary to-primary",
+  "from-navy to-primary",
+  "from-secondary to-navy",
+  "from-primary to-navy",
+  "from-navy to-primary",
 ];
 
 export default function ModulesPage() {
@@ -301,7 +301,7 @@ export default function ModulesPage() {
               variant="ghost"
               size="icon"
               aria-label="Delete"
-              className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
+              className="hover:text-navy dark:hover:text-secondary"
               onClick={() => setDelTarget({ id: row.original.id, name: row.original.name })}
             >
               <Trash2 className="h-4 w-4" />
@@ -479,7 +479,7 @@ export default function ModulesPage() {
         </Card>
       ) : error ? (
         <Card className="flex flex-col items-center justify-center px-6 py-14 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-navy/10 text-navy dark:bg-white/10 dark:text-secondary">
             <AlertCircle className="h-6 w-6" />
           </div>
           <h4 className="font-heading text-base font-bold">Could not load modules</h4>
@@ -583,7 +583,7 @@ export default function ModulesPage() {
                       variant="ghost"
                       size="icon"
                       aria-label="Delete"
-                      className="hover:text-[#172D66] dark:hover:text-[#79C8FA]"
+                      className="hover:text-navy dark:hover:text-secondary"
                       onClick={() => setDelTarget({ id: m.id, name: m.name })}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -647,7 +647,7 @@ export default function ModulesPage() {
         </div>
       ) : batchError ? (
         <Card className="flex flex-col items-center justify-center px-6 py-14 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-navy/10 text-navy dark:bg-white/10 dark:text-secondary">
             <AlertCircle className="h-6 w-6" />
           </div>
           <h4 className="font-heading text-base font-bold">Could not load batches</h4>
@@ -724,7 +724,7 @@ export default function ModulesPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="text-muted hover:bg-[#172D66]/10 hover:text-[#172D66] dark:hover:bg-white/10 dark:hover:text-[#79C8FA] transition-colors"
+                        className="text-muted hover:bg-navy/10 hover:text-navy dark:hover:bg-white/10 dark:hover:text-secondary transition-colors"
                         title={`Delete ${b.category === "grade" ? "grade" : "batch"} ${b.name}`}
                         aria-label={`Delete ${b.category === "grade" ? "grade" : "batch"} ${b.name}`}
                         onClick={() => setBatchDelTarget(b)}
@@ -812,7 +812,7 @@ export default function ModulesPage() {
           </div>
         ) : detailError && !detail ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#172D66]/10 text-[#172D66] dark:bg-white/10 dark:text-[#79C8FA]">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-navy/10 text-navy dark:bg-white/10 dark:text-secondary">
               <AlertCircle className="h-5 w-5" />
             </div>
             <p className="font-heading text-sm font-bold">Could not load module details</p>
@@ -898,7 +898,7 @@ export default function ModulesPage() {
                           aria-label="Remove"
                           disabled={removingStudentId === s.id}
                           onClick={() => void handleRemoveStudent(s.id)}
-                          className="rounded-lg p-1 text-muted hover:bg-[#172D66]/10 hover:text-[#172D66] dark:hover:bg-white/10 dark:hover:text-[#79C8FA] disabled:opacity-40"
+                          className="rounded-lg p-1 text-muted hover:bg-navy/10 hover:text-navy dark:hover:bg-white/10 dark:hover:text-secondary disabled:opacity-40"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -966,7 +966,7 @@ export default function ModulesPage() {
                   Are you sure you want to permanently delete {activeDel?.category === "grade" ? "grade" : "batch"} <b>{activeDel?.name}</b>?
                 </p>
                 {((activeDel?.studentCount ?? 0) > 0 || (activeDel?.moduleCount ?? 0) > 0) && (
-                  <p className="rounded-xl border border-[#172D66]/20 bg-[#172D66]/10 p-2.5 text-xs font-semibold text-[#172D66] dark:border-[#79C8FA]/30 dark:bg-white/10 dark:text-[#79C8FA]">
+                  <p className="rounded-xl border border-navy/20 bg-navy/10 p-2.5 text-xs font-semibold text-navy dark:border-secondary/30 dark:bg-white/10 dark:text-secondary">
                     Warning: This {activeDel?.category === "grade" ? "grade" : "batch"} currently has {activeDel?.studentCount ?? 0} enrolled student(s) and {activeDel?.moduleCount ?? 0} associated module(s). Deleting it will remove the association.
                   </p>
                 )}

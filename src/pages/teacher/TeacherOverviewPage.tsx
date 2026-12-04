@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarClock, CalendarDays, MapPin, Users, Video } from "lucide-react";
 import { Badge, Button, Card, CardHeader, EmptyState, ProgressBar } from "@/components/ui/primitives";
@@ -53,10 +53,10 @@ export default function TeacherOverviewPage() {
       </section>
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard index={0} label="Assigned batches" value={String(batches.length)} icon={Users} gradient="from-[#345BC1] to-[#172D66]" color="#345BC1" sub={`${batches.filter((b) => b.status === "active").length} active`} />
-        <StatCard index={1} label="Total students" value={String(totalStudents)} icon={Users} gradient="from-[#79C8FA] to-[#345BC1]" color="#79C8FA" sub="Across all your batches" />
-        <StatCard index={2} label="Classes this week" value={String(view.week)} icon={CalendarDays} gradient="from-[#172D66] to-[#345BC1]" color="#172D66" sub={`${view.weekOnline} online · ${view.week - view.weekOnline} physical`} />
-        <StatCard index={3} label="Next class" value={view.upcoming[0] ? fmtTime(view.upcoming[0].start) : "—"} icon={CalendarClock} gradient="from-[#172D66] to-[#345BC1]" color="#172D66" sub={view.upcoming[0] ? `${fmtDate(view.upcoming[0].start, false)} · ${view.upcoming[0].batch}` : "Nothing scheduled"} />
+        <StatCard index={0} label="Assigned batches" value={String(batches.length)} icon={Users} gradient="from-primary to-navy" color="#345BC1" sub={`${batches.filter((b) => b.status === "active").length} active`} />
+        <StatCard index={1} label="Total students" value={String(totalStudents)} icon={Users} gradient="from-secondary to-primary" color="#79C8FA" sub="Across all your batches" />
+        <StatCard index={2} label="Classes this week" value={String(view.week)} icon={CalendarDays} gradient="from-navy to-primary" color="#172D66" sub={`${view.weekOnline} online · ${view.week - view.weekOnline} physical`} />
+        <StatCard index={3} label="Next class" value={view.upcoming[0] ? fmtTime(view.upcoming[0].start) : "—"} icon={CalendarClock} gradient="from-navy to-primary" color="#172D66" sub={view.upcoming[0] ? `${fmtDate(view.upcoming[0].start, false)} · ${view.upcoming[0].batch}` : "Nothing scheduled"} />
       </div>
 
       <div className="mb-6 grid gap-6 xl:grid-cols-3">
@@ -87,7 +87,7 @@ export default function TeacherOverviewPage() {
               </div>
             ))}
             {view.upcoming.length === 0 && <p className="py-8 text-center text-sm text-muted"><CalendarClock className="mx-auto mb-2 h-6 w-6" />No upcoming classes.</p>}
-            <a href="#class-calendar"><Button variant="soft" size="sm" className="mt-1 w-full dark:bg-[#536EEB] dark:text-white dark:hover:bg-[#617AF2]">Open calendar <ArrowRight className="h-3.5 w-3.5" /></Button></a>
+            <a href="#class-calendar"><Button variant="soft" size="sm" className="mt-1 w-full bg-cta-soft text-cta-soft-ink hover:bg-cta-soft-hover">Open calendar <ArrowRight className="h-3.5 w-3.5" /></Button></a>
           </div>
         </Card>
       </div>

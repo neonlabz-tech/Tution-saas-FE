@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Html5Qrcode } from "html5-qrcode";
 import {
@@ -555,7 +555,7 @@ export default function QrScannerPage() {
                   <Camera className="h-4 w-4 text-brand" />
                   Camera scanner
                   {scanning && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#345BC1]/15 px-2 py-0.5 text-[11px] font-bold text-[#345BC1] animate-pulse">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary animate-pulse">
                       ● Live
                     </span>
                   )}
@@ -593,16 +593,16 @@ export default function QrScannerPage() {
                 <div id={READER_ID} className="h-full w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover" />
 
                 {!scanning && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-[#172D66] via-[#172D66] to-[#345BC1] p-6 text-center text-white">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-navy via-navy to-primary p-6 text-center text-white">
                     <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-white/20 bg-white/5 shadow-2xl">
-                      <ScanLine className="h-10 w-10 text-[#79C8FA]" />
+                      <ScanLine className="h-10 w-10 text-secondary" />
                       {[
                         "left-0 top-0 border-l-2 border-t-2 rounded-tl-2xl",
                         "right-0 top-0 border-r-2 border-t-2 rounded-tr-2xl",
                         "left-0 bottom-0 border-l-2 border-b-2 rounded-bl-2xl",
                         "right-0 bottom-0 border-r-2 border-b-2 rounded-br-2xl",
                       ].map((c) => (
-                        <span key={c} className={`absolute h-5 w-5 border-[#345BC1] ${c}`} />
+                        <span key={c} className={`absolute h-5 w-5 border-primary ${c}`} />
                       ))}
                     </div>
 
@@ -626,8 +626,8 @@ export default function QrScannerPage() {
                 {/* Laser scan animation when camera is live */}
                 {scanning && (
                   <>
-                    <div className="pointer-events-none absolute inset-x-12 top-1/2 h-0.5 animate-pulse bg-gradient-to-r from-transparent via-[#79C8FA] to-transparent shadow-[0_0_12px_#79C8FA]" />
-                    <div className="pointer-events-none absolute inset-10 rounded-2xl border-2 border-[#345BC1]/40" />
+                    <div className="pointer-events-none absolute inset-x-12 top-1/2 h-0.5 animate-pulse bg-gradient-to-r from-transparent via-secondary to-transparent shadow-[0_0_12px_#79C8FA]" />
+                    <div className="pointer-events-none absolute inset-10 rounded-2xl border-2 border-primary/40" />
                   </>
                 )}
               </div>
@@ -719,7 +719,7 @@ export default function QrScannerPage() {
                               onMouseEnter={() => setSelectedIndex(idx)}
                               className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
                                 isSelected
-                                  ? "bg-[#345BC1]/15 text-foreground"
+                                  ? "bg-primary/15 text-foreground"
                                   : "hover:bg-surface-elevated text-foreground"
                               }`}
                             >
@@ -743,7 +743,7 @@ export default function QrScannerPage() {
                               </div>
                               <div className="shrink-0 flex items-center gap-2">
                                 <StatusBadge status={s.status} />
-                                <span className="text-[11px] font-bold text-[#345BC1] opacity-0 group-hover:opacity-100 sm:inline-block hidden">
+                                <span className="text-[11px] font-bold text-primary opacity-0 group-hover:opacity-100 sm:inline-block hidden">
                                   Select ↵
                                 </span>
                               </div>
@@ -768,10 +768,10 @@ export default function QrScannerPage() {
           </Card>
 
           {error && (
-            <div className="flex gap-3 rounded-3xl border border-[#172D66]/25 bg-[#172D66]/10 p-5 shadow-sm dark:border-[#79C8FA]/30 dark:bg-white/10">
-              <AlertCircle className="h-5 w-5 shrink-0 text-[#172D66] dark:text-[#79C8FA]" />
+            <div className="flex gap-3 rounded-3xl border border-navy/25 bg-navy/10 p-5 shadow-sm dark:border-secondary/30 dark:bg-white/10">
+              <AlertCircle className="h-5 w-5 shrink-0 text-navy dark:text-secondary" />
               <div>
-                <p className="font-heading text-sm font-bold text-[#172D66] dark:text-[#79C8FA]">Scan Failed</p>
+                <p className="font-heading text-sm font-bold text-navy dark:text-secondary">Scan Failed</p>
                 <p className="mt-1 text-xs text-muted">{error}</p>
               </div>
             </div>
@@ -839,12 +839,12 @@ export default function QrScannerPage() {
                       <span
                         className={`h-2 w-2 rounded-full ${
                           r.status === "Present"
-                            ? "bg-[#345BC1]"
+                            ? "bg-primary"
                             : r.status === "Duplicate"
-                            ? "bg-[#79C8FA]"
+                            ? "bg-secondary"
                             : r.status === "Verified"
-                            ? "bg-[#172D66]"
-                            : "bg-[#172D66] dark:bg-slate-400"
+                            ? "bg-navy"
+                            : "bg-navy dark:bg-slate-400"
                         }`}
                       />
                       <b className="font-semibold">{r.name}</b>
