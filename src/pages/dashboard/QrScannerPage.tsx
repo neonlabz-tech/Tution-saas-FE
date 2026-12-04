@@ -1,9 +1,7 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { Html5Qrcode } from "html5-qrcode";
 import {
   AlertCircle,
-  BookOpen,
   Camera,
   CameraOff,
   History,
@@ -42,7 +40,6 @@ interface RecentScan {
 export default function QrScannerPage() {
   const { students, modules, classes, attendance, getModule, markAttendance, refreshStudents } = useAppData();
   const toast = useToast();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     void refreshStudents();
@@ -57,33 +54,6 @@ export default function QrScannerPage() {
   const [cameras, setCameras] = useState<Array<{ id: string; label: string }>>([]);
   const [selectedCameraId, setSelectedCameraId] = useState("");
 
-  const paramModule = searchParams.get("moduleId") || "all";
-  const [selectedModuleId, setSelectedModuleId] = useState<string>(paramModule);
-
-  useEffect(() => {
-    const pm = searchParams.get("moduleId");
-    if (pm && pm !== selectedModuleId) {
-      setSelectedModuleId(pm);
-    }
-  }, [searchParams]);
-
-  const handleModuleChange = (newModuleId: string) => {
-    setSelectedModuleId(newModuleId);
-    if (newModuleId !== "all") {
-      setSearchParams({ moduleId: newModuleId });
-    } else {
-      const next = new URLSearchParams(searchParams);
-      next.delete("moduleId");
-      setSearchParams(next);
-    }
-  };
-
-  const availableModules = useMemo(() => {
-    return modules
-      .map((m) => ({ id: m.id, name: formatModuleName(m.name || m.id, modules), code: m.code }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [modules]);
-
   // Require manual module selection before marking present (prevent automatic mark on scan)
   const [autoMark] = useState(false);
 
@@ -92,6 +62,16 @@ export default function QrScannerPage() {
     paidTotal?: number;
     outstanding?: number;
     paymentStatus?: StudentPaymentStatus;
+    paymentMonth?: string;
+    currentMonthFee?: number;
+    currentMonthPaid?: number;
+    currentMonthPending?: number;
+    lastMonth?: string;
+    previousMonthFee?: number;
+    lastMonthPaid?: number;
+    lastMonthPending?: number;
+    enrolledLastMonth?: boolean;
+    totalMonthlyOutstanding?: number;
   };
 
   const [result, setResult] = useState<ScannedStudent | null>(null);
@@ -160,15 +140,13 @@ export default function QrScannerPage() {
 
       const studentMids = local?.moduleIds ?? [];
       const validStudentMids = studentMids.filter(
-        (mid) => !/^[0-9a-f]{6,}$/i.test(mid.replace(/^mod_/i, "")),
+        (mid) => Boolean(getModule(mid)) || !/^[0-9a-f]{6,}$/i.test(mid.replace(/^mod_/i, "")),
       );
 
       // Determine target subject for multi-subject students:
       let targetModule: string | undefined = undefined;
 
-      if (selectedModuleId !== "all") {
-        targetModule = selectedModuleId;
-      } else if (validStudentMids.length > 0) {
+      if (validStudentMids.length > 0) {
         // Multi-subject student handling:
         // 1. Check if an active/scheduled class exists today for one of the student's enrolled modules
         const todayClass = classes.find((c) => {
@@ -250,6 +228,16 @@ export default function QrScannerPage() {
           paidTotal: verifyRes.student.paidTotal,
           outstanding: verifyRes.student.outstanding,
           paymentStatus: verifyRes.student.paymentStatus,
+          paymentMonth: verifyRes.student.paymentMonth,
+          currentMonthFee: verifyRes.student.currentMonthFee,
+          currentMonthPaid: verifyRes.student.currentMonthPaid,
+          currentMonthPending: verifyRes.student.currentMonthPending,
+          lastMonth: verifyRes.student.lastMonth,
+          previousMonthFee: verifyRes.student.previousMonthFee,
+          lastMonthPaid: verifyRes.student.lastMonthPaid,
+          lastMonthPending: verifyRes.student.lastMonthPending,
+          enrolledLastMonth: verifyRes.student.enrolledLastMonth,
+          totalMonthlyOutstanding: verifyRes.student.totalMonthlyOutstanding,
         };
 
         if (currentStudent.status !== "active") {
@@ -418,7 +406,7 @@ export default function QrScannerPage() {
         return false;
       }
     },
-    [selectedModuleId, students, modules, classes, attendance, getModule, autoMark, markAttendance, toast],
+    [students, modules, classes, attendance, getModule, autoMark, markAttendance, toast],
   );
 
   const handleSelectStudent = useCallback(
@@ -509,41 +497,6 @@ export default function QrScannerPage() {
         title="QR Scanner"
         description="Fast contactless attendance marking & student verification using high-speed QR camera scanning."
       />
-
-      {/* Active Subject / Class Toolbar */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface-2/60 p-3.5 px-5">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-brand" />
-            <span className="text-xs font-semibold text-ink">Active Class / Subject:</span>
-          </div>
-          <div className="w-full sm:w-64">
-            <Select
-              value={selectedModuleId}
-              onChange={(e) => handleModuleChange(e.target.value)}
-              aria-label="Select target class or subject"
-              className="h-9 text-xs font-semibold bg-surface"
-            >
-              <option value="all">⚡ Auto-detect subject</option>
-              {availableModules.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} ({m.code})
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-
-        {selectedModuleId !== "all" ? (
-          <Badge tone="primary" className="text-xs font-semibold py-1 px-3">
-            Targeting: {availableModules.find((m) => m.id === selectedModuleId)?.name ?? selectedModuleId}
-          </Badge>
-        ) : (
-          <span className="text-xs text-muted">
-            Auto-detects active/unmarked subject for students with multiple enrollments
-          </span>
-        )}
-      </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Left Column: Camera Viewfinder & Manual Entry */}
@@ -781,9 +734,7 @@ export default function QrScannerPage() {
             <ScanResult
               student={result}
               initialModuleId={
-                selectedModuleId !== "all"
-                  ? selectedModuleId
-                  : verifyData?.existingAttendance?.moduleId ?? result.moduleIds[0]
+                verifyData?.existingAttendance?.moduleId ?? result.moduleIds[0]
               }
               alreadyMarked={verifyData?.alreadyMarked}
               existingRecord={verifyData?.existingAttendance}

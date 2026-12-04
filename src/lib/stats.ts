@@ -79,21 +79,25 @@ export function attendanceCounts(recs: AttendanceRecord[]) {
   return c;
 }
 
-/** Attendance rate per recorded day, within range */
+/** Attendance rate per day in range (includes days with no records) */
 export function attendanceSeries(recs: AttendanceRecord[], r: Range) {
-  const map = new Map<string, AttendanceRecord[]>();
+  const buckets = buildBuckets(r);
+  const grouped = new Map<string, AttendanceRecord[]>();
   recs.forEach((rec) => {
     if (rec.date < r.from || rec.date > r.to) return;
-    map.set(rec.date, [...(map.get(rec.date) ?? []), rec]);
+    const list = grouped.get(rec.date) ?? [];
+    list.push(rec);
+    grouped.set(rec.date, list);
   });
-  return [...map.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, list]) => ({
-      date,
-      label: parseISO(date).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+  return buckets.map((b) => {
+    const list = grouped.get(b.key) ?? [];
+    return {
+      date: b.key,
+      label: b.label,
       rate: attendanceRate(list),
       ...attendanceCounts(list),
-    }));
+    };
+  });
 }
 
 export function sumBy<T>(list: T[], f: (x: T) => number) {
