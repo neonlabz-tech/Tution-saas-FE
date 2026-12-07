@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import * as XLSX from "xlsx";
 import { Bar, BarChart, CartesianGrid, Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -50,16 +50,16 @@ import { addDays, cn, formatShortDate, startOfWeek, toISO, todayISO } from "@/li
 type View = "daily" | "weekly" | "monthly" | "records";
 const STATUSES: AttendanceStatus[] = ["present", "absent", "late", "excused"];
 const ST_COLOR: Record<AttendanceStatus, string> = {
-  present: "#7D41AB",
-  late: "#A771CF",
-  absent: "#4D1882",
-  excused: "#BC99D9",
+  present: "#345BC1",
+  late: "#79C8FA",
+  absent: "#172D66",
+  excused: "#172D66",
 };
 const ST_ACTIVE: Record<AttendanceStatus, string> = {
-  present: "bg-[#7D41AB] text-white shadow-sm shadow-[#7D41AB]/30",
-  absent: "bg-[#4D1882] text-white shadow-sm shadow-[#4D1882]/30",
-  late: "bg-[#A771CF] text-white shadow-sm shadow-[#A771CF]/30",
-  excused: "bg-[#BC99D9] text-white shadow-sm shadow-[#BC99D9]/30",
+  present: "bg-primary text-white shadow-sm shadow-primary/30",
+  absent: "bg-navy text-white shadow-sm shadow-navy/30 dark:bg-navy",
+  late: "bg-secondary text-navy shadow-sm shadow-secondary/30",
+  excused: "bg-navy text-white shadow-sm shadow-navy/30",
 };
 
 interface Row {
@@ -80,7 +80,7 @@ interface Summary {
 }
 
 function HistoryModal({ student, onClose }: { student: Student; onClose: () => void }) {
-  const { attendance, getModule, getModuleName, modules } = useAppData();
+  const { attendance, modules } = useAppData();
   const [historyData, setHistoryData] = useState<StudentHistoryResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -178,7 +178,6 @@ export default function AttendancePage() {
     undoBulkAttendance,
     deleteAttendanceRecord,
     getModule,
-    getModuleName,
     getStudent,
     refreshStudents,
     refreshAttendance,
@@ -188,7 +187,7 @@ export default function AttendancePage() {
   const { user } = useAuth();
   const { batches: batchOptions } = useBatches();
 
-  const [view, setView] = useState<View>("daily");
+  const [view, setView] = useState<View>("records");
   const [date, setDate] = useState(todayISO());
   const [batch, setBatch] = useState("all");
   const [moduleId, setModuleId] = useState("all");
@@ -205,6 +204,7 @@ export default function AttendancePage() {
   // Server state sync
   const [serverRoster, setServerRoster] = useState<DailyRosterEntry[] | null>(null);
   const [serverSummaries, setServerSummaries] = useState<StudentAttendanceSummary[] | null>(null);
+  const [serverRecords, setServerRecords] = useState<AttendanceRecord[] | null>(null);
 
   // Only use valid modules defined in the database
   const availableModules = useMemo(() => {
@@ -212,6 +212,21 @@ export default function AttendancePage() {
       .map((m) => ({ id: m.id, name: formatModuleName(m.name || m.id, modules), code: m.code }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [modules]);
+
+  const matchesSelectedModule = useCallback(
+    (candidate?: string) => {
+      if (moduleId === "all") return true;
+      if (!candidate) return false;
+      const clean = candidate.trim().toLowerCase();
+      const targetLower = moduleId.toLowerCase();
+      if (clean === targetLower) return true;
+      const selected = getModule(moduleId);
+      if (selected?.code && clean === selected.code.toLowerCase()) return true;
+      const resolved = resolveModule(candidate, modules);
+      return Boolean(resolved && resolved.id.toLowerCase() === targetLower);
+    },
+    [moduleId, getModule, modules],
+  );
 
   const range = useMemo(() => {
     if (view === "daily") return { from: date, to: date };
@@ -257,6 +272,7 @@ export default function AttendancePage() {
   useEffect(() => {
     if (view !== "weekly" && view !== "monthly") return;
     let active = true;
+    setServerSummaries(null);
     attendanceApi
       .getSummaries({
         from: range.from,
@@ -278,44 +294,68 @@ export default function AttendancePage() {
     };
   }, [view, range.from, range.to, moduleId, batch, q]);
 
+  // Sync Attendance Records from server for charts & All Records tab
+  useEffect(() => {
+    if (view === "daily") return;
+    let active = true;
+    setServerRecords(null);
+    attendanceApi
+      .listRecords({
+        from: range.from,
+        to: range.to,
+        moduleId: moduleId !== "all" ? moduleId : undefined,
+        limit: 500,
+      })
+      .then((rows) => {
+        if (active && Array.isArray(rows)) {
+          setServerRecords(rows);
+        }
+      })
+      .catch(() => {
+        if (active) setServerRecords(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [view, range.from, range.to, moduleId, attendance]);
+
   const scope = useMemo(() => {
     const s = q.trim().toLowerCase();
     return students.filter((x) => {
       if (batch !== "all" && x.batch !== batch) return false;
-      if (moduleId !== "all" && !x.moduleIds.includes(moduleId)) return false;
+      if (moduleId !== "all" && !x.moduleIds.some((mid) => matchesSelectedModule(mid))) return false;
       if (!s) return true;
       const matchesStudent = x.fullName.toLowerCase().includes(s) || x.id.toLowerCase().includes(s);
       if (matchesStudent) return true;
       return x.moduleIds.some((mid) => {
-        const m = modules.find((mod) => mod.id === mid);
+        const m = resolveModule(mid, modules);
         return m && (m.name.toLowerCase().includes(s) || m.code.toLowerCase().includes(s));
       });
     });
-  }, [students, batch, moduleId, q, modules]);
+  }, [students, batch, moduleId, matchesSelectedModule, q, modules]);
   const scopeIds = useMemo(() => new Set(scope.map((s) => s.id)), [scope]);
 
-  const recs = useMemo(
-    () =>
-      attendance.filter((a) => {
-        if (a.date < range.from || a.date > range.to) return false;
-        if (moduleId !== "all" && a.moduleId !== moduleId) return false;
-        if (!scopeIds.has(a.studentId)) return false;
-        const query = q.trim().toLowerCase();
-        if (!query) return true;
-        const student = getStudent(a.studentId);
-        const mod = getModule(a.moduleId);
-        const matchStudent =
-          student?.fullName?.toLowerCase().includes(query) ||
-          student?.id?.toLowerCase().includes(query) ||
-          a.studentId.toLowerCase().includes(query);
-        const matchMod =
-          mod?.name?.toLowerCase().includes(query) ||
-          mod?.code?.toLowerCase().includes(query) ||
-          a.moduleId.toLowerCase().includes(query);
-        return matchStudent || matchMod;
-      }),
-    [attendance, range, scopeIds, moduleId, q, getStudent, getModule],
-  );
+  const recs = useMemo(() => {
+    const source = view === "daily" ? attendance : (serverRecords ?? attendance);
+    return source.filter((a) => {
+      if (a.date < range.from || a.date > range.to) return false;
+      if (moduleId !== "all" && !matchesSelectedModule(a.moduleId)) return false;
+      if (!scopeIds.has(a.studentId)) return false;
+      const query = q.trim().toLowerCase();
+      if (!query) return true;
+      const student = getStudent(a.studentId);
+      const mod = getModule(a.moduleId);
+      const matchStudent =
+        student?.fullName?.toLowerCase().includes(query) ||
+        student?.id?.toLowerCase().includes(query) ||
+        a.studentId.toLowerCase().includes(query);
+      const matchMod =
+        mod?.name?.toLowerCase().includes(query) ||
+        mod?.code?.toLowerCase().includes(query) ||
+        a.moduleId.toLowerCase().includes(query);
+      return matchStudent || matchMod;
+    });
+  }, [view, serverRecords, attendance, range, scopeIds, moduleId, matchesSelectedModule, q, getStudent, getModule]);
 
   /* Daily roster rows */
   const rows = useMemo<Row[]>(() => {
@@ -327,7 +367,11 @@ export default function AttendancePage() {
     // Use server roster entries if available
     if (serverRoster !== null) {
       serverRoster.forEach((entry) => {
-        if (moduleId !== "all" && entry.module.id !== moduleId && entry.module.code !== moduleId) {
+        if (
+          moduleId !== "all" &&
+          !matchesSelectedModule(entry.module.id) &&
+          !matchesSelectedModule(entry.module.code)
+        ) {
           return;
         }
         if (batch !== "all" && entry.student.batch && entry.student.batch !== batch) {
@@ -355,7 +399,7 @@ export default function AttendancePage() {
           status: "active" as const,
         };
 
-        const moduleObj = resolveModule(entry.module.id, modules) ?? {
+        let moduleObj = resolveModule(entry.module.id, modules) ?? {
           id: entry.module.id,
           code: entry.module.code || entry.module.id,
           name: formatModuleName(entry.module.name || entry.module.id, modules),
@@ -368,18 +412,21 @@ export default function AttendancePage() {
         };
 
         if (!moduleObj.name || moduleObj.name.startsWith("Mod_") || moduleObj.name.startsWith("mod_")) {
-          moduleObj.name = formatModuleName(moduleObj.name || moduleObj.id, modules);
+          moduleObj = { ...moduleObj, name: formatModuleName(moduleObj.name || moduleObj.id, modules) };
         }
 
-        // Filter out raw orphan hex references if another module was available or format it
-        if (/^[0-9a-f]{6,}$/i.test(moduleObj.id.replace(/^mod_/i, "")) && studentObj.moduleIds.length > 1) {
+        // Replace legacy orphan hex references only when viewing all modules and ID isn't a real module
+        if (
+          moduleId === "all" &&
+          !modules.some((m) => m.id === moduleObj.id) &&
+          /^[0-9a-f]{6,}$/i.test(moduleObj.id.replace(/^mod_/i, "")) &&
+          studentObj.moduleIds.length > 1
+        ) {
           const otherMid = studentObj.moduleIds.find((id) => !/^[0-9a-f]{6,}$/i.test(id.replace(/^mod_/i, "")));
           if (otherMid) {
             const resolvedOther = resolveModule(otherMid, modules);
             if (resolvedOther) {
-              moduleObj.id = resolvedOther.id;
-              moduleObj.name = resolvedOther.name;
-              moduleObj.code = resolvedOther.code;
+              moduleObj = { ...resolvedOther };
             }
           }
         }
@@ -399,10 +446,14 @@ export default function AttendancePage() {
         if (s.status !== "active") return;
         if (moduleId === "all" && seenStudentIds.has(s.id)) return;
 
-        // Find student modules, filtering out orphan modules
+        // Find student modules, keeping real modules and filtering out unknown hex orphans
         const studentModules = s.moduleIds
           .map((mid) => resolveModule(mid, modules))
-          .filter((m): m is Module => !!m && !/^[0-9a-f]{6,}$/i.test(m.id.replace(/^mod_/i, "")));
+          .filter((m): m is Module => {
+            if (!m) return false;
+            const isReal = modules.some((mod) => mod.id.toLowerCase() === m.id.toLowerCase());
+            return isReal || !/^[0-9a-f]{6,}$/i.test(m.id.replace(/^mod_/i, ""));
+          });
 
         const targetModules =
           studentModules.length > 0
@@ -410,7 +461,7 @@ export default function AttendancePage() {
             : s.moduleIds.map((mid) => resolveModule(mid, modules)).filter((m): m is Module => !!m);
 
         for (const module of targetModules) {
-          if (moduleId !== "all" && module.id !== moduleId && module.code !== moduleId) continue;
+          if (moduleId !== "all" && !matchesSelectedModule(module.id) && !matchesSelectedModule(module.code)) continue;
 
           raw.push({
             key: `${s.id}_${module.id}`,
@@ -436,13 +487,19 @@ export default function AttendancePage() {
       const matchModuleCode = r.module.code?.toLowerCase().includes(query);
       return matchName || matchId || matchEmail || matchBatch || matchModuleName || matchModuleCode;
     });
-  }, [view, attendance, date, serverRoster, students, modules, scope, moduleId, q]);
+  }, [view, attendance, date, batch, serverRoster, students, modules, scope, moduleId, matchesSelectedModule, q]);
 
   const unmarked = rows.filter((r) => !r.record).length;
 
   /* Mark single attendance */
-  const mark = (s: Student, mid: string, status: AttendanceStatus, method: "manual" | "qr" = "manual") => {
-    const res = markAttendance(s.id, mid, date, status, method);
+  const mark = async (s: Student, mid: string, status: AttendanceStatus, method: "manual" | "qr" = "manual") => {
+    let res: "created" | "updated";
+    try {
+      res = await markAttendance(s.id, mid, date, status, method);
+    } catch (err) {
+      toast.error(`Attendance for ${s.fullName} was not saved: ${err instanceof Error ? err.message : "server error"}`);
+      return;
+    }
     const modCode = getModule(mid)?.code ?? "module";
 
     if (status === "absent") {
@@ -560,7 +617,7 @@ export default function AttendancePage() {
   /* Summaries for Weekly/Monthly tabs */
   const summaries = useMemo<Summary[]>(() => {
     let base: Summary[] = [];
-    if (serverSummaries && serverSummaries.length > 0) {
+    if (serverSummaries !== null) {
       base = serverSummaries
         .map((s) => {
           const existing = students.find((st) => st.id === s.student.id);
@@ -771,22 +828,22 @@ export default function AttendancePage() {
       {
         accessorKey: "present",
         header: "Present",
-        cell: (c) => <span className="num font-semibold text-[#7D41AB]">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-primary dark:text-secondary">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "late",
         header: "Late",
-        cell: (c) => <span className="num font-semibold text-[#A771CF]">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-secondary">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "absent",
         header: "Absent",
-        cell: (c) => <span className="num font-semibold text-[#4D1882]">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-navy dark:text-slate-200">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "excused",
         header: "Excused",
-        cell: (c) => <span className="num font-semibold text-[#BC99D9]">{c.getValue() as number}</span>,
+        cell: (c) => <span className="num font-semibold text-navy dark:text-secondary">{c.getValue() as number}</span>,
       },
       {
         accessorKey: "rate",
@@ -868,8 +925,10 @@ export default function AttendancePage() {
                   row.original.moduleId,
                   row.original.date,
                   e.target.value as AttendanceStatus,
+                ).then(
+                  () => toast.success("Attendance status updated"),
+                  () => toast.error("Attendance status was not saved. Please try again."),
                 );
-                toast.success("Attendance status updated");
               }}
             >
               {STATUSES.map((s) => (
@@ -889,7 +948,7 @@ export default function AttendancePage() {
           <button
             onClick={() => setDelTarget(row.original)}
             aria-label="Delete attendance record"
-            className="rounded-lg p-1 text-muted hover:text-rose-500 transition"
+            className="rounded-lg p-1 text-muted hover:text-navy dark:hover:text-secondary transition"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -904,13 +963,17 @@ export default function AttendancePage() {
     const map = new Map<string, AttendanceRecord>();
     const sorted = [...recs].sort((a, b) => b.date.localeCompare(a.date));
     for (const r of sorted) {
-      const key = `${r.studentId}_${r.date}`;
+      const key = `${r.studentId}_${r.moduleId}_${r.date}`;
       const existing = map.get(key);
       if (!existing) {
         map.set(key, r);
       } else {
-        const isExistingOrphan = /^[0-9a-f]{6,}$/i.test(existing.moduleId.replace(/^mod_/i, ""));
-        const isCurrentOrphan = /^[0-9a-f]{6,}$/i.test(r.moduleId.replace(/^mod_/i, ""));
+        const isExistingReal = modules.some((m) => m.id.toLowerCase() === existing.moduleId.toLowerCase());
+        const isCurrentReal = modules.some((m) => m.id.toLowerCase() === r.moduleId.toLowerCase());
+        const isExistingOrphan =
+          !isExistingReal && /^[0-9a-f]{6,}$/i.test(existing.moduleId.replace(/^mod_/i, ""));
+        const isCurrentOrphan =
+          !isCurrentReal && /^[0-9a-f]{6,}$/i.test(r.moduleId.replace(/^mod_/i, ""));
         if (isExistingOrphan && !isCurrentOrphan) {
           map.set(key, r);
         }
@@ -942,6 +1005,12 @@ export default function AttendancePage() {
   };
 
   const historyStudent = historyId ? getStudent(historyId) : undefined;
+
+  const filterSuffix = `${batch !== "all" ? ` · Batch: ${batch}` : ""}${
+    moduleId !== "all"
+      ? ` · Module: ${availableModules.find((m) => m.id === moduleId)?.name ?? formatModuleName(moduleId, modules)}`
+      : ""
+  }`;
 
   return (
     <>
@@ -1026,10 +1095,10 @@ export default function AttendancePage() {
           value={view}
           onChange={setView}
           items={[
+            { id: "records", label: "All Records" },
             { id: "daily", label: "Daily Roster" },
             { id: "weekly", label: "Weekly Summary" },
             { id: "monthly", label: "Monthly Trends" },
-            { id: "records", label: "All Records" },
           ]}
         />
         <p className="text-xs font-semibold text-muted bg-surface-2 px-3 py-1 rounded-xl border border-line">
@@ -1061,7 +1130,7 @@ export default function AttendancePage() {
               }
             />
             <div className="h-64 p-4 pt-2">
-              {(view === "monthly" ? trend.length : dayChart.length) === 0 ? (
+              {(view === "monthly" ? recs.length === 0 : dayChart.length === 0) ? (
                 <div className="flex h-full items-center justify-center text-sm text-muted">
                   No attendance data for this selection
                 </div>
@@ -1071,19 +1140,19 @@ export default function AttendancePage() {
                     <AreaChart data={trend} margin={{ left: -15, right: 8, top: 8 }}>
                       <defs>
                         <linearGradient id="rateFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#7D41AB" stopOpacity={0.4} />
-                          <stop offset="100%" stopColor="#BC99D9" stopOpacity={0.05} />
+                          <stop offset="0%" stopColor="#345BC1" stopOpacity={0.4} />
+                          <stop offset="100%" stopColor="#79C8FA" stopOpacity={0.05} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid {...gridProps} />
-                      <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} />
+                      <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} minTickGap={16} />
                       <YAxis domain={[0, 100]} tick={axisTick} tickLine={false} axisLine={false} unit="%" />
                       <Tooltip content={<ChartTooltip suffix="%" />} />
                       <Area
                         type="monotone"
                         dataKey="rate"
                         name="Rate"
-                        stroke="#7D41AB"
+                        stroke="#345BC1"
                         strokeWidth={2.5}
                         fill="url(#rateFill)"
                       />
@@ -1125,22 +1194,10 @@ export default function AttendancePage() {
           }
           subtitle={
             view === "daily"
-              ? `${rows.length} class entries · ${unmarked} unmarked · Target date: ${formatShortDate(date)}${
-                  moduleId !== "all"
-                    ? ` · Module: ${availableModules.find((m) => m.id === moduleId)?.name ?? formatModuleName(moduleId, modules)}`
-                    : ""
-                }`
+              ? `${rows.length} class entries · ${unmarked} unmarked · Target date: ${formatShortDate(date)}${filterSuffix}`
               : view === "records"
-              ? `${sortedRecs.length} total records · ${formatShortDate(range.from)} – ${formatShortDate(range.to)}${
-                  moduleId !== "all"
-                    ? ` · Module: ${availableModules.find((m) => m.id === moduleId)?.name ?? formatModuleName(moduleId, modules)}`
-                    : ""
-                }`
-              : `${summaries.length} enrolled students in range · ${formatShortDate(range.from)} – ${formatShortDate(range.to)}${
-                  moduleId !== "all"
-                    ? ` · Module: ${availableModules.find((m) => m.id === moduleId)?.name ?? formatModuleName(moduleId, modules)}`
-                    : ""
-                }`
+              ? `${sortedRecs.length} total records · ${formatShortDate(range.from)} – ${formatShortDate(range.to)}${filterSuffix}`
+              : `${summaries.length} enrolled students in range · ${formatShortDate(range.from)} – ${formatShortDate(range.to)}${filterSuffix}`
           }
           action={
             view === "daily" && unmarked > 0 ? (
@@ -1157,7 +1214,7 @@ export default function AttendancePage() {
         {recentBulkRecords.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/20 bg-primary/5 px-5 py-2.5 text-xs sm:text-sm">
             <div className="flex items-center gap-2 text-ink">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-primary dark:text-secondary shrink-0" />
               <span>
                 Marked <strong>{recentBulkRecords.length}</strong> unmarked students present for {formatShortDate(date)}.
               </span>
@@ -1165,7 +1222,7 @@ export default function AttendancePage() {
             <div className="flex items-center gap-2">
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 onClick={() => handleUndoBulkMark(recentBulkRecords)}
                 disabled={undoing}
                 className="h-7 px-2.5 text-xs"
@@ -1184,7 +1241,7 @@ export default function AttendancePage() {
           </div>
         )}
 
-        {/* Module selection dropdown filter for module-wise attendance view */}
+        {/* Batch & module selection filters for attendance view */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 bg-surface-2/40">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
@@ -1196,9 +1253,29 @@ export default function AttendancePage() {
             </div>
             <div className="h-4 w-px bg-line hidden sm:block"></div>
             <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-muted">Filter batch:</span>
+              <div className="w-48 max-w-full">
+                <Select
+                  aria-label="Filter by batch"
+                  value={batch}
+                  onChange={(e) => setBatch(e.target.value)}
+                  className="h-8.5 text-xs bg-surface"
+                >
+                  <option value="all">All batches</option>
+                  {batchOptions.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+            <div className="h-4 w-px bg-line hidden sm:block"></div>
+            <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-muted">Filter module:</span>
               <div className="w-60 max-w-full">
                 <Select
+                  aria-label="Filter by module"
                   value={moduleId}
                   onChange={(e) => setModuleId(e.target.value)}
                   className="h-8.5 text-xs bg-surface"
@@ -1213,13 +1290,16 @@ export default function AttendancePage() {
               </div>
             </div>
           </div>
-          {moduleId !== "all" && (
+          {(moduleId !== "all" || batch !== "all") && (
             <button
               type="button"
-              onClick={() => setModuleId("all")}
+              onClick={() => {
+                setModuleId("all");
+                setBatch("all");
+              }}
               className="text-xs text-brand hover:underline font-medium cursor-pointer"
             >
-              Reset to all modules
+              Reset filters
             </button>
           )}
         </div>
@@ -1263,8 +1343,12 @@ export default function AttendancePage() {
         confirmVariant="danger"
         onConfirm={async () => {
           if (delTarget) {
-            await deleteAttendanceRecord(delTarget.id);
-            toast.success("Attendance record removed");
+            try {
+              await deleteAttendanceRecord(delTarget.id);
+              toast.success("Attendance record removed");
+            } catch {
+              toast.error("Could not remove the record. Please try again.");
+            }
             setDelTarget(null);
           }
         }}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -47,12 +47,12 @@ import { RegisterStudentsModal } from "@/components/modules/RegisterStudentsModa
 import { cn, formatLkrPrice } from "@/lib/utils";
 
 const GRADS = [
-  "from-indigo-500 to-violet-500",
-  "from-teal-500 to-emerald-500",
-  "from-amber-500 to-orange-500",
-  "from-rose-500 to-pink-500",
-  "from-sky-500 to-indigo-500",
-  "from-fuchsia-500 to-purple-500",
+  "from-primary to-navy",
+  "from-secondary to-primary",
+  "from-navy to-primary",
+  "from-secondary to-navy",
+  "from-primary to-navy",
+  "from-navy to-primary",
 ];
 
 export default function ModulesPage() {
@@ -301,7 +301,7 @@ export default function ModulesPage() {
               variant="ghost"
               size="icon"
               aria-label="Delete"
-              className="hover:text-rose-500"
+              className="hover:text-navy dark:hover:text-secondary"
               onClick={() => setDelTarget({ id: row.original.id, name: row.original.name })}
             >
               <Trash2 className="h-4 w-4" />
@@ -479,7 +479,7 @@ export default function ModulesPage() {
         </Card>
       ) : error ? (
         <Card className="flex flex-col items-center justify-center px-6 py-14 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-navy/10 text-navy dark:bg-white/10 dark:text-secondary">
             <AlertCircle className="h-6 w-6" />
           </div>
           <h4 className="font-heading text-base font-bold">Could not load modules</h4>
@@ -583,7 +583,7 @@ export default function ModulesPage() {
                       variant="ghost"
                       size="icon"
                       aria-label="Delete"
-                      className="hover:text-rose-500"
+                      className="hover:text-navy dark:hover:text-secondary"
                       onClick={() => setDelTarget({ id: m.id, name: m.name })}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -647,7 +647,7 @@ export default function ModulesPage() {
         </div>
       ) : batchError ? (
         <Card className="flex flex-col items-center justify-center px-6 py-14 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-navy/10 text-navy dark:bg-white/10 dark:text-secondary">
             <AlertCircle className="h-6 w-6" />
           </div>
           <h4 className="font-heading text-base font-bold">Could not load batches</h4>
@@ -724,7 +724,7 @@ export default function ModulesPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="text-muted hover:bg-rose-500/10 hover:text-rose-500 transition-colors"
+                        className="text-muted hover:bg-navy/10 hover:text-navy dark:hover:bg-white/10 dark:hover:text-secondary transition-colors"
                         title={`Delete ${b.category === "grade" ? "grade" : "batch"} ${b.name}`}
                         aria-label={`Delete ${b.category === "grade" ? "grade" : "batch"} ${b.name}`}
                         onClick={() => setBatchDelTarget(b)}
@@ -812,7 +812,7 @@ export default function ModulesPage() {
           </div>
         ) : detailError && !detail ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-navy/10 text-navy dark:bg-white/10 dark:text-secondary">
               <AlertCircle className="h-5 w-5" />
             </div>
             <p className="font-heading text-sm font-bold">Could not load module details</p>
@@ -825,17 +825,17 @@ export default function ModulesPage() {
           detail && (
             <div className="space-y-5">
               {detail.description && <p className="text-sm text-muted">{detail.description}</p>}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-2xl bg-surface-2 p-3 text-center">
-                  <p className="num text-lg font-bold">{formatLkrPrice(detail.fee).replace("LKR ", "")}</p>
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                <div className="min-w-0 rounded-2xl bg-surface-2 p-2.5 sm:p-3 text-center">
+                  <p className="num truncate text-sm sm:text-lg font-bold">{formatLkrPrice(detail.fee).replace("LKR ", "")}</p>
                   <p className="text-[11px] text-muted">Fee (LKR)</p>
                 </div>
-                <div className="rounded-2xl bg-surface-2 p-3 text-center">
-                  <p className="num text-lg font-bold">{detail.enrolledCount}</p>
+                <div className="min-w-0 rounded-2xl bg-surface-2 p-2.5 sm:p-3 text-center">
+                  <p className="num text-sm sm:text-lg font-bold">{detail.enrolledCount}</p>
                   <p className="text-[11px] text-muted">Enrolled</p>
                 </div>
-                <div className="rounded-2xl bg-surface-2 p-3 text-center">
-                  <p className="text-lg font-bold">{detail.duration || "—"}</p>
+                <div className="min-w-0 rounded-2xl bg-surface-2 p-2.5 sm:p-3 text-center">
+                  <p className="truncate text-sm sm:text-lg font-bold">{detail.duration || "—"}</p>
                   <p className="text-[11px] text-muted">Duration</p>
                 </div>
               </div>
@@ -898,7 +898,7 @@ export default function ModulesPage() {
                           aria-label="Remove"
                           disabled={removingStudentId === s.id}
                           onClick={() => void handleRemoveStudent(s.id)}
-                          className="rounded-lg p-1 text-muted hover:bg-rose-500/10 hover:text-rose-500 disabled:opacity-40"
+                          className="rounded-lg p-1 text-muted hover:bg-navy/10 hover:text-navy dark:hover:bg-white/10 dark:hover:text-secondary disabled:opacity-40"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -966,7 +966,7 @@ export default function ModulesPage() {
                   Are you sure you want to permanently delete {activeDel?.category === "grade" ? "grade" : "batch"} <b>{activeDel?.name}</b>?
                 </p>
                 {((activeDel?.studentCount ?? 0) > 0 || (activeDel?.moduleCount ?? 0) > 0) && (
-                  <p className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-2.5 text-xs font-semibold text-rose-500">
+                  <p className="rounded-xl border border-navy/20 bg-navy/10 p-2.5 text-xs font-semibold text-navy dark:border-secondary/30 dark:bg-white/10 dark:text-secondary">
                     Warning: This {activeDel?.category === "grade" ? "grade" : "batch"} currently has {activeDel?.studentCount ?? 0} enrolled student(s) and {activeDel?.moduleCount ?? 0} associated module(s). Deleting it will remove the association.
                   </p>
                 )}

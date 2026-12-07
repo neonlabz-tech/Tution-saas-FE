@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -49,7 +49,7 @@ const STATUS_OPTIONS: { id: Filter; label: string }[] = [
   { id: "draft", label: "Draft" },
 ];
 const isAllBatches = (n: Notice) => n.allBatches === true || n.batches.length === 0;
-const PRIORITY_BAR = { high: "bg-rose-500", medium: "bg-amber-500", low: "bg-teal-500" };
+const PRIORITY_BAR = { high: "bg-navy dark:bg-secondary", medium: "bg-primary", low: "bg-secondary" };
 
 function formatExpiryLabel(n: Notice, st: NoticeState, now: Date): string {
   if (st === "draft") return "Draft";
@@ -343,7 +343,7 @@ export default function NoticesPage() {
                           variant="ghost"
                           size="icon"
                           aria-label="Delete"
-                          className="hover:text-rose-500"
+                          className="hover:text-navy dark:hover:text-secondary"
                           onClick={() => setDelId(n.id)}
                         >
                           <Trash2 className="h-4 w-4" />

@@ -66,7 +66,7 @@ export function buildPhysicalClasses(modules: Module[]): PhysicalClass[] {
 }
 
 const DUE_OFFSETS = [-21, -9, 5, 16];
-export function buildAssignments(modules: Module[], studentKey: string): Assignment[] {
+export function buildAssignments(modules: Module[], _studentKey: string): Assignment[] {
   const today = toISO(new Date());
   const out: Assignment[] = [];
   modules.forEach((m, mi) => {
@@ -74,8 +74,6 @@ export function buildAssignments(modules: Module[], studentKey: string): Assignm
       const due = addDays(new Date(), DUE_OFFSETS[i] + (mi % 3));
       const dueDate = `${toISO(due)}T23:59`;
       const id = `asg_${m.id}_${i + 1}`;
-      const h = hashStr(`${studentKey}:${id}`) % 100;
-      const maxMarks = i === 3 ? 100 : 50;
       const base: Assignment = {
         id,
         moduleId: m.id,

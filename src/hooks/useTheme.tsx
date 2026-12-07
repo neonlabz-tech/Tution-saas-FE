@@ -2,13 +2,9 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 export type ThemeMode = "light" | "dark" | "system";
 export const ACCENTS = [
-  { id: "medium-purple", label: "Medium Purple", color: "#8B51BE" },
-  { id: "soft-lilac", label: "Soft Lilac", color: "#BC99D9" },
-  { id: "vibrant-violet", label: "Vibrant Violet", color: "#A771CF" },
-  { id: "pastel-lavender", label: "Pastel Lavender", color: "#CBADE3" },
-  { id: "deep-violet", label: "Deep Violet", color: "#7948A2" },
-  { id: "royal-purple", label: "Royal Purple", color: "#4D1882" },
-  { id: "midnight-plum", label: "Midnight Plum", color: "#693AA0" },
+  { id: "royal-blue", label: "Royal Blue", color: "#345BC1" },
+  { id: "deep-blue", label: "Deep Navy", color: "#172D66" },
+  { id: "sky-blue", label: "Sky Blue", color: "#79C8FA" },
 ] as const;
 
 export type AccentId = (typeof ACCENTS)[number]["id"];
@@ -23,26 +19,34 @@ interface ThemeCtx {
 }
 const Ctx = createContext<ThemeCtx | null>(null);
 
-const read = (k: string, d: string) => {
+const readStorage = (storage: Storage, k: string, d: string) => {
   try {
-    return localStorage.getItem(k) || d;
+    return storage.getItem(k) || d;
   } catch {
     return d;
   }
 };
-const write = (k: string, v: string) => {
+const writeStorage = (storage: Storage, k: string, v: string) => {
   try {
-    localStorage.setItem(k, v);
+    storage.setItem(k, v);
   } catch {
     /* ignore */
   }
 };
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<ThemeMode>(() => read("eduflow-theme", "light") as ThemeMode);
+  const [mode, setMode] = useState<ThemeMode>(() => {
+    try {
+      localStorage.removeItem("eduflow-theme");
+    } catch {
+      /* ignore */
+    }
+    const saved = readStorage(sessionStorage, "eduflow-theme", "light");
+    return saved === "dark" || saved === "system" ? saved : "light";
+  });
   const [accent, setAccent] = useState(() => {
-    const saved = read("eduflow-accent", "medium-purple");
-    return ACCENTS.some((a) => a.id === saved) ? saved : "medium-purple";
+    const saved = readStorage(localStorage, "eduflow-accent", "royal-blue");
+    return ACCENTS.some((a) => a.id === saved) ? saved : "royal-blue";
   });
   const [sysDark, setSysDark] = useState(() => matchMedia("(prefers-color-scheme: dark)").matches);
 
@@ -56,12 +60,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const dark = mode === "dark" || (mode === "system" && sysDark);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    write("eduflow-theme", mode);
+    writeStorage(sessionStorage, "eduflow-theme", mode);
   }, [dark, mode]);
   useEffect(() => {
     const c = ACCENTS.find((a) => a.id === accent)?.color ?? ACCENTS[0].color;
     document.documentElement.style.setProperty("--color-primary", c);
-    write("eduflow-accent", accent);
+    writeStorage(localStorage, "eduflow-accent", accent);
   }, [accent]);
 
   const value = useMemo(() => ({ mode, setMode, dark, toggle: () => setMode(dark ? "light" : "dark"), accent, setAccent }), [mode, dark, accent]);

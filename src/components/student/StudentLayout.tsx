@@ -42,8 +42,8 @@ export function StudentLayout() {
           collapsed={collapsed}
           onToggleCollapse={() => setCollapsed((c) => !c)}
         />
-        <main className="mx-auto w-full min-w-0 max-w-[1500px] p-4 sm:p-6 lg:p-8">
-          <motion.div key={pathname} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: "easeOut" }}>
+        <main className="mx-auto w-full min-w-0 max-w-[1500px] p-3.5 sm:p-6 lg:p-8">
+          <motion.div key={pathname} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: "easeOut" }} className="w-full min-w-0">
             <Outlet />
           </motion.div>
         </main>

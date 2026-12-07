@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+﻿import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Banknote, CheckCircle2, Clock, Download, Plus, Trash2, Wallet } from "lucide-react";
 import {
   Badge,
@@ -27,7 +27,6 @@ import {
 import { PAYMENT_METHODS } from "@/lib/constants";
 import { periodLabel } from "@/lib/teacherApi";
 import { downloadSalaryReceipt } from "@/lib/teacherFiles";
-import { hashStr } from "@/data/mock/student";
 import { fmtDate, formatLkrPrice, todayISO } from "@/lib/utils";
 import type { SalaryStatus, TeacherProfile } from "@/types/teacher";
 
@@ -223,7 +222,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
       phone: t?.phone ?? "",
       qualification: t?.qualification ?? "",
       specialization: t?.specialization ?? "",
-      employeeNo: `TCH-${String(hashStr(item.teacherId) % 10000).padStart(4, "0")}`,
+      employeeNo: item.teacherId,
     };
     try {
       downloadSalaryReceipt(
@@ -332,7 +331,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           <Button
             size="icon"
             variant="ghost"
-            className="hover:text-rose-500"
+            className="hover:text-navy dark:hover:text-secondary"
             aria-label="Delete teacher payment"
             onClick={() => setDelTarget(p)}
           >
@@ -351,8 +350,8 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           label="Paid teacher salaries"
           value={formatLkrPrice(totalPaid)}
           icon={Wallet}
-          gradient="from-emerald-500 to-teal-500"
-          color="#10b981"
+          gradient="from-primary to-navy"
+          color="#345BC1"
           sub={`${paidItems.length} paid payout${paidItems.length === 1 ? "" : "s"}`}
         />
         <StatCard
@@ -360,8 +359,8 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           label="Pending payouts"
           value={formatLkrPrice(totalPending)}
           icon={Clock}
-          gradient="from-amber-500 to-orange-500"
-          color="#f59e0b"
+          gradient="from-secondary to-primary"
+          color="#79C8FA"
           sub={`${items.length - paidItems.length} awaiting payout`}
         />
         <StatCard
@@ -369,8 +368,8 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           label="Total records"
           value={String(items.length)}
           icon={Banknote}
-          gradient="from-indigo-500 to-violet-500"
-          color="#6366f1"
+          gradient="from-navy to-primary"
+          color="#172D66"
           sub={`Filter: ${yearFilter === "all" ? "All years" : yearFilter}`}
         />
       </div>
@@ -579,7 +578,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
           </div>
 
           {formErr && (
-            <p className="text-xs font-medium text-rose-500 sm:col-span-2">{formErr}</p>
+            <p className="text-xs font-medium text-navy dark:text-secondary sm:col-span-2">{formErr}</p>
           )}
         </form>
       </Modal>
@@ -590,13 +589,13 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
         onConfirm={() => void handleDeleteConfirm()}
         loading={deleting}
         title="Delete teacher payment?"
-        message={
+        text={
           delTarget
             ? `Remove the ${periodLabel(delTarget.period)} salary record (${formatLkrPrice(delTarget.net)}) for ${teacherMap.get(delTarget.teacherId)?.fullName ?? delTarget.teacherName ?? delTarget.teacherId}?`
             : ""
         }
-        confirmText="Delete"
-        tone="danger"
+        confirmLabel="Delete"
+        confirmVariant="danger"
       />
     </div>
   );

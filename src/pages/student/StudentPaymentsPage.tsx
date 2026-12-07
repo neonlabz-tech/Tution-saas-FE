@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock3, Download, Receipt, Wallet } from "lucide-react";
 import { Badge, Button, Card, CardHeader, PageHeader, ProgressBar, SearchInput, Select } from "@/components/ui/primitives";
 import { DataTable, type Columns } from "@/components/ui/data-table";
@@ -77,11 +77,11 @@ export default function StudentPaymentsPage() {
           <PageHeader title="Payments" description="Your full payment history, what's still due, and downloadable e-receipts." />
 
           {/* Outstanding: prominent */}
-          <Card className={`mb-6 overflow-hidden ${data.paymentSummary.overdue > 0 ? "border-rose-500/40" : ""}`}>
+          <Card className={`mb-6 overflow-hidden ${data.paymentSummary.overdue > 0 ? "border-navy/30 dark:border-secondary/40" : ""}`}>
             <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-              <div className={`p-4 sm:p-6 ${data.paymentSummary.outstanding > 0 ? "bg-gradient-to-br from-amber-500/10 to-rose-500/10" : "bg-gradient-to-br from-emerald-500/10 to-teal-500/10"}`}>
+              <div className={`p-4 sm:p-6 ${data.paymentSummary.outstanding > 0 ? "bg-gradient-to-br from-navy/10 to-navy/10" : "bg-gradient-to-br from-primary/10 to-secondary/15"}`}>
                 <div className="flex items-center gap-2 text-xs font-semibold text-muted">
-                  {data.paymentSummary.outstanding > 0 ? <AlertTriangle className="h-4 w-4 text-amber-500" /> : <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
+                  {data.paymentSummary.outstanding > 0 ? <AlertTriangle className="h-4 w-4 text-navy dark:text-secondary" /> : <CheckCircle2 className="h-4 w-4 text-primary dark:text-secondary" />}
                   Outstanding balance
                 </div>
                 <p className="num mt-2 text-2xl xs:text-3xl sm:text-4xl font-bold tracking-tight">{fmtLKR(data.paymentSummary.outstanding)}</p>
@@ -89,7 +89,7 @@ export default function StudentPaymentsPage() {
                 <ProgressBar className="mt-5" tone={data.paymentSummary.overdue > 0 ? "rose" : "teal"} value={data.paymentSummary.totalFees ? (data.paymentSummary.paid / data.paymentSummary.totalFees) * 100 : 0} />
                 <p className="mt-1.5 text-[11px] text-muted">{fmtLKR(data.paymentSummary.paid)} paid of {fmtLKR(data.paymentSummary.totalFees)} total course fees</p>
                 {data.paymentSummary.pendingVerification > 0 && (
-                  <p className="mt-3 flex items-start gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400"><Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" />{fmtLKR(data.paymentSummary.pendingVerification)} bank transfer is being verified and isn't deducted yet.</p>
+                  <p className="mt-3 flex items-start gap-2 rounded-xl bg-secondary/15 px-3 py-2 text-xs text-navy dark:text-secondary"><Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" />{fmtLKR(data.paymentSummary.pendingVerification)} bank transfer is being verified and isn't deducted yet.</p>
                 )}
               </div>
               <div className="p-4 sm:p-5">
@@ -105,7 +105,7 @@ export default function StudentPaymentsPage() {
                       <DueBadge status={d.status} />
                     </div>
                   ))}
-                  {data.dues.length === 0 && <p className="py-6 text-center text-sm text-emerald-600 dark:text-emerald-400">All course fees are settled. Nothing due 🎉</p>}
+                  {data.dues.length === 0 && <p className="py-6 text-center text-sm text-primary dark:text-secondary">All course fees are settled. Nothing due 🎉</p>}
                 </div>
                 {data.dues.length > 0 && <p className="mt-3 text-[11px] text-muted">To pay, visit the front desk or transfer to the institute account and upload your slip at the office.</p>}
               </div>
@@ -113,10 +113,10 @@ export default function StudentPaymentsPage() {
           </Card>
 
           <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard index={0} label="Total course fees" value={fmtLKR(data.paymentSummary.totalFees)} icon={Wallet} gradient="from-indigo-500 to-violet-500" color="#6366F1" sub={`${data.modules.length} registered modules`} />
-            <StatCard index={1} label="Total paid" value={fmtLKR(data.paymentSummary.paid)} icon={CheckCircle2} gradient="from-teal-500 to-emerald-500" color="#14B8A6" sub={`${data.payments.filter((p) => p.status === "paid").length} confirmed payments`} />
-            <StatCard index={2} label="Pending verification" value={fmtLKR(data.paymentSummary.pendingVerification)} icon={Clock3} gradient="from-amber-500 to-orange-500" color="#F59E0B" sub={data.paymentSummary.pendingVerification ? "Awaiting confirmation" : "No pending payments"} />
-            <StatCard index={3} label="Overdue" value={fmtLKR(data.paymentSummary.overdue)} icon={AlertTriangle} gradient="from-rose-500 to-pink-500" color="#F43F5E" sub={data.paymentSummary.overdue ? "Please settle soon" : "You're on track"} />
+            <StatCard index={0} label="Total course fees" value={fmtLKR(data.paymentSummary.totalFees)} icon={Wallet} gradient="from-primary to-navy" color="#345BC1" sub={`${data.modules.length} registered modules`} />
+            <StatCard index={1} label="Total paid" value={fmtLKR(data.paymentSummary.paid)} icon={CheckCircle2} gradient="from-secondary to-primary" color="#79C8FA" sub={`${data.payments.filter((p) => p.status === "paid").length} confirmed payments`} />
+            <StatCard index={2} label="Pending verification" value={fmtLKR(data.paymentSummary.pendingVerification)} icon={Clock3} gradient="from-navy to-primary" color="#172D66" sub={data.paymentSummary.pendingVerification ? "Awaiting confirmation" : "No pending payments"} />
+            <StatCard index={3} label="Overdue" value={fmtLKR(data.paymentSummary.overdue)} icon={AlertTriangle} gradient="from-navy to-primary" color="#172D66" sub={data.paymentSummary.overdue ? "Please settle soon" : "You're on track"} />
           </div>
 
           <Card className="min-w-0 overflow-hidden">

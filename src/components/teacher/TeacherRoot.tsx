@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { ShieldAlert } from "lucide-react";
 import { Button, Card, EmptyState } from "@/components/ui/primitives";
@@ -25,7 +25,7 @@ export function RequireTeacher({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
         <Card className="w-full max-w-md">
           <EmptyState
-            icon={<ShieldAlert className="h-6 w-6 text-rose-500" />}
+            icon={<ShieldAlert className="h-6 w-6 text-navy dark:text-secondary" />}
             title="This area is for teachers"
             text={`You're signed in as ${user.role.replace("_", " ")}. Sign in with a teacher account to open the Teacher Dashboard.`}
             action={

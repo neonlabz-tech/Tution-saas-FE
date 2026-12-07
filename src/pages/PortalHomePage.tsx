@@ -27,7 +27,7 @@ const portals = [
 
 export default function PortalHomePage() {
   return (
-    <main className="relative flex h-screen h-dvh items-center justify-center overflow-hidden bg-canvas px-4 py-4 text-ink sm:py-8">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-y-auto bg-canvas px-4 py-6 text-ink sm:py-8">
       <div className="pointer-events-none absolute inset-0 bg-mesh opacity-[0.07]" />
       <div className="relative w-full max-w-5xl">
         <header className="mx-auto mb-6 max-w-2xl text-center sm:mb-8">
@@ -56,25 +56,28 @@ export default function PortalHomePage() {
           </p>
         </header>
 
-        <section aria-label="Choose a portal" className="grid grid-cols-3 gap-2 sm:gap-4">
+        <section aria-label="Choose a portal" className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           {portals.map(({ title, description, to, icon: Icon, label }) => (
             <article
               key={title}
-              className="flex flex-col rounded-2xl border border-line bg-surface p-3 shadow-pop transition duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl sm:rounded-3xl sm:p-6 lg:p-7"
+              className="flex flex-col rounded-2xl border border-line bg-surface p-4 shadow-pop transition duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl sm:rounded-3xl sm:p-6 lg:p-7"
             >
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-brand sm:mb-5 sm:h-12 sm:w-12 sm:rounded-2xl">
-                <Icon className="h-6 w-6" aria-hidden="true" />
+              <div className="flex items-center gap-3 sm:block">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-brand sm:mb-5 sm:h-12 sm:w-12 sm:rounded-2xl">
+                  <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-heading text-base font-bold sm:text-xl">{title}</h2>
+                  <p className="mt-0.5 text-xs leading-5 text-muted sm:mt-2 sm:min-h-12 sm:text-sm sm:leading-6">{description}</p>
+                </div>
               </div>
-              <h2 className="font-heading text-sm font-bold sm:text-xl">{title}</h2>
-              <p className="mt-2 hidden min-h-12 flex-1 text-sm leading-6 text-muted sm:block">{description}</p>
               <Link
                 to={to}
                 aria-label={`Continue to ${label} login`}
-                className="mt-4 inline-flex min-h-10 items-center justify-center gap-1 rounded-lg bg-primary px-2 py-2 text-xs font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:mt-6 sm:min-h-11 sm:gap-2 sm:rounded-xl sm:px-4 sm:py-3 sm:text-sm"
+                className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:mt-6 sm:py-3"
               >
-                <span className="sm:hidden">Sign in</span>
-                <span className="hidden sm:inline">Continue to {title}</span>
-                <ArrowRight className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+                <span>Continue to {title}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </article>
           ))}

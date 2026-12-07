@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Copy } from "lucide-react";
@@ -9,10 +9,10 @@ import { Button, Field, Input, MultiSelect, Select } from "@/components/ui/primi
 import { useToast } from "@/components/ui/toast";
 import { useAppData } from "@/hooks/useAppData";
 import { listBatches } from "@/api/batches";
-import { todayISO } from "@/lib/utils";
+import { todayISO, randomTempPassword } from "@/lib/utils";
 
 export function generateAutoTeacherPassword(): string {
-  return `Tch@${Math.floor(100000 + Math.random() * 900000)}`;
+  return randomTempPassword("Tch");
 }
 
 const schema = z.object({
@@ -177,7 +177,7 @@ function Inner({
               onClick={() => void copyPassword()}
               title="Copy password"
             >
-              {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+              {copied ? <Check className="h-4 w-4 text-primary dark:text-secondary" /> : <Copy className="h-4 w-4" />}
               {copied ? "Copied" : "Copy"}
             </Button>
             <Button

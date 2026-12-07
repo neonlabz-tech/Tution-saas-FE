@@ -126,6 +126,13 @@ export function initials(name: string): string {
     .join("");
 }
 
+/** Random temporary password from a CSPRNG (ambiguous characters omitted). */
+export function randomTempPassword(prefix: string, length = 10): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(length));
+  return `${prefix}@${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
+}
+
 export const uid = (prefix: string) => `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
 
 /** Locally generated opaque reference for QR codes. It carries no personal data. */
@@ -170,6 +177,78 @@ export function isNoticeExpired(
   return now.getTime() >= getNoticeExpiryDate(notice).getTime();
 }
 
+export interface NotificationExcelAttachment {
+  noticeId: string;
+  fileName: string;
+  size?: number;
+}
+
+const EXCEL_NOTICE_EXT_RE = /\.(xlsx?|csv)$/i;
+
+export function getExcelNoticeAttachment(item: {
+  type?: string;
+  metadata?: Record<string, unknown>;
+}): NotificationExcelAttachment | null {
+  if (item.type !== "notice" || !item.metadata) return null;
+  const noticeId = typeof item.metadata.noticeId === "string" ? item.metadata.noticeId : null;
+  const att = item.metadata.attachment as { fileName?: unknown; size?: unknown } | null | undefined;
+  if (!noticeId || !att || typeof att.fileName !== "string") return null;
+  if (!EXCEL_NOTICE_EXT_RE.test(att.fileName)) return null;
+  return {
+    noticeId,
+    fileName: att.fileName,
+    size: typeof att.size === "number" ? att.size : undefined,
+  };
+}
+
+export async function downloadBlobResponse(res: Response, fallbackFileName: string): Promise<void> {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const disposition = res.headers.get("content-disposition") ?? "";
+  const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+  const plainMatch = disposition.match(/filename="?([^";]+)"?/i);
+  const fileName = utf8Match?.[1]
+    ? decodeURIComponent(utf8Match[1])
+    : (plainMatch?.[1] ?? fallbackFileName);
+
+  const blob = await res.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = objectUrl;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
+export async function triggerPresignedFileDownload(url: string, fileName: string): Promise<void> {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  try {
+    const res = await fetch(url);
+    if (res.ok) {
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      return;
+    }
+  } catch {
+    /* Fall back to hidden iframe when cross-origin storage blocks fetch CORS */
+  }
+
+  const iframe = document.createElement("iframe");
+  iframe.style.display = "none";
+  iframe.setAttribute("aria-hidden", "true");
+  iframe.src = url;
+  document.body.appendChild(iframe);
+  window.setTimeout(() => iframe.remove(), 60_000);
+}
+
 export function downloadDataUrl(url: string, filename: string) {
   const a = document.createElement("a");
   a.href = url;
@@ -177,6 +256,88 @@ export function downloadDataUrl(url: string, filename: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
+}
+
+export interface MonthlyPaymentDetails {
+  paymentMonth: string;
+  currentMonthFee: number;
+  currentMonthPaid: number;
+  currentMonthPending: number;
+  currentMonthPercent: number;
+  currentMonthStatus: "paid" | "partial" | "pending";
+  lastMonth: string;
+  previousMonthFee: number;
+  lastMonthPaid: number;
+  lastMonthPending: number;
+  previousMonthStatus: "paid" | "pending";
+  enrolledLastMonth: boolean;
+  totalOutstanding: number;
+}
+
+export function getMonthBounds(referenceDate: string) {
+  const safeDate = /^\d{4}-\d{2}-\d{2}/.test(referenceDate) ? referenceDate.slice(0, 10) : todayISO();
+  const [year, month] = safeDate.split("-").map(Number);
+  const lastMonthDate = new Date(Date.UTC(year, month - 2, 1));
+  return {
+    paymentMonth: safeDate.slice(0, 7),
+    lastMonth: lastMonthDate.toISOString().slice(0, 7),
+  };
+}
+
+export function formatMonthLabel(monthKey: string, style: "long" | "short" = "long") {
+  const [year, month] = monthKey.split("-").map(Number);
+  if (!year || !month) return monthKey;
+  return new Intl.DateTimeFormat("en-US", {
+    month: style,
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
+export function computeMonthlyPaymentDetails(
+  feeTotal: number,
+  payments: { type?: string; category?: string; amount: number; date: string }[] | undefined,
+  enrollmentDate: string | undefined,
+  referenceDate = todayISO(),
+): MonthlyPaymentDetails {
+  const { paymentMonth, lastMonth } = getMonthBounds(referenceDate);
+  const tuitionPayments = (payments ?? []).filter(
+    (tx) => (!tx.type || tx.type === "income") && (!tx.category || tx.category === "Tuition fees"),
+  );
+
+  const enrolledLastMonth = !enrollmentDate || enrollmentDate.slice(0, 7) <= lastMonth;
+  const previousMonthFee = enrolledLastMonth ? feeTotal : 0;
+  const lastMonthPaid = tuitionPayments
+    .filter((tx) => tx.date.startsWith(lastMonth))
+    .reduce((sum, tx) => sum + tx.amount, 0);
+  const lastMonthPending = Math.max(0, previousMonthFee - lastMonthPaid);
+  const previousMonthStatus: "paid" | "pending" = lastMonthPending === 0 ? "paid" : "pending";
+
+  const currentMonthFee = feeTotal;
+  const currentMonthPaid = tuitionPayments
+    .filter((tx) => tx.date.startsWith(paymentMonth))
+    .reduce((sum, tx) => sum + tx.amount, 0);
+  const currentMonthPending = Math.max(0, currentMonthFee - currentMonthPaid);
+  const currentMonthPercent =
+    currentMonthFee > 0 ? Math.min(100, Math.round((currentMonthPaid / currentMonthFee) * 100)) : 100;
+  const currentMonthStatus: "paid" | "partial" | "pending" =
+    currentMonthPending === 0 ? "paid" : currentMonthPaid > 0 ? "partial" : "pending";
+
+  return {
+    paymentMonth,
+    currentMonthFee,
+    currentMonthPaid,
+    currentMonthPending,
+    currentMonthPercent,
+    currentMonthStatus,
+    lastMonth,
+    previousMonthFee,
+    lastMonthPaid,
+    lastMonthPending,
+    previousMonthStatus,
+    enrolledLastMonth,
+    totalOutstanding: lastMonthPending + currentMonthPending,
+  };
 }
 
 /** Audio & haptic feedback for QR scanning events */

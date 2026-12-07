@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, UserX } from "lucide-react";
 import { Button, Card, EmptyState } from "@/components/ui/primitives";
@@ -27,7 +27,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   return (
     <Card>
       <EmptyState
-        icon={<AlertCircle className="h-6 w-6 text-rose-500" />}
+        icon={<AlertCircle className="h-6 w-6 text-navy dark:text-secondary" />}
         title="Something went wrong"
         text={message}
         action={onRetry && <Button onClick={onRetry}>Try again</Button>}

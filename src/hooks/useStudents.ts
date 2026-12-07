@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getStudentById, listStudents } from "@/api/students";
-import type { StudentDetail, StudentListResponse, StudentQueryParams } from "@/types";
+import type { StudentDetail, StudentListResponse, StudentListItem, StudentQueryParams } from "@/types";
 
 function isAbortError(err: unknown): boolean {
   return err instanceof DOMException && err.name === "AbortError";

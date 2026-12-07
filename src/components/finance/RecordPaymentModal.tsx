@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Search, X } from "lucide-react";
 import { Modal } from "@/components/ui/overlays";
 import { Avatar, Badge, Button, Field, Input, ProgressBar, Select, Skeleton } from "@/components/ui/primitives";
@@ -347,7 +347,7 @@ function PaymentForm({
                       <span
                         className={cn(
                           "num shrink-0 text-xs font-semibold",
-                          s.outstanding > 0 ? "text-rose-500" : "text-emerald-500",
+                          s.outstanding > 0 ? "text-navy dark:text-secondary" : "text-primary dark:text-secondary",
                         )}
                       >
                         {s.outstanding > 0 ? formatLkrPrice(s.outstanding) : "Settled"}
@@ -374,18 +374,18 @@ function PaymentForm({
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-3 text-center">
-                <div>
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+                <div className="min-w-0">
                   <p className="text-[11px] text-muted">Total fees</p>
-                  <p className="num text-sm font-semibold">{formatLkrPrice(totalFee)}</p>
+                  <p className="num truncate text-xs sm:text-sm font-semibold">{formatLkrPrice(totalFee)}</p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[11px] text-muted">Paid</p>
-                  <p className="num text-sm font-semibold text-emerald-500">{formatLkrPrice(totalPaid)}</p>
+                  <p className="num truncate text-xs sm:text-sm font-semibold text-primary dark:text-secondary">{formatLkrPrice(totalPaid)}</p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[11px] text-muted">Outstanding</p>
-                  <p className="num text-sm font-semibold text-rose-500">{formatLkrPrice(owed)}</p>
+                  <p className="num truncate text-xs sm:text-sm font-semibold text-navy dark:text-slate-200">{formatLkrPrice(owed)}</p>
                 </div>
               </div>
               <ProgressBar className="mt-3" tone="teal" value={totalFee ? (totalPaid / totalFee) * 100 : 0} />
@@ -480,7 +480,7 @@ function PaymentForm({
         />
       </Field>
 
-      {error && <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-500">{error}</p>}
+      {error && <p className="rounded-xl bg-navy/10 px-3 py-2 text-xs font-medium text-navy dark:bg-white/10 dark:text-secondary">{error}</p>}
     </form>
   );
 }

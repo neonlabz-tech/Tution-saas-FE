@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -48,9 +48,9 @@ import {
 import { formatLkrPrice } from "@/lib/utils";
 
 const PAYMENT_STATUS_META: Record<string, { label: string; color: string }> = {
-  paid: { label: "Fully paid", color: "#10B981" },
-  partial: { label: "Partially paid", color: "#F59E0B" },
-  unpaid: { label: "Unpaid", color: "#F43F5E" },
+  paid: { label: "Fully paid", color: "#345BC1" },
+  partial: { label: "Partially paid", color: "#79C8FA" },
+  unpaid: { label: "Unpaid", color: "#172D66" },
   unassigned: { label: "No modules yet", color: "#94A3B8" },
 };
 
@@ -194,7 +194,7 @@ export default function AnalyticsPage() {
       (overview?.paymentStatusBreakdown ?? []).map((p) => {
         const meta = PAYMENT_STATUS_META[p.name] ?? {
           label: p.name,
-          color: "#7D41AB",
+          color: "#345BC1",
         };
         return {
           name: meta.label,
@@ -207,12 +207,12 @@ export default function AnalyticsPage() {
 
   const dash = loading && !overview ? "…" : undefined;
   const kpis = [
-    { l: "Revenue", v: dash ?? formatLkrPrice(income), i: TrendingUp, c: "from-[#8B51BE] to-[#6D3599]" },
-    { l: "Expenses", v: dash ?? formatLkrPrice(expense), i: TrendingDown, c: "from-[#4D1882] to-[#2B0A4D]" },
-    { l: "Profit margin", v: dash ?? `${margin}%`, i: Percent, c: "from-[#A771CF] to-[#552780]" },
-    { l: "New students", v: dash ?? String(overview?.kpis.newEnrollments ?? 0), i: GraduationCap, c: "from-[#BC99D9] to-[#713E99]" },
-    { l: "Avg attendance", v: dash ?? `${Math.round(overview?.kpis.attendanceRate ?? 0)}%`, i: UserCheck, c: "from-[#CBADE3] to-[#A774D1]" },
-    { l: "Outstanding", v: dash ?? formatLkrPrice(overview?.kpis.totalOutstanding ?? 0), i: Banknote, c: "from-[#693AA0] to-[#2F164E]" },
+    { l: "Revenue", v: dash ?? formatLkrPrice(income), i: TrendingUp, c: "from-primary to-navy" },
+    { l: "Expenses", v: dash ?? formatLkrPrice(expense), i: TrendingDown, c: "from-navy to-primary" },
+    { l: "Profit margin", v: dash ?? `${margin}%`, i: Percent, c: "from-secondary to-primary" },
+    { l: "New students", v: dash ?? String(overview?.kpis.newEnrollments ?? 0), i: GraduationCap, c: "from-primary to-navy" },
+    { l: "Avg attendance", v: dash ?? `${Math.round(overview?.kpis.attendanceRate ?? 0)}%`, i: UserCheck, c: "from-secondary to-navy" },
+    { l: "Outstanding", v: dash ?? formatLkrPrice(overview?.kpis.totalOutstanding ?? 0), i: Banknote, c: "from-navy to-primary" },
   ];
 
   return (
@@ -256,7 +256,7 @@ export default function AnalyticsPage() {
         <ChartCard
           title="Revenue trend"
           subtitle="Total income over time"
-          legend={[{ label: "Income", color: "#7D41AB" }]}
+          legend={[{ label: "Income", color: "#345BC1" }]}
         >
           {loading ? (
             <Empty loading />
@@ -273,9 +273,9 @@ export default function AnalyticsPage() {
                   type="monotone"
                   dataKey="income"
                   name="Income"
-                  stroke="#7D41AB"
+                  stroke="#345BC1"
                   strokeWidth={3}
-                  dot={{ r: 3, fill: "#7D41AB" }}
+                  dot={{ r: 3, fill: "#345BC1" }}
                   activeDot={{ r: 6 }}
                 />
               </LineChart>
@@ -287,8 +287,8 @@ export default function AnalyticsPage() {
           title="Income vs expenses"
           subtitle="Side-by-side comparison"
           legend={[
-            { label: "Income", color: "#7D41AB" },
-            { label: "Expenses", color: "#4D1882" },
+            { label: "Income", color: "#345BC1" },
+            { label: "Expenses", color: "#172D66" },
           ]}
         >
           {loading ? (
@@ -302,8 +302,8 @@ export default function AnalyticsPage() {
                 <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} interval="preserveStartEnd" />
                 <YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={moneyTick} />
                 <Tooltip content={<ChartTooltip money />} cursor={cursorStyle} />
-                <Bar dataKey="income" name="Income" fill="#7D41AB" radius={[6, 6, 0, 0]} maxBarSize={26} />
-                <Bar dataKey="expense" name="Expenses" fill="#4D1882" radius={[6, 6, 0, 0]} maxBarSize={26} />
+                <Bar dataKey="income" name="Income" fill="#345BC1" radius={[6, 6, 0, 0]} maxBarSize={26} />
+                <Bar dataKey="expense" name="Expenses" fill="#172D66" radius={[6, 6, 0, 0]} maxBarSize={26} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -313,8 +313,8 @@ export default function AnalyticsPage() {
           title="Student enrollment"
           subtitle="Total students and new enrollments"
           legend={[
-            { label: "Total", color: "#7D41AB" },
-            { label: "New", color: "#BC99D9" },
+            { label: "Total", color: "#345BC1" },
+            { label: "New", color: "#79C8FA" },
           ]}
         >
           {loading ? (
@@ -326,8 +326,8 @@ export default function AnalyticsPage() {
               <AreaChart data={enroll} margin={{ left: -15, right: 8, top: 8 }}>
                 <defs>
                   <linearGradient id="enrFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7D41AB" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="#7D41AB" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#345BC1" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="#345BC1" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid {...gridProps} />
@@ -338,7 +338,7 @@ export default function AnalyticsPage() {
                   type="monotone"
                   dataKey="total"
                   name="Total students"
-                  stroke="#7D41AB"
+                  stroke="#345BC1"
                   strokeWidth={2.5}
                   fill="url(#enrFill)"
                 />
@@ -346,9 +346,9 @@ export default function AnalyticsPage() {
                   type="monotone"
                   dataKey="added"
                   name="New enrollments"
-                  stroke="#BC99D9"
+                  stroke="#79C8FA"
                   strokeWidth={2}
-                  fill="#BC99D9"
+                  fill="#79C8FA"
                   fillOpacity={0.2}
                 />
               </AreaChart>
@@ -359,7 +359,7 @@ export default function AnalyticsPage() {
         <ChartCard
           title="Attendance trend"
           subtitle="Daily attendance rate (%)"
-          legend={[{ label: "Rate", color: "#A771CF" }]}
+          legend={[{ label: "Rate", color: "#79C8FA" }]}
         >
           {loading ? (
             <Empty loading />
@@ -376,7 +376,7 @@ export default function AnalyticsPage() {
                   type="monotone"
                   dataKey="rate"
                   name="Attendance"
-                  stroke="#A771CF"
+                  stroke="#79C8FA"
                   strokeWidth={3}
                   dot={false}
                   activeDot={{ r: 6 }}
@@ -520,7 +520,7 @@ export default function AnalyticsPage() {
 
       <Card className="mt-6 min-w-0">
         <CardHeader title="Module performance" subtitle="Enrollment, collected revenue and attendance by module" />
-        <div className="overflow-x-auto p-2 pt-4">
+        <div className="overflow-x-auto p-2 pt-4" tabIndex={0} role="region" aria-label="Module performance table">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
               <tr className="text-[11px] uppercase tracking-wider text-muted select-none">
@@ -622,8 +622,8 @@ export default function AnalyticsPage() {
                       </div>
                     </td>
                     <td className="num px-4 py-3 font-semibold">{m.enrolled}</td>
-                    <td className="num px-4 py-3 font-semibold text-emerald-500">{formatLkrPrice(m.collected)}</td>
-                    <td className="num px-4 py-3 font-semibold text-rose-500">{formatLkrPrice(m.owed)}</td>
+                    <td className="num px-4 py-3 font-semibold text-primary dark:text-secondary">{formatLkrPrice(m.collected)}</td>
+                    <td className="num px-4 py-3 font-semibold text-navy dark:text-slate-200">{formatLkrPrice(m.owed)}</td>
                     <td className="px-4 py-3">
                       <div className="flex min-w-[130px] items-center gap-2">
                         <ProgressBar

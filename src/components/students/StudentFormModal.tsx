@@ -12,7 +12,7 @@ import { createStudentWithMeta, getStudentById, updateStudent } from "@/api/stud
 import { createNotification } from "@/api/notifications";
 import { useAuth } from "@/hooks/useAuth";
 import { applyApiValidationErrors } from "@/lib/api";
-import { toDateInput, todayISO } from "@/lib/utils";
+import { toDateInput, todayISO, randomTempPassword } from "@/lib/utils";
 
 const ALLOWED_NAV_KEYS = new Set([
   "Backspace",
@@ -65,7 +65,7 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 export function generateAutoPassword(): string {
-  return `Stu@${Math.floor(100000 + Math.random() * 900000)}`;
+  return randomTempPassword("Stu");
 }
 
 type EditableStudent = StudentListItem | StudentDetail;

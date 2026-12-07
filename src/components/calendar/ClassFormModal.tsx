@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -19,7 +19,7 @@ import { createNotification } from "@/api/notifications";
 import { useAuth } from "@/hooks/useAuth";
 import { applyApiValidationErrors, teachersApi, type TeacherListItem } from "@/lib/api";
 import { useBatches } from "@/hooks/useBatches";
-import { cn, todayISO } from "@/lib/utils";
+import { cn, todayISO, toLocalDT } from "@/lib/utils";
 
 const schema = z
   .object({
@@ -439,7 +439,7 @@ function Inner({
             className={cn(
               "flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm font-medium transition",
               classType === "physical"
-                ? "border-teal-500/40 bg-teal-500/5 text-ink shadow-sm"
+                ? "border-primary/40 bg-primary/5 text-ink shadow-sm"
                 : "border-line bg-surface-2/40 text-muted hover:border-line hover:text-ink",
             )}
           >
@@ -452,7 +452,7 @@ function Inner({
               className="h-4 w-4 rounded border-line text-brand accent-brand focus:ring-brand"
             />
             <span className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              <MapPin className="h-4 w-4 text-primary dark:text-secondary" />
               Physical class
             </span>
           </label>

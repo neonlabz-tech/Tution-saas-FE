@@ -1,13 +1,10 @@
 /* ==========================================================================
-   Global Color Theme & Design Tokens — Vector Gradient Purple/Violet Palette
-   Palette extracted from official 7-gradient set:
-     - Bar 1 (Medium Purple): #8B51BE / #7D41AB / #6D3599
-     - Bar 2 (Soft Lilac): #BC99D9 / #9A6DBC / #713E99
-     - Bar 3 (Vibrant Violet): #A771CF / #7A49A3 / #552780
-     - Bar 4 (Pastel Lavender): #E8DAF3 / #CBADE3 / #A774D1
-     - Bar 5 (Deep Violet): #A774D1 / #7948A2 / #461A71
-     - Bar 6 (Imperial Dark Purple): #4D1882 / #3D1168 / #2B0A4D
-     - Bar 7 (Midnight Plum): #693AA0 / #4C2A77 / #2F164E
+   Global Color Theme & Design Tokens
+     - Primary:       #345BC1
+     - Primary Hover: #172D66
+     - Secondary:     #79C8FA
+     - Accent:        #EDF4FF
+     - Background:    #FFFFFF
    ========================================================================== */
 
 @theme {
@@ -16,23 +13,24 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Brand Primary Colors */
-  --color-primary: #7d41ab;
-  --color-primary-hover: #6d3599;
-  --color-secondary: #a771cf;
-  --color-accent: #bc99d9;
+  --color-primary: #345BC1;
+  --color-primary-hover: #172D66;
+  --color-navy: #172D66;
+  --color-secondary: #79C8FA;
+  --color-accent: #EDF4FF;
+  --color-background: #FFFFFF;
 
-  /* Palette Gradient Tokens */
-  --color-neon-blue: #a771cf;
-  --color-neon-cyan: #bc99d9;
-  --color-neon-purple: #7d41ab;
-  --color-neon-violet: #8b51be;
-  --color-neon-magenta: #a774d1;
+  /* Palette Accent Tokens */
+  --color-neon-blue: #79C8FA;
+  --color-neon-cyan: #79C8FA;
+  --color-neon-purple: #345BC1;
+  --color-neon-violet: #172D66;
+  --color-neon-magenta: #79C8FA;
 
   /* Layout & Navigation */
-  --color-sidebar: #2b0a4d;
-  --shadow-card: 0 1px 3px rgb(43 10 77 / 0.05), 0 8px 24px -6px rgb(125 65 171 / 0.08);
-  --shadow-pop: 0 20px 50px -10px rgb(125 65 171 / 0.28);
-  --shadow-neon: 0 0 25px -4px rgb(167 113 207 / 0.45);
+  --shadow-card: 0 1px 3px rgb(23 45 102 / 0.06), 0 8px 24px -6px rgb(52 91 193 / 0.08);
+  --shadow-pop: 0 20px 50px -10px rgb(23 45 102 / 0.25);
+  --shadow-neon: 0 0 25px -4px rgb(121 200 250 / 0.45);
 }
 
 @theme inline {
@@ -43,48 +41,214 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-brand: var(--brand);
+  --color-topbar: var(--topbar-bg);
+  --color-sidebar: var(--sidebar-bg);
+  --color-sidebar-active-from: var(--sidebar-active-from);
+  --color-sidebar-active-to: var(--sidebar-active-to);
+  --color-sidebar-card: var(--sidebar-card);
+  --color-sidebar-badge: var(--sidebar-badge);
+  --color-sidebar-badge-border: var(--sidebar-badge-border);
+  --color-sidebar-logout-hover: var(--sidebar-logout-hover);
+  --color-sidebar-logout-ink: var(--sidebar-logout-ink);
+  --color-logo-from: var(--logo-from);
+  --color-logo-via: var(--logo-via);
+  --color-logo-to: var(--logo-to);
+  --color-tile-dark: var(--tile-dark);
+  --color-delta-good-bg: var(--delta-good-bg);
+  --color-delta-good-ink: var(--delta-good-ink);
+  --color-delta-bad-bg: var(--delta-bad-bg);
+  --color-delta-bad-ink: var(--delta-bad-ink);
+  --color-tint: var(--tint);
+  --color-tint-ink: var(--tint-ink);
+  --color-callout: var(--callout);
+  --color-callout-border: var(--callout-border);
+  --color-callout-ink: var(--callout-ink);
+  --color-soft-primary: var(--soft-primary);
+  --color-soft-primary-ink: var(--soft-primary-ink);
+  --color-soft-navy: var(--soft-navy);
+  --color-cta-from: var(--cta-from);
+  --color-cta-to: var(--cta-to);
+  --color-cta-shadow: var(--cta-shadow);
+  --color-cta-soft: var(--cta-soft);
+  --color-cta-soft-hover: var(--cta-soft-hover);
+  --color-cta-soft-ink: var(--cta-soft-ink);
+  --color-btn-soft: var(--btn-soft);
+  --color-btn-soft-hover: var(--btn-soft-hover);
+  --color-btn-soft-ink: var(--btn-soft-ink);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
+  --color-badge-primary-bg: var(--badge-primary-bg);
+  --color-badge-primary-ink: var(--badge-primary-ink);
+  --color-badge-teal-bg: var(--badge-teal-bg);
+  --color-badge-teal-ink: var(--badge-teal-ink);
+  --color-badge-amber-bg: var(--badge-amber-bg);
+  --color-badge-amber-ink: var(--badge-amber-ink);
+  --color-badge-rose-bg: var(--badge-rose-bg);
+  --color-badge-rose-ink: var(--badge-rose-ink);
+  --color-badge-green-bg: var(--badge-green-bg);
+  --color-badge-green-ink: var(--badge-green-ink);
 }
 
 :root {
   /* Light Theme */
-  --canvas: #f8f6fc;
-  --surface: #ffffff;
-  --surface-2: #ede4f7;
-  --ink: #2b0a4d;
-  --muted: #7e6299;
-  --line: #dec8ed;
-  --brand: #7d41ab;
+  --canvas: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #EDF4FF;
+  --ink: #172D66;
+  --muted: #516699;
+  --line: #D6E4FA;
+  --brand: #345BC1;
+  --topbar-bg: rgb(255 255 255 / 0.8);
+  --sidebar-bg: #172D66;
+  --sidebar-active-from: #345BC1;
+  --sidebar-active-to: #172D66;
+  --sidebar-card: rgb(255 255 255 / 0.05);
+  --sidebar-badge: rgb(121 200 250 / 0.2);
+  --sidebar-badge-border: rgb(121 200 250 / 0.3);
+  --sidebar-logout-hover: rgb(52 91 193 / 0.25);
+  --sidebar-logout-ink: #79C8FA;
+  --logo-from: #79C8FA;
+  --logo-via: #345BC1;
+  --logo-to: #EDF4FF;
+  --tile-dark: #345BC1;
+  --delta-good-bg: rgb(52 91 193 / 0.15);
+  --delta-good-ink: #345BC1;
+  --delta-bad-bg: rgb(23 45 102 / 0.1);
+  --delta-bad-ink: #172D66;
+  --tint: #EDF4FF;
+  --tint-ink: #172D66;
+  --callout: #EDF4FF;
+  --callout-border: rgb(52 91 193 / 0.2);
+  --callout-ink: #172D66;
+  --soft-primary: rgb(52 91 193 / 0.15);
+  --soft-primary-ink: #345BC1;
+  --soft-navy: rgb(52 91 193 / 0.15);
+  --cta-from: #345BC1;
+  --cta-to: #172D66;
+  --cta-shadow: rgb(52 91 193 / 0.25);
+  --cta-soft: rgb(52 91 193 / 0.1);
+  --cta-soft-hover: rgb(52 91 193 / 0.15);
+  --cta-soft-ink: #345BC1;
+  --btn-soft: rgb(52 91 193 / 0.1);
+  --btn-soft-hover: rgb(52 91 193 / 0.15);
+  --btn-soft-ink: #345BC1;
+  --danger: #172D66;
+  --danger-hover: #172D66;
+  --danger-soft: rgb(23 45 102 / 0.1);
+  --danger-ink: #172D66;
+  --badge-primary-bg: rgb(52 91 193 / 0.15);
+  --badge-primary-ink: #345BC1;
+  --badge-teal-bg: #EDF4FF;
+  --badge-teal-ink: #172D66;
+  --badge-amber-bg: #EDF4FF;
+  --badge-amber-ink: #172D66;
+  --badge-rose-bg: rgb(23 45 102 / 0.12);
+  --badge-rose-ink: #172D66;
+  --badge-green-bg: rgb(52 91 193 / 0.15);
+  --badge-green-ink: #172D66;
+  --mesh-bg: #172D66;
+  --mesh-image:
+    radial-gradient(at 12% 18%, rgb(121 200 250 / 0.65) 0px, transparent 50%),
+    radial-gradient(at 88% 8%, rgb(52 91 193 / 0.85) 0px, transparent 45%),
+    radial-gradient(at 78% 92%, rgb(23 45 102 / 0.85) 0px, transparent 45%),
+    radial-gradient(at 8% 95%, rgb(52 91 193 / 0.7) 0px, transparent 50%);
+  --sidebar-glow-image:
+    radial-gradient(circle at 0% 0%, rgb(52 91 193 / 0.35), transparent 45%),
+    radial-gradient(circle at 100% 100%, rgb(121 200 250 / 0.22), transparent 40%);
 
-  --neon-blue: #a771cf;
-  --neon-purple: #7d41ab;
-  --neon-magenta: #bc99d9;
+  --neon-blue: #79C8FA;
+  --neon-purple: #345BC1;
+  --neon-magenta: #172D66;
 
-  --gradient-neon: linear-gradient(135deg, #bc99d9 0%, #7d41ab 50%, #4d1882 100%);
-  --gradient-primary: linear-gradient(135deg, #8b51be 0%, #6d3599 100%);
-  --gradient-glow: linear-gradient(135deg, #a771cf 0%, #7d41ab 50%, #3d1168 100%);
+  --gradient-neon: linear-gradient(135deg, #79C8FA 0%, #345BC1 50%, #172D66 100%);
+  --gradient-primary: linear-gradient(135deg, #345BC1 0%, #172D66 100%);
+  --gradient-glow: linear-gradient(135deg, #79C8FA 0%, #345BC1 50%, #172D66 100%);
 
   color-scheme: light;
 }
 
 .dark {
-  /* Dark Theme — Deep royal purple & midnight plum */
-  --canvas: #19052e;
-  --surface: #2b0a4d;
-  --surface-2: #3d1168;
-  --ink: #f8f6fc;
-  --muted: #cbade3;
-  --line: #4d1882;
-  --brand: #a771cf;
+  /* Dark Theme — Obsidian slate (#0E1317 / #121824) with crisp cobalt blue accents */
+  --canvas: #0E1317;
+  --surface: #121824;
+  --surface-2: #1C2432;
+  --ink: #F1F5F9;
+  --muted: #94A3B8;
+  --line: #212A39;
+  --brand: #6B8EFF;
+  --topbar-bg: rgb(13 18 24 / 0.9);
+  --sidebar-bg: #151B27;
+  --sidebar-active-from: #4C68DF;
+  --sidebar-active-to: #354EA6;
+  --sidebar-card: #1E2533;
+  --sidebar-badge: rgb(55 79 167 / 0.45);
+  --sidebar-badge-border: rgb(99 133 247 / 0.4);
+  --sidebar-logout-hover: rgb(55 79 167 / 0.35);
+  --sidebar-logout-ink: #93B4FF;
+  --logo-from: #5472EE;
+  --logo-via: #415CD6;
+  --logo-to: #2E46A8;
+  --tile-dark: #232B3B;
+  --delta-good-bg: rgb(55 79 167 / 0.3);
+  --delta-good-ink: #93B4FF;
+  --delta-bad-bg: rgb(255 255 255 / 0.1);
+  --delta-bad-ink: #B6D3F5;
+  --tint: #1E2B45;
+  --tint-ink: #79C8FA;
+  --callout: #182235;
+  --callout-border: rgb(55 79 167 / 0.4);
+  --callout-ink: #93B4FF;
+  --soft-primary: rgb(55 79 167 / 0.25);
+  --soft-primary-ink: #93B4FF;
+  --soft-navy: rgb(39 78 143 / 0.35);
+  --cta-from: #5471EE;
+  --cta-to: #3E58D4;
+  --cta-shadow: rgb(84 113 238 / 0.2);
+  --cta-soft: #536EEB;
+  --cta-soft-hover: #617AF2;
+  --cta-soft-ink: #FFFFFF;
+  --btn-soft: rgb(55 79 167 / 0.25);
+  --btn-soft-hover: rgb(55 79 167 / 0.35);
+  --btn-soft-ink: #93B4FF;
+  --danger: #2E4690;
+  --danger-hover: #3C58B2;
+  --danger-soft: rgb(255 255 255 / 0.1);
+  --danger-ink: #93B4FF;
+  --badge-primary-bg: rgb(75 104 223 / 0.2);
+  --badge-primary-ink: #93B4FF;
+  --badge-teal-bg: #1E2B45;
+  --badge-teal-ink: #79C8FA;
+  --badge-amber-bg: #1E2B45;
+  --badge-amber-ink: #93B4FF;
+  --badge-rose-bg: rgb(255 255 255 / 0.1);
+  --badge-rose-ink: #B6D3F5;
+  --badge-green-bg: rgb(39 78 143 / 0.35);
+  --badge-green-ink: #93B4FF;
+  --mesh-bg: #274E8F;
+  --mesh-image:
+    radial-gradient(at 85% 18%, rgb(78 108 232 / 0.45) 0px, transparent 55%),
+    linear-gradient(135deg, #274E8F 0%, #2B4FA2 50%, #2F4DA7 100%);
+  --sidebar-glow-image: none;
 
-  --neon-blue: #bc99d9;
-  --neon-purple: #a771cf;
-  --neon-magenta: #8b51be;
+  --neon-blue: #79C8FA;
+  --neon-purple: #4E6CE8;
+  --neon-magenta: #EDF4FF;
 
-  --gradient-neon: linear-gradient(135deg, #bc99d9 0%, #8b51be 50%, #4d1882 100%);
-  --gradient-primary: linear-gradient(135deg, #a771cf 0%, #7d41ab 100%);
-  --gradient-glow: linear-gradient(135deg, #a771cf 0%, #7d41ab 50%, #3d1168 100%);
+  --gradient-neon: linear-gradient(135deg, #79C8FA 0%, #4E6CE8 50%, #274E8F 100%);
+  --gradient-primary: linear-gradient(135deg, #5471EE 0%, #374FA7 100%);
+  --gradient-glow: linear-gradient(135deg, #79C8FA 0%, #4E6CE8 50%, #274E8F 100%);
 
   color-scheme: dark;
+}
+
+.dark .shadow-card {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 20px -8px rgb(0 0 0 / 0.45);
+}
+
+.dark .shadow-pop {
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.65);
 }
 
 /* Common Brand Utility Classes */
@@ -99,10 +263,10 @@
 }
 
 .border-neon {
-  border-color: #7d41ab;
-  box-shadow: 0 0 15px -3px rgb(125 65 171 / 0.4);
+  border-color: #345BC1;
+  box-shadow: 0 0 15px -3px rgb(52 91 193 / 0.35);
 }
 
 .neon-glow {
-  box-shadow: 0 0 30px -4px rgb(167 113 207 / 0.45);
+  box-shadow: 0 0 30px -4px rgb(121 200 250 / 0.45);
 }

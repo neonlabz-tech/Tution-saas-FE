@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Banknote, Clock, Download, Wallet } from "lucide-react";
 import { Badge, Button, Card, CardHeader, Select, Skeleton } from "@/components/ui/primitives";
@@ -140,9 +140,9 @@ export default function TeacherPaymentsPage() {
         </div>
       ) : (
         <div className="mb-5 grid gap-4 sm:grid-cols-3">
-          <StatCard label={`Paid in ${year}`} value={fmtLKR(total)} icon={Wallet} gradient="from-emerald-500 to-teal-500" color="#10b981" index={0} />
-          <StatCard label="Monthly average" value={fmtLKR(paid.length ? total / paid.length : 0)} icon={Banknote} gradient="from-indigo-500 to-violet-500" color="#6366f1" sub={`${paid.length} payment${paid.length === 1 ? "" : "s"}`} index={1} />
-          <StatCard label="Pending" value={fmtLKR(pending)} icon={Clock} gradient="from-amber-500 to-orange-500" color="#f59e0b" index={2} />
+          <StatCard label={`Paid in ${year}`} value={fmtLKR(total)} icon={Wallet} gradient="from-primary to-navy" color="#345BC1" index={0} />
+          <StatCard label="Monthly average" value={fmtLKR(paid.length ? total / paid.length : 0)} icon={Banknote} gradient="from-secondary to-primary" color="#79C8FA" sub={`${paid.length} payment${paid.length === 1 ? "" : "s"}`} index={1} />
+          <StatCard label="Pending" value={fmtLKR(pending)} icon={Clock} gradient="from-navy to-primary" color="#172D66" index={2} />
         </div>
       )}
 

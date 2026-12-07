@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+﻿import { useState, type FormEvent } from "react";
 import { KeyRound, ShieldAlert } from "lucide-react";
 import { Button, Field } from "@/components/ui/primitives";
 import { Modal } from "@/components/ui/overlays";
@@ -55,7 +55,7 @@ export function MustChangePasswordModal({ open, onClose, canDismiss = true }: Pr
       size="md"
       title={
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary/20 text-primary dark:text-secondary">
             <KeyRound className="h-5 w-5" />
           </div>
           <div>
@@ -68,8 +68,8 @@ export function MustChangePasswordModal({ open, onClose, canDismiss = true }: Pr
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError && <FormAlert tone="error">{formError}</FormAlert>}
 
-        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3.5 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2.5">
-          <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5 text-amber-500" />
+        <div className="rounded-xl border border-callout-border bg-callout p-3.5 text-xs text-callout-ink flex items-start gap-2.5">
+          <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5 text-primary dark:text-secondary" />
           <div>
             <p className="font-semibold">Security Requirement</p>
             <p className="mt-0.5 text-muted leading-relaxed">
@@ -111,7 +111,7 @@ export function MustChangePasswordModal({ open, onClose, canDismiss = true }: Pr
           {canDismiss && (
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               disabled={submitting}
               onClick={onClose}
             >

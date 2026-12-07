@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarClock, ClipboardList, FolderOpen, Users } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui/primitives";
@@ -43,8 +43,8 @@ export default function BatchOverviewPage() {
             label="Students"
             value={String(students.length)}
             icon={Users}
-            gradient="from-indigo-500 to-violet-500"
-            color="#6366F1"
+            gradient="from-primary to-navy"
+            color="#345BC1"
             sub="Registered in this batch"
           />
         </Link>
@@ -54,8 +54,8 @@ export default function BatchOverviewPage() {
             label="Study materials"
             value={String(materials.length)}
             icon={FolderOpen}
-            gradient="from-teal-500 to-emerald-500"
-            color="#14B8A6"
+            gradient="from-secondary to-primary"
+            color="#79C8FA"
             sub="Files and links"
           />
         </Link>
@@ -65,8 +65,8 @@ export default function BatchOverviewPage() {
             label="Assignments"
             value={String(assignments.length)}
             icon={ClipboardList}
-            gradient="from-amber-500 to-orange-500"
-            color="#F59E0B"
+            gradient="from-navy to-primary"
+            color="#172D66"
             sub={`${dueSoon} not yet due`}
           />
         </Link>

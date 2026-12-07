@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, CheckCircle, CreditCard, Pencil, RotateCw, Trash2 } from "lucide-react";
 import type { Module, RotateQrResponse, StudentDetail as StudentDetailType } from "@/types";
 import { Drawer } from "@/components/ui/overlays";
@@ -128,7 +128,7 @@ export function StudentDetail({
         </div>
       ) : error && !s ? (
         <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-navy/10 text-navy dark:bg-white/10 dark:text-secondary">
             <AlertCircle className="h-6 w-6" />
           </div>
           <h4 className="font-heading text-base font-bold">Could not load student profile</h4>
@@ -157,7 +157,7 @@ export function StudentDetail({
                 <Button
                   type="button"
                   size="sm"
-                  className="bg-emerald-600 text-white hover:bg-emerald-700"
+                  className="bg-primary text-white hover:bg-navy"
                   disabled={verifying}
                   onClick={() => void handleVerify()}
                 >
@@ -177,8 +177,8 @@ export function StudentDetail({
             </div>
 
             {verifiedSuccess && (
-              <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                <CheckCircle className="h-4 w-4 shrink-0 text-emerald-500" />
+              <div className="flex items-center gap-2 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-xs font-semibold text-navy dark:text-secondary">
+                <CheckCircle className="h-4 w-4 shrink-0 text-primary dark:text-secondary" />
                 <span>{verifiedSuccess}</span>
               </div>
             )}
@@ -229,19 +229,19 @@ export function StudentDetail({
 
                 <div className="rounded-2xl bg-gradient-to-br from-primary/10 to-secondary/10 p-4">
                   <div className="grid grid-cols-3 gap-2 text-center">
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] text-muted">Total fees</p>
-                      <p className="num text-sm font-bold">{formatLkrPrice(s.feeTotal)}</p>
+                      <p className="num truncate text-xs sm:text-sm font-bold">{formatLkrPrice(s.feeTotal)}</p>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] text-muted">Paid</p>
-                      <p className="num text-sm font-bold text-emerald-500">{formatLkrPrice(s.paidTotal)}</p>
+                      <p className="num truncate text-xs sm:text-sm font-bold text-primary dark:text-secondary">{formatLkrPrice(s.paidTotal)}</p>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] text-muted">
                         {s.status === "pending" ? "Expected balance" : "Outstanding"}
                       </p>
-                      <p className={`num text-sm font-bold ${s.status === "pending" ? "text-muted" : "text-rose-500"}`}>
+                      <p className={`num truncate text-xs sm:text-sm font-bold ${s.status === "pending" ? "text-muted" : "text-navy dark:text-slate-200"}`}>
                         {formatLkrPrice(s.outstanding)}
                       </p>
                     </div>
@@ -260,9 +260,9 @@ export function StudentDetail({
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {[
                     ["Rate", `${s.attendanceSummary?.rate ?? 0}%`, "text-brand"],
-                    ["Present", s.attendanceSummary?.present ?? 0, "text-emerald-500"],
-                    ["Late", s.attendanceSummary?.late ?? 0, "text-amber-500"],
-                    ["Absent", s.attendanceSummary?.absent ?? 0, "text-rose-500"],
+                    ["Present", s.attendanceSummary?.present ?? 0, "text-primary dark:text-secondary"],
+                    ["Late", s.attendanceSummary?.late ?? 0, "text-secondary"],
+                    ["Absent", s.attendanceSummary?.absent ?? 0, "text-navy dark:text-slate-300"],
                   ].map(([l, v, c]) => (
                     <div key={l as string} className="rounded-2xl border border-line p-3 text-center">
                       <p className={`num text-xl font-bold ${c}`}>{v}</p>
@@ -294,9 +294,9 @@ export function StudentDetail({
 
             {tab === "payments" && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between rounded-2xl bg-rose-500/10 px-4 py-3">
-                  <span className="text-sm font-semibold text-rose-600 dark:text-rose-400">Outstanding balance</span>
-                  <span className="num text-lg font-bold text-rose-500">{formatLkrPrice(s.outstanding)}</span>
+                <div className="flex items-center justify-between rounded-2xl bg-navy/10 dark:bg-white/10 px-4 py-3">
+                  <span className="text-sm font-semibold text-navy dark:text-secondary">Outstanding balance</span>
+                  <span className="num text-lg font-bold text-navy dark:text-white">{formatLkrPrice(s.outstanding)}</span>
                 </div>
                 {!s.payments?.length ? (
                   <EmptyState title="No payments yet" />
@@ -312,7 +312,7 @@ export function StudentDetail({
                             {p.description ? ` · ${p.description}` : ""}
                           </p>
                         </div>
-                        <span className="num text-sm font-bold text-emerald-500">+{formatLkrPrice(p.amount)}</span>
+                        <span className="num text-sm font-bold text-primary dark:text-secondary">+{formatLkrPrice(p.amount)}</span>
                       </div>
                     ))}
                   </div>

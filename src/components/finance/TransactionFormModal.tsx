@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -114,7 +114,7 @@ function Inner({
   return (
     <form id="tx-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {serverError && (
-        <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-500">
+        <p className="rounded-xl bg-navy/10 px-3 py-2 text-xs font-medium text-navy dark:bg-white/10 dark:text-secondary">
           {serverError}
         </p>
       )}

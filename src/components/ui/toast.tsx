@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+﻿import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [push],
   );
   const icons = { success: CheckCircle2, error: AlertCircle, info: Info };
-  const tones = { success: "text-emerald-500", error: "text-rose-500", info: "text-primary" };
+  const tones = { success: "text-primary dark:text-secondary", error: "text-navy dark:text-secondary", info: "text-secondary" };
   return (
     <Ctx.Provider value={api}>
       {children}

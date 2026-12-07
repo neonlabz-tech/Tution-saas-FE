@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+﻿import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, X } from "lucide-react";
@@ -23,6 +23,42 @@ function releaseLock() {
   if (activeLocks === 0) {
     document.body.style.overflow = originalOverflow;
   }
+}
+
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+/** Move focus into a dialog when it opens, keep Tab inside it, and restore focus on close. */
+function useDialogFocus(open: boolean) {
+  const [node, setNode] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!open || !node) return;
+    const previous = document.activeElement as HTMLElement | null;
+    if (!node.contains(document.activeElement)) node.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      // Only the top-most dialog traps focus.
+      const dialogs = document.querySelectorAll('[role="dialog"], [role="alertdialog"]');
+      if (dialogs[dialogs.length - 1] !== node) return;
+      const items = Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+      if (!items.length) return e.preventDefault();
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (!node.contains(active) || (e.shiftKey && (active === first || active === node))) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      previous?.focus?.();
+    };
+  }, [open, node]);
+  return setNode;
 }
 
 export function useLock(open: boolean, onClose?: () => void) {
@@ -54,6 +90,7 @@ interface OverlayProps {
 
 export function Modal({ open, onClose, title, description, children, footer, size = "md" }: OverlayProps) {
   useLock(open, onClose);
+  const dialogRef = useDialogFocus(open);
   const w = { sm: "sm:max-w-md", md: "sm:max-w-xl", lg: "sm:max-w-3xl", xl: "sm:max-w-5xl" }[size];
   return createPortal(
     <AnimatePresence>
@@ -61,6 +98,8 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" />
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             initial={{ opacity: 0, y: 40, scale: 0.97 }}
@@ -92,6 +131,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 
 export function Drawer({ open, onClose, title, description, children, footer, size = "md" }: OverlayProps) {
   useLock(open, onClose);
+  const dialogRef = useDialogFocus(open);
   const w = { sm: "sm:max-w-md", md: "sm:max-w-xl", lg: "sm:max-w-2xl", xl: "sm:max-w-4xl" }[size];
   return createPortal(
     <AnimatePresence>
@@ -99,6 +139,8 @@ export function Drawer({ open, onClose, title, description, children, footer, si
         <div className="fixed inset-0 z-[70] flex justify-end">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" />
           <motion.aside
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             initial={{ x: "100%" }}
@@ -190,7 +232,7 @@ export function ConfirmDialog({
         <div
           className={cn(
             "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl",
-            confirmVariant === "danger" ? "bg-rose-500/10 text-rose-500" : "bg-amber-500/10 text-amber-500",
+            confirmVariant === "danger" ? "bg-danger-soft text-danger-ink" : "bg-tint text-tint-ink",
           )}
         >
           <AlertTriangle className="h-5 w-5" />

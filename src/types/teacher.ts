@@ -149,6 +149,8 @@ export interface TeacherProfile {
   qualification: string;
   specialization: string;
   employeeNo: string;
+  batches?: string[];
+  assignedModuleIds?: string[];
 }
 
 export interface MarksRow {

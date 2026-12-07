@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+﻿import { useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, CalendarClock, ChevronRight, LogOut, Menu, Moon, PanelLeft, Sun } from "lucide-react";
 import { Avatar, Badge } from "@/components/ui/primitives";
@@ -23,7 +23,7 @@ function Notifications() {
       trigger={({ toggle }) => (
         <button onClick={toggle} aria-label="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted transition hover:text-ink">
           <Bell className="h-[18px] w-[18px]" />
-          {items.length > 0 && <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-surface" />}
+          {items.length > 0 && <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-primary ring-2 ring-surface" />}
         </button>
       )}
     >
@@ -68,7 +68,7 @@ export function TeacherTopbar({ onMenu, collapsed, onToggleCollapse }: { onMenu:
       toast.success("Signed out");
     });
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-line bg-topbar backdrop-blur-xl">
       <div className="flex h-[72px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <button onClick={onMenu} aria-label="Open menu" className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface lg:hidden"><Menu className="h-5 w-5" /></button>
         <button onClick={onToggleCollapse} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className="hidden h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-muted hover:text-ink lg:flex"><PanelLeft className="h-[18px] w-[18px]" /></button>
@@ -98,7 +98,7 @@ export function TeacherTopbar({ onMenu, collapsed, onToggleCollapse }: { onMenu:
                 <Avatar name={name} />
                 <div className="min-w-0 leading-tight"><p className="truncate text-sm font-bold">{name}</p><p className="truncate text-[11px] text-muted">{user?.email}</p></div>
               </div>
-              <button onClick={() => { close(); signOut(); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-500 hover:bg-rose-500/10"><LogOut className="h-4 w-4" /> Log out</button>
+              <button onClick={() => { close(); signOut(); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-navy dark:text-secondary hover:bg-primary/10"><LogOut className="h-4 w-4" /> Log out</button>
             </div>
           )}
         </Dropdown>
