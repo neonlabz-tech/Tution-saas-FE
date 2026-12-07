@@ -146,11 +146,7 @@ export default function LoginPage() {
       const res = await authApi.login({ email: email.trim(), password });
       if (res.user.role !== "admin" && res.user.role !== "super_admin") {
         await logout();
-        toast.error(
-          res.user.role === "student"
-            ? "Student accounts must sign in at the Student Portal."
-            : "Teacher accounts must sign in at the Teacher Portal.",
-        );
+        toast.error("Invalid email or password");
         return;
       }
       await refreshUser();

@@ -321,8 +321,8 @@ export const studentAuthApi = {
     }
   },
 
-  async forgotPassword(email: string): Promise<{ message?: string; devResetUrl?: string }> {
-    return studentRequest<{ message?: string; devResetUrl?: string }>("/student-auth/forgot-password", {
+  async forgotPassword(email: string): Promise<{ message?: string }> {
+    return studentRequest<{ message?: string }>("/student-auth/forgot-password", {
       method: "POST",
       body: JSON.stringify({ email: email.trim().toLowerCase() }),
     });

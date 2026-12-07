@@ -102,7 +102,7 @@ export default function TeacherLoginPage() {
         ) : sent ? (
           <div className="space-y-5 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-brand"><CheckCircle2 className="h-6 w-6" /></div>
-            <p className="text-sm text-muted">If <strong className="text-ink">{email.trim()}</strong> belongs to a teacher account, a password reset link is on its way.</p>
+            <p className="text-sm text-muted">If <strong className="text-ink">{email.trim()}</strong> belongs to an account, a password reset link is on its way.</p>
             <Button variant="secondary" className="w-full" onClick={() => switchView("login")}><ArrowLeft className="h-4 w-4" /> Back to sign in</Button>
           </div>
         ) : (
