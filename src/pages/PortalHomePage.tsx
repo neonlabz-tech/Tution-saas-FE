@@ -45,9 +45,6 @@ export default function PortalHomePage() {
               <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
             </svg>
           </div>
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-brand sm:mb-3 sm:text-xs">
-            EduFlow · Tuition Management
-          </p>
           <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
             Welcome to your learning hub
           </h1>

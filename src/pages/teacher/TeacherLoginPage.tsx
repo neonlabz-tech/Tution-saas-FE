@@ -9,7 +9,7 @@ import { authApi } from "@/lib/api";
 import { vEmail, vLoginPassword } from "@/lib/studentValidation";
 
 export default function TeacherLoginPage() {
-  const { user, loading, config, refreshUser, logout } = useAuth();
+  const { user, loading, refreshUser, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const from = ((useLocation().state ?? {}) as { from?: string }).from;
@@ -41,7 +41,7 @@ export default function TeacherLoginPage() {
       const res = await authApi.login({ email: email.trim(), password });
       if (res.user.role !== "teacher") {
         await logout(); // never keep a non-teacher token or auth cookie from this portal
-        setFormError(`This portal is for teachers. Your account is registered as ${res.user.role.replace("_", " ")}.`);
+        setFormError("Invalid email or password");
         return;
       }
       await refreshUser();
@@ -74,11 +74,10 @@ export default function TeacherLoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-canvas p-4">
       <Card className="flex min-h-[480px] w-full max-w-[400px] flex-col justify-center px-7 py-10 shadow-pop sm:px-9 sm:py-12">
         <div className="mb-7 text-center">
-          <div className="mb-4 flex items-center justify-center gap-3 text-left">
+          <div className="mb-3 flex items-center justify-center">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-secondary via-primary to-accent shadow-lg shadow-primary/30">
               <svg viewBox="0 0 24 24" className="h-6 w-6 text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 8c3-3 5-3 8 0s5 3 8 0" /><path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" /></svg>
             </div>
-            <div><p className="font-heading text-xl font-extrabold leading-tight">EduFlow</p><p className="text-xs text-muted">{config?.instituteName ?? "Tuition Management System"}</p></div>
           </div>
           <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-[11px] font-semibold text-muted"><GraduationCap className="h-3 w-3 text-brand" /> Teacher Portal</div>
           <h1 className="font-heading text-2xl font-extrabold">{view === "login" ? "Welcome back" : "Reset password"}</h1>

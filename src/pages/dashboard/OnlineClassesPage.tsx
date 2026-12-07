@@ -42,7 +42,10 @@ import { useBatches } from "@/hooks/useBatches";
 import { ClassDetailDrawer } from "@/components/calendar/ClassDetailDrawer";
 import { ClassFormModal, type ClassDraft } from "@/components/calendar/ClassFormModal";
 import { COLORS } from "@/components/analytics/chartParts";
-import { cn, formatShortDate, formatTime, pad, toISO, toLocalDT } from "@/lib/utils";
+import { cn, formatShortDate, formatTime, pad, toISO, toLocalDT, todayISO } from "@/lib/utils";
+
+const isPhysicalClass = (c: Pick<OnlineClassItem, "classType" | "hall" | "link">) =>
+  c.classType === "physical" || (Boolean(c.hall) && !c.link);
 
 export default function OnlineClassesPage() {
   const toast = useToast();
@@ -213,7 +216,7 @@ export default function OnlineClassesPage() {
       return;
     }
     const { start, end } = fmtRange(info.event.start, info.event.end);
-    if (end < now) {
+    if (start < now || end < now) {
       info.revert();
       toast.error("Cannot move class to a past time");
       return;
@@ -241,12 +244,21 @@ export default function OnlineClassesPage() {
     const d = a.date;
     const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     if (a.allDay) {
+      if (date < todayISO()) {
+        toast.error("Cannot schedule a class on a past date");
+        return;
+      }
       openNew(date);
     } else {
+      const startTime = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      if (`${date}T${startTime}` < toLocalDT(new Date())) {
+        toast.error("Cannot schedule a class in the past time");
+        return;
+      }
       const endD = new Date(d.getTime() + 90 * 60000);
       openNew(
         date,
-        `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+        startTime,
         `${pad(endD.getHours())}:${pad(endD.getMinutes())}`,
       );
     }
@@ -295,8 +307,7 @@ export default function OnlineClassesPage() {
         header: "Type",
         accessorFn: (c) => c.classType ?? (c.hall ? "physical" : "online"),
         cell: ({ row }) => {
-          const isPhysical =
-            row.original.classType === "physical" || (!!row.original.hall && !row.original.link);
+          const isPhysical = isPhysicalClass(row.original);
           return isPhysical ? (
             <Badge tone="teal" className="inline-flex items-center gap-1">
               <MapPin className="h-3 w-3" />
@@ -336,10 +347,11 @@ export default function OnlineClassesPage() {
           const isPast = row.original.end < now;
           const isEnded = isPast || row.original.status === "completed";
           const isCancelled = row.original.status === "cancelled";
+          const isPhysical = isPhysicalClass(row.original);
 
           return (
             <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-              {row.original.link ? (
+              {!isPhysical && row.original.link ? (
                 isCancelled ? (
                   <span
                     title="Class is cancelled"
@@ -615,6 +627,7 @@ export default function OnlineClassesPage() {
               ) : (
                 upcoming.map((c) => {
                   const idx = moduleIndexMap.get(c.moduleId) ?? 0;
+                  const isPhysical = isPhysicalClass(c);
                   return (
                     <button
                       key={c.id}
@@ -638,32 +651,21 @@ export default function OnlineClassesPage() {
                           </span>
                         </span>
                       </span>
-                      <a
-                        href={c.link}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        aria-label="Join"
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-brand hover:bg-primary/20"
-                      >
-                        <Video className="h-4 w-4" />
-                      </a>
+                      {!isPhysical && c.link && (
+                        <a
+                          href={c.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label="Join"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-brand hover:bg-primary/20"
+                        >
+                          <Video className="h-4 w-4" />
+                        </a>
+                      )}
                     </button>
                   );
                 })
-              )}
-              {modules.length > 0 && (
-                <div className="flex flex-wrap gap-2 pt-2">
-                  {modules.slice(0, 8).map((m, i) => (
-                    <span key={m.id} className="flex items-center gap-1.5 text-[11px] text-muted">
-                      <span
-                        className="h-2 w-2 rounded-full"
-                        style={{ background: COLORS[i % COLORS.length] }}
-                      />
-                      {m.code.split("-")[0]}
-                    </span>
-                  ))}
-                </div>
               )}
             </div>
           </Card>

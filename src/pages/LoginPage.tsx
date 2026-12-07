@@ -184,14 +184,12 @@ export default function LoginPage() {
     }
   };
 
-  const brandName = config?.instituteName || "Tuition Management System";
-
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas p-3 sm:p-4 py-3 sm:py-6">
       <Card className="flex w-full max-w-[370px] flex-col justify-center px-6 py-6 sm:px-8 sm:py-8 shadow-pop my-auto">
         {/* Brand Header */}
         <div className="mb-5 text-center">
-          <div className="mb-3 flex items-center justify-center gap-3 text-left">
+          <div className="mb-3 flex items-center justify-center">
             <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-secondary via-primary to-accent shadow-lg shadow-primary/30">
               <svg
                 viewBox="0 0 24 24"
@@ -204,10 +202,6 @@ export default function LoginPage() {
                 <path d="M4 8c3-3 5-3 8 0s5 3 8 0" />
                 <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
               </svg>
-            </div>
-            <div>
-              <p className="font-heading text-lg sm:text-xl font-extrabold leading-tight">EduFlow</p>
-              <p className="text-xs text-muted">{brandName}</p>
             </div>
           </div>
 
@@ -235,7 +229,7 @@ export default function LoginPage() {
               <div>
                 <p className="font-heading text-base font-bold">Reset link sent!</p>
                 <p className="mt-1 text-xs text-muted">
-                  If <strong className="text-ink">{forgotEmail}</strong> is an active administrator of {brandName}, a password reset link has been dispatched.
+                  If <strong className="text-ink">{forgotEmail}</strong> is an active administrator, a password reset link has been dispatched.
                 </p>
               </div>
 

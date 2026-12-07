@@ -70,6 +70,35 @@ export interface ClassDraft {
   endTime?: string;
 }
 
+function getDefaultScheduleSlot(draft: ClassDraft): { date: string; startTime: string; endTime: string } {
+  if (draft.date && draft.startTime && draft.endTime) {
+    return { date: draft.date, startTime: draft.startTime, endTime: draft.endTime };
+  }
+  const today = todayISO();
+  const defaultDate = draft.date ?? today;
+  const nowDT = toLocalDT(new Date());
+  if (defaultDate === today && `${today}T18:00` <= nowDT) {
+    const startDt = new Date();
+    startDt.setMinutes(0, 0, 0);
+    startDt.setHours(startDt.getHours() + 1);
+    const endDt = new Date(startDt.getTime() + 90 * 60000);
+    if (toLocalDT(endDt).slice(0, 10) !== toLocalDT(startDt).slice(0, 10)) {
+      const tomorrow = toLocalDT(new Date(Date.now() + 86_400_000)).slice(0, 10);
+      return { date: tomorrow, startTime: "09:00", endTime: "10:30" };
+    }
+    return {
+      date: toLocalDT(startDt).slice(0, 10),
+      startTime: toLocalDT(startDt).slice(11, 16),
+      endTime: toLocalDT(endDt).slice(11, 16),
+    };
+  }
+  return {
+    date: defaultDate,
+    startTime: draft.startTime ?? "18:00",
+    endTime: draft.endTime ?? "19:30",
+  };
+}
+
 function toFormValues(item: OnlineClassItem | null, draft: ClassDraft): Values {
   if (item) {
     const classType: ClassType = item.classType ?? (item.hall && !item.link ? "physical" : "online");
@@ -88,15 +117,16 @@ function toFormValues(item: OnlineClassItem | null, draft: ClassDraft): Values {
       status: item.status ?? "scheduled",
     };
   }
+  const slot = getDefaultScheduleSlot(draft);
   return {
     title: "",
     classType: "online",
     moduleId: "",
     teacherId: "",
     batch: "",
-    date: draft.date ?? todayISO(),
-    startTime: draft.startTime ?? "18:00",
-    endTime: draft.endTime ?? "19:30",
+    date: slot.date,
+    startTime: slot.startTime,
+    endTime: slot.endTime,
     link: "",
     hall: "",
     description: "",
@@ -213,6 +243,22 @@ function Inner({
     const end = `${v.date}T${v.endTime}`;
     const desc = v.description.trim();
 
+    const nowLocal = toLocalDT(new Date());
+    const nowDate = todayISO();
+    const timeChanged = !item || start !== item.start || end !== item.end;
+    if (timeChanged) {
+      if (v.date < nowDate) {
+        setError("date", { message: "Cannot schedule a class on a past date" });
+        toast.error("Cannot schedule a class on a past date");
+        return;
+      }
+      if (start < nowLocal) {
+        setError("startTime", { message: "Cannot schedule a class in the past time" });
+        toast.error("Cannot schedule a class in the past time");
+        return;
+      }
+    }
+
     onSubmittingChange(true);
     try {
       let saved: OnlineClassItem;
@@ -248,7 +294,7 @@ function Inner({
             type: "class",
             title: "Class Schedule Updated",
             subtitle: locSubtitle,
-            link: "/dashboard/online-classes",
+            link: "/dashboard/classes",
             targetRoles: ["teacher", "student"],
             targetBatch: saved.batch,
             targetUserIds: [saved.teacherId],
@@ -286,7 +332,7 @@ function Inner({
             type: "class",
             title: "New Class Scheduled",
             subtitle: locSubtitle,
-            link: "/dashboard/online-classes",
+            link: "/dashboard/classes",
             targetRoles: ["teacher"],
             targetUserIds: [saved.teacherId],
             actorId: user?.id,
@@ -298,7 +344,7 @@ function Inner({
             type: "class",
             title: "New Class Added to Your Schedule",
             subtitle: `${saved.title} on ${v.date} at ${v.startTime}. Tap to view details.`,
-            link: "/dashboard/online-classes",
+            link: "/dashboard/classes",
             targetRoles: ["student"],
             targetBatch: saved.batch,
             actorId: user?.id,
@@ -397,7 +443,7 @@ function Inner({
         </Select>
       </Field>
       <Field label="Start date" error={errors.date?.message}>
-        <Input type="date" {...register("date")} />
+        <Input type="date" min={todayISO()} {...register("date")} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Start time" error={errors.startTime?.message}>

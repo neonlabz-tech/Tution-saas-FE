@@ -103,7 +103,7 @@ export default function ResetPasswordPage() {
       <Card className="flex min-h-[480px] w-full max-w-[380px] flex-col justify-center px-7 py-12 shadow-pop sm:px-8 sm:py-14">
         {/* Header branding */}
         <div className="mb-8 text-center">
-          <div className="mb-4 flex items-center justify-center gap-3 text-left">
+          <div className="mb-3 flex items-center justify-center">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-navy to-secondary shadow-lg shadow-primary/30">
               <svg
                 viewBox="0 0 24 24"
@@ -117,10 +117,9 @@ export default function ResetPasswordPage() {
                 <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
               </svg>
             </div>
-            <div>
-              <p className="font-heading text-lg font-extrabold leading-tight">EduFlow</p>
-              <p className="text-xs text-muted">Admin Security</p>
-            </div>
+          </div>
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-[11px] font-semibold text-muted">
+            Admin Security
           </div>
 
           <h1 className="font-heading text-2xl font-extrabold">

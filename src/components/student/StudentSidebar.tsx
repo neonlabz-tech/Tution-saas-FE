@@ -19,7 +19,7 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
   return (
     <div className={SIDEBAR_CLASSES.shell}>
       <div className={cn("flex h-[72px] shrink-0 items-center", collapsed ? "justify-center gap-1 px-2" : "justify-between px-5")}>
-        <Logo compact={collapsed} subtitle={data?.instituteName} portalTag="Student Portal" />
+        <Logo compact={collapsed} portalTag="Student Portal" />
         {onCollapse && (
           <button
             onClick={onCollapse}

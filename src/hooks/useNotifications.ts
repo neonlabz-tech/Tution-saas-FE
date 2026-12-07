@@ -252,7 +252,7 @@ export function useNotifications() {
           type: "class",
           title: `Class Reminder: Starting ${timeLabel}`,
           subtitle: `${c.title} (Batch ${c.batch}) starts soon. Tap to join class room.`,
-          link: c.link || "/dashboard/online-classes",
+          link: c.link || "/dashboard/classes",
           read: false,
           persisted: false,
           createdAt: new Date().toISOString(),
