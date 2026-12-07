@@ -1,12 +1,14 @@
 ﻿import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
 import {
+  BookOpen,
   Clock,
   Mail,
   Phone,
   User,
   UserPlus,
 } from "lucide-react";
+import { SplitAuthLayout } from "@/components/auth/SplitAuthLayout";
 import {
   Button,
   Field,
@@ -16,10 +18,10 @@ import {
   Textarea,
 } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
+import { useAuth } from "@/hooks/useAuth";
 import { useStudentAuth } from "@/hooks/useStudentAuth";
 import {
   AuthLink,
-  AuthShell,
   FormAlert,
   PasswordInput,
   PasswordRules,
@@ -55,7 +57,9 @@ function sanitizePhone(val: string): string {
 }
 
 export default function StudentRegisterPage() {
+  const { config } = useAuth();
   const { account, loading, register } = useStudentAuth();
+  const instituteName = config?.instituteName?.trim() || "Institute";
   const toast = useToast();
 
   const [batches, setBatches] = useState<string[]>([]);
@@ -203,7 +207,13 @@ export default function StudentRegisterPage() {
 
   if (submittedData) {
     return (
-      <AuthShell
+      <SplitAuthLayout
+        portalLabel="Student Portal"
+        portalIcon={<BookOpen className="h-3.5 w-3.5" />}
+        heroGreeting="Welcome to"
+        heroTitle={`${instituteName}!`}
+        heroSubtitle="Your registration has been submitted and is awaiting administrator verification."
+        brandName="Tudy"
         title="Registration Received!"
         subtitle="Your account is pending administrator verification"
         footer={
@@ -244,15 +254,21 @@ export default function StudentRegisterPage() {
             <Button className="w-full">Go to Sign in</Button>
           </Link>
         </div>
-      </AuthShell>
+      </SplitAuthLayout>
     );
   }
 
   const iconClass = "pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted";
 
   return (
-    <AuthShell
+    <SplitAuthLayout
       wide
+      portalLabel="Student Portal"
+      portalIcon={<BookOpen className="h-3.5 w-3.5" />}
+      heroGreeting="Join"
+      heroTitle={`${instituteName}!`}
+      heroSubtitle="Create your student account to access classes, study materials, attendance, and fee payments."
+      brandName="Tudy"
       title="Create Student Account"
       subtitle="Fill in your student enrolment information to register for your student portal."
       footer={
@@ -437,6 +453,6 @@ export default function StudentRegisterPage() {
           {submitting ? "Submitting Registration…" : "Submit Registration"}
         </Button>
       </form>
-    </AuthShell>
+    </SplitAuthLayout>
   );
 }

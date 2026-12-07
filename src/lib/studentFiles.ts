@@ -24,7 +24,7 @@ export function downloadReceipt(payment: StudentPayment, account: StudentAccount
   pdf.setTextColor(255, 255, 255);
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(18);
-  pdf.text("EduFlow", m, 15);
+  pdf.text("Tudy", m, 15);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(9);
   pdf.text(instituteName, m, 21);
@@ -196,7 +196,7 @@ export interface CalendarSessionExportItem {
   description?: string;
 }
 
-export function exportCalendarIcs(sessions: CalendarSessionExportItem[], calendarTitle = "EduFlow Class Schedule") {
+export function exportCalendarIcs(sessions: CalendarSessionExportItem[], calendarTitle = "Tudy Class Schedule") {
   const pad = (n: number) => String(n).padStart(2, "0");
   const now = new Date();
   const dtStamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
@@ -227,7 +227,7 @@ export function exportCalendarIcs(sessions: CalendarSessionExportItem[], calenda
 
     return [
       "BEGIN:VEVENT",
-      `UID:class-${s.id}@eduflow.lk`,
+      `UID:class-${s.id}@tudy.lk`,
       `DTSTAMP:${dtStamp}`,
       `DTSTART:${dtStart}`,
       `DTEND:${dtEnd}`,
@@ -242,7 +242,7 @@ export function exportCalendarIcs(sessions: CalendarSessionExportItem[], calenda
   const icsLines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//EduFlow//Student Portal Timetable//EN",
+    "PRODID:-//Tudy//Student Portal Timetable//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeIcs(calendarTitle)}`,

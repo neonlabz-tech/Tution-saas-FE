@@ -20,9 +20,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const isStudentRoute = typeof window !== "undefined" && window.location.pathname.startsWith("/student");
-    if (isStudentRoute) return;
-
     authApi
       .getConfig()
       .then(setConfig)
@@ -62,8 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       clearUserStorage();
     };
-    window.addEventListener("eduflow:unauthorized", onUnauthorized);
-    return () => window.removeEventListener("eduflow:unauthorized", onUnauthorized);
+    window.addEventListener("tudy:unauthorized", onUnauthorized);
+    return () => window.removeEventListener("tudy:unauthorized", onUnauthorized);
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
@@ -88,7 +85,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshUser = useCallback(async () => {
-    const profile = await authApi.me();
+    const [profile] = await Promise.all([
+      authApi.me(),
+      authApi.getConfig().then(setConfig).catch(() => {}),
+    ]);
     setUser(profile.role === "student" ? null : profile);
   }, []);
 
