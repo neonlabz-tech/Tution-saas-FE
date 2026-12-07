@@ -57,6 +57,7 @@ import {
 import { DataTable, type Columns } from "@/components/ui/data-table";
 import { ConfirmDialog } from "@/components/ui/overlays";
 import { PeriodFilter, usePeriod } from "@/components/ui/PeriodFilter";
+import { inRange, toApiPeriod, type Period } from "@/lib/period";
 import { useToast } from "@/components/ui/toast";
 import {
   createTransaction,
@@ -95,7 +96,7 @@ export default function FinancePage() {
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const [tab, setTab] = useState<Tab>("overview");
-  const period = usePeriod("year");
+  const period = usePeriod<Period>("year");
   const [category, setCategory] = useState("all");
   const [refreshKey, setRefreshKey] = useState(0);
   const { batches: batchOptions } = useBatches();
@@ -251,7 +252,7 @@ export default function FinancePage() {
 
     getFinanceKpis(
       {
-        period: period.period,
+        period: toApiPeriod(period.period),
         from: period.range.from,
         to: period.range.to,
         category,
@@ -270,7 +271,7 @@ export default function FinancePage() {
 
     getFinanceCharts(
       {
-        period: period.period,
+        period: toApiPeriod(period.period),
         from: period.range.from,
         to: period.range.to,
         category,
@@ -299,7 +300,7 @@ export default function FinancePage() {
 
     listTransactions(
       {
-        period: period.period,
+        period: toApiPeriod(period.period),
         from: period.range.from,
         to: period.range.to,
         category,
@@ -333,7 +334,7 @@ export default function FinancePage() {
     listTransactions(
       {
         type: "income",
-        period: period.period,
+        period: toApiPeriod(period.period),
         from: period.range.from,
         to: period.range.to,
         category,
@@ -367,7 +368,7 @@ export default function FinancePage() {
     listTransactions(
       {
         type: "expense",
-        period: period.period,
+        period: toApiPeriod(period.period),
         from: period.range.from,
         to: period.range.to,
         category,
@@ -402,7 +403,7 @@ export default function FinancePage() {
       {
         type: "income",
         category: "Tuition fees",
-        period: period.period,
+        period: toApiPeriod(period.period),
         from: period.range.from,
         to: period.range.to,
         page: historyPage,
@@ -682,7 +683,7 @@ export default function FinancePage() {
       const catFilter = tab === "payments" ? "Tuition fees" : category;
 
       const firstPage = await listTransactions({
-        period: period.period,
+        period: toApiPeriod(period.period),
         from: period.range.from,
         to: period.range.to,
         category: catFilter,
@@ -696,7 +697,7 @@ export default function FinancePage() {
       if (totalPages > 1) {
         for (let p = 2; p <= Math.min(totalPages, 10); p++) {
           const next = await listTransactions({
-            period: period.period,
+            period: toApiPeriod(period.period),
             from: period.range.from,
             to: period.range.to,
             category: catFilter,
@@ -708,12 +709,16 @@ export default function FinancePage() {
         }
       }
 
-      if (!allItems.length) {
+      const filteredItems = allItems.filter((t) =>
+        inRange((t.date ?? "").slice(0, 10), period.range),
+      );
+
+      if (!filteredItems.length) {
         toast.error("No transactions match the current filters");
         return;
       }
 
-      const rows = allItems.map((t) => ({
+      const rows = filteredItems.map((t) => ({
         Date: t.date,
         Type: t.type,
         Category: t.category,
@@ -725,10 +730,10 @@ export default function FinancePage() {
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Transactions");
-      const si = allItems
+      const si = filteredItems
         .filter((t) => t.type === "income")
         .reduce((s, t) => s + t.amount, 0);
-      const se = allItems
+      const se = filteredItems
         .filter((t) => t.type === "expense")
         .reduce((s, t) => s + t.amount, 0);
       XLSX.utils.book_append_sheet(
@@ -1059,24 +1064,6 @@ export default function FinancePage() {
       <PageHeader
         title="Income & Expenses"
         description="Track the institute's cash flow, student payments and outstanding fees."
-        actions={
-          <>
-            <Button
-              variant="secondary"
-              onClick={() => void exportXlsx()}
-              disabled={exporting}
-            >
-              <Download className="h-4 w-4" />
-              {exporting ? "Exporting…" : "Export Excel"}
-            </Button>
-            <Button variant="soft" onClick={() => startInlineRow("expense")}>
-              <Plus className="h-4 w-4" /> Expense
-            </Button>
-            <Button onClick={() => startInlineRow("income")}>
-              <Plus className="h-4 w-4" /> Income
-            </Button>
-          </>
-        }
       />
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -1102,7 +1089,7 @@ export default function FinancePage() {
 
       <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <PeriodFilter state={period} />
+          <PeriodFilter state={period} includeDaily />
           <div className="w-52">
             <Select
               value={category}
@@ -1132,18 +1119,27 @@ export default function FinancePage() {
         </p>
       </Card>
 
-      <Tabs
-        className="mb-6"
-        value={tab}
-        onChange={setTab}
-        items={[
-          { id: "overview", label: "Overview" },
-          { id: "income", label: "Income" },
-          { id: "expenses", label: "Expenses" },
-          { id: "payments", label: "Student Payments" },
-          { id: "teachers", label: "Teacher Salaries" },
-        ]}
-      />
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { id: "overview", label: "Overview" },
+            { id: "income", label: "Income" },
+            { id: "expenses", label: "Expenses" },
+            { id: "payments", label: "Student Payments" },
+            { id: "teachers", label: "Teacher Salaries" },
+          ]}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="soft" onClick={() => startInlineRow("expense")}>
+            <Plus className="h-4 w-4" /> Expense
+          </Button>
+          <Button onClick={() => startInlineRow("income")}>
+            <Plus className="h-4 w-4" /> Income
+          </Button>
+        </div>
+      </div>
 
       {tab === "overview" && (
         <div className="space-y-6">
@@ -1219,7 +1215,7 @@ export default function FinancePage() {
             )}
           </Card>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="hidden grid gap-6 lg:grid-cols-2">
             {([
               ["Income by category", charts.incomeByCategory],
               ["Expenses by category", charts.expenseByCategory],
@@ -1289,7 +1285,21 @@ export default function FinancePage() {
           </div>
 
           <Card className="min-w-0">
-            <CardHeader title="Latest transactions" className="pb-4" />
+            <CardHeader
+              title="Latest transactions"
+              action={
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => void exportXlsx()}
+                  disabled={exporting}
+                >
+                  <Download className="h-4 w-4" />
+                  {exporting ? "Exporting…" : "Export Excel"}
+                </Button>
+              }
+              className="pb-4"
+            />
             <DataTable
               data={overviewList}
               columns={overviewCols}

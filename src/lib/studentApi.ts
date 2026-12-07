@@ -326,11 +326,12 @@ export const studentAuthApi = {
   },
 
   async logout(): Promise<void> {
-    clearStudentToken();
     try {
       await studentRequest<unknown>("/student-auth/logout", { method: "POST" });
     } catch {
       /* ignore */
+    } finally {
+      clearStudentToken();
     }
   },
 
