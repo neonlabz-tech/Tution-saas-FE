@@ -83,13 +83,13 @@ export function downloadSalaryReceipt(
   const receiptNumber = p.receiptNo || p.reference || p.id;
   const showExtraRef = Boolean(p.reference && p.receiptNo && p.reference !== p.receiptNo);
 
-  // Header Banner (EduFlow Primary Blue)
+  // Header Banner (Tudy Primary Blue)
   pdf.setFillColor(52, 91, 193);
   pdf.rect(0, 0, W, 38, "F");
   pdf.setTextColor(255, 255, 255);
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(18);
-  pdf.text("EduFlow", m, 15);
+  pdf.text("Tudy", m, 15);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(9);
   pdf.setTextColor(237, 244, 255);
@@ -245,7 +245,7 @@ export function downloadSalaryReceipt(
   pdf.text("This is a computer-generated receipt and does not require a signature.", m, H - 9.5);
   pdf.setFont("helvetica", "bold");
   pdf.setTextColor(125, 65, 171);
-  pdf.text("EduFlow LMS", W - m, H - 9.5, { align: "right" });
+  pdf.text("Tudy LMS", W - m, H - 9.5, { align: "right" });
 
   pdf.save(`${receiptNumber || p.id || "salary-receipt"}.pdf`);
 }

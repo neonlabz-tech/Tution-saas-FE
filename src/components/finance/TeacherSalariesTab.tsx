@@ -36,7 +36,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
   const { teachers } = useAppData();
   const { config } = useAuth();
   const toast = useToast();
-  const instituteName = config?.instituteName ?? "EduFlow Institute";
+  const instituteName = config?.instituteName ?? "Tudy Institute";
 
   const [teacherFilter, setTeacherFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState(String(new Date().getFullYear()));

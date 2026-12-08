@@ -29,7 +29,7 @@ export interface TeacherStoreData {
   classChanges: Record<string, ClassChange>;
 }
 
-const key = (teacherId: string) => `eduflow-teacher-store-v1:${teacherId}`;
+const key = (teacherId: string) => `tudy-teacher-store-v1:${teacherId}`;
 const empty = (): TeacherStoreData => ({ version: 1, seededBatches: [], materials: [], recordings: [], assignments: [], submissions: [], publications: [], noticeOwnership: [], classChanges: {} });
 
 const cache = new Map<string, TeacherStoreData>();

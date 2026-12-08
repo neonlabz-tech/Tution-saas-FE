@@ -766,7 +766,7 @@ export default function QrScannerPage() {
                 </div>
                 <h3 className="font-heading text-base font-bold">Waiting for student scan</h3>
                 <p className="mt-1 max-w-xs text-xs text-muted">
-                  Point the camera at an EduFlow student QR code or type an ID. Verification, duplicate check, and attendance marking happen instantly.
+                  Point the camera at a Tudy student QR code or type an ID. Verification, duplicate check, and attendance marking happen instantly.
                 </p>
               </Card>
             )

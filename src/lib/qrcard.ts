@@ -40,7 +40,7 @@ export function renderCardCanvas(student: Student, qr: HTMLCanvasElement, instit
   const sans = "'Plus Jakarta Sans','DM Sans',Arial,sans-serif";
   g.fillStyle = "#fff";
   g.font = `800 38px ${sans}`;
-  g.fillText("EduFlow", 64, 96);
+  g.fillText("Tudy", 64, 96);
   g.font = `500 22px ${sans}`;
   g.globalAlpha = 0.75;
   const cardSubtitle = instituteName?.trim()

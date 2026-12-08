@@ -3,18 +3,16 @@ import { Link } from "react-router-dom";
 import * as XLSX from "xlsx";
 import { Bar, BarChart, CartesianGrid, Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
+  Calendar,
   CheckCheck,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Download,
-  History,
   RotateCcw,
   ScanLine,
   Trash2,
   X,
 } from "lucide-react";
-import type { AttendanceRecord, AttendanceStatus, Module, Student } from "@/types";
+import type { AttendanceRecord, AttendanceStatus, Module, OnlineClassItem, Student } from "@/types";
 import {
   Avatar,
   Badge,
@@ -24,7 +22,6 @@ import {
   Field,
   Input,
   PageHeader,
-  ProgressBar,
   SearchInput,
   Select,
   StatusBadge,
@@ -36,16 +33,55 @@ import { useToast } from "@/components/ui/toast";
 import { useAppData, formatModuleName, resolveModule } from "@/hooks/useAppData";
 import { useAuth } from "@/hooks/useAuth";
 import { createNotification } from "@/api/notifications";
+import { listOnlineClasses } from "@/api/onlineClasses";
 import { useBatches } from "@/hooks/useBatches";
 import { ChartLegend, ChartTooltip, axisTick, cursorStyle, gridProps } from "@/components/analytics/chartParts";
 import { attendanceCounts, attendanceRate, attendanceSeries } from "@/lib/stats";
 import {
   attendanceApi,
   type DailyRosterEntry,
-  type StudentAttendanceSummary,
   type StudentHistoryResponse,
 } from "@/lib/api";
-import { addDays, cn, formatShortDate, startOfWeek, toISO, todayISO } from "@/lib/utils";
+import { addDays, cn, formatShortDate, parseISO, startOfWeek, toISO, todayISO } from "@/lib/utils";
+
+function toWeekInput(iso: string): string {
+  const monday = parseISO(startOfWeek(iso));
+  const thu = new Date(monday);
+  thu.setDate(monday.getDate() + 3);
+  const year = thu.getFullYear();
+  const jan4 = parseISO(`${year}-01-04`);
+  const week1Monday = parseISO(startOfWeek(toISO(jan4)));
+  const diffDays = Math.round((monday.getTime() - week1Monday.getTime()) / 86_400_000);
+  const week = Math.floor(diffDays / 7) + 1;
+  return `${year}-W${String(week).padStart(2, "0")}`;
+}
+
+function fromWeekInput(weekVal: string): string {
+  const m = /^(\d{4})-W(\d{2})$/.exec(weekVal);
+  if (!m) return todayISO();
+  const year = Number(m[1]);
+  const week = Number(m[2]);
+  const week1Monday = startOfWeek(`${year}-01-04`);
+  return toISO(addDays(week1Monday, (week - 1) * 7));
+}
+
+const ONE_HOUR_MS = 3_600_000;
+
+function isClassActiveInWindow(c: OnlineClassItem, targetDate: string, nowMs: number): boolean {
+  if (c.status === "cancelled") return false;
+  const startDt = new Date(c.start);
+  const startDate = Number.isNaN(startDt.getTime()) ? (c.start ?? "").slice(0, 10) : toISO(startDt);
+  if (startDate !== targetDate) return false;
+  if (targetDate !== todayISO()) return true;
+  const startMs = startDt.getTime();
+  const endMs = new Date(c.end).getTime();
+  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return false;
+  return nowMs >= startMs - ONE_HOUR_MS && nowMs <= endMs;
+}
+
+function fmtClock(ms: number): string {
+  return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
 
 type View = "daily" | "weekly" | "monthly" | "records";
 const STATUSES: AttendanceStatus[] = ["present", "absent", "late", "excused"];
@@ -67,16 +103,6 @@ interface Row {
   student: Student;
   module: Module;
   record?: AttendanceRecord;
-}
-
-interface Summary {
-  student: Student;
-  present: number;
-  absent: number;
-  late: number;
-  excused: number;
-  total: number;
-  rate: number;
 }
 
 function HistoryModal({ student, onClose }: { student: Student; onClose: () => void }) {
@@ -187,8 +213,14 @@ export default function AttendancePage() {
   const { user } = useAuth();
   const { batches: batchOptions } = useBatches();
 
-  const [view, setView] = useState<View>("records");
+  const [view, setView] = useState<View>("daily");
   const [date, setDate] = useState(todayISO());
+  const [customPeriodOpen, setCustomPeriodOpen] = useState(false);
+  const [useCustomRange, setUseCustomRange] = useState(false);
+  const [customRange, setCustomRange] = useState<{ from: string; to: string }>({
+    from: `${todayISO().slice(0, 7)}-01`,
+    to: todayISO(),
+  });
   const [batch, setBatch] = useState("all");
   const [moduleId, setModuleId] = useState("all");
   const [q, setQ] = useState("");
@@ -203,8 +235,34 @@ export default function AttendancePage() {
 
   // Server state sync
   const [serverRoster, setServerRoster] = useState<DailyRosterEntry[] | null>(null);
-  const [serverSummaries, setServerSummaries] = useState<StudentAttendanceSummary[] | null>(null);
   const [serverRecords, setServerRecords] = useState<AttendanceRecord[] | null>(null);
+  const [dayClasses, setDayClasses] = useState<OnlineClassItem[]>([]);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    if (view !== "daily") return;
+    const controller = new AbortController();
+    listOnlineClasses({ from: date, to: toISO(addDays(date, 1)) }, controller.signal)
+      .then((items) => {
+        if (!controller.signal.aborted) {
+          setDayClasses(items.filter((c) => c.status !== "cancelled"));
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setDayClasses([]);
+      });
+    return () => controller.abort();
+  }, [view, date]);
+
+  const activeClasses = useMemo(
+    () => dayClasses.filter((c) => isClassActiveInWindow(c, date, nowMs)),
+    [dayClasses, date, nowMs],
+  );
 
   // Only use valid modules defined in the database
   const availableModules = useMemo(() => {
@@ -229,6 +287,13 @@ export default function AttendancePage() {
   );
 
   const range = useMemo(() => {
+    if (view === "records" && useCustomRange) {
+      const [a, b] =
+        customRange.from <= customRange.to
+          ? [customRange.from, customRange.to]
+          : [customRange.to, customRange.from];
+      return { from: a, to: b };
+    }
     if (view === "daily") return { from: date, to: date };
     if (view === "weekly") {
       const s = startOfWeek(date);
@@ -237,7 +302,7 @@ export default function AttendancePage() {
     const y = Number(date.slice(0, 4)),
       m = Number(date.slice(5, 7));
     return { from: `${date.slice(0, 7)}-01`, to: toISO(new Date(y, m, 0)) };
-  }, [view, date]);
+  }, [view, date, useCustomRange, customRange]);
 
   // Refresh students, modules, and attendance from MongoDB on mount
   useEffect(() => {
@@ -267,32 +332,6 @@ export default function AttendancePage() {
       active = false;
     };
   }, [view, date, moduleId, batch, q]);
-
-  // Sync Summaries from server when weekly or monthly view is active
-  useEffect(() => {
-    if (view !== "weekly" && view !== "monthly") return;
-    let active = true;
-    setServerSummaries(null);
-    attendanceApi
-      .getSummaries({
-        from: range.from,
-        to: range.to,
-        moduleId: moduleId !== "all" ? moduleId : undefined,
-        batch: batch !== "all" ? batch : undefined,
-        search: q.trim() || undefined,
-      })
-      .then((res) => {
-        if (active && res?.summaries) {
-          setServerSummaries(res.summaries);
-        }
-      })
-      .catch(() => {
-        if (active) setServerSummaries(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [view, range.from, range.to, moduleId, batch, q]);
 
   // Sync Attendance Records from server for charts & All Records tab
   useEffect(() => {
@@ -338,7 +377,8 @@ export default function AttendancePage() {
   const recs = useMemo(() => {
     const source = view === "daily" ? attendance : (serverRecords ?? attendance);
     return source.filter((a) => {
-      if (a.date < range.from || a.date > range.to) return false;
+      const recDate = (a.date ?? "").slice(0, 10);
+      if (recDate < range.from || recDate > range.to) return false;
       if (moduleId !== "all" && !matchesSelectedModule(a.moduleId)) return false;
       if (!scopeIds.has(a.studentId)) return false;
       const query = q.trim().toLowerCase();
@@ -357,12 +397,27 @@ export default function AttendancePage() {
     });
   }, [view, serverRecords, attendance, range, scopeIds, moduleId, matchesSelectedModule, q, getStudent, getModule]);
 
-  /* Daily roster rows */
+  /* Daily roster rows (scoped to active scheduled class ±1h windows) */
   const rows = useMemo<Row[]>(() => {
-    if (view !== "daily") return [];
-    const map = new Map(attendance.filter((a) => a.date === date).map((a) => [a.id, a]));
+    if (view !== "daily" || activeClasses.length === 0) return [];
+    const map = new Map(attendance.filter((a) => (a.date ?? "").slice(0, 10) === date).map((a) => [a.id, a]));
     const raw: Row[] = [];
-    const seenStudentIds = new Set<string>();
+    const seenKeys = new Set<string>();
+
+    const matchesActiveClass = (studentBatch: string | undefined, mod: Module): boolean => {
+      const normBatch = (studentBatch ?? "").trim().toLowerCase();
+      const modIdLower = mod.id.toLowerCase();
+      const modCodeLower = (mod.code ?? "").toLowerCase();
+      return activeClasses.some((c) => {
+        const clsBatch = (c.batch ?? "").trim().toLowerCase();
+        if (clsBatch && normBatch !== clsBatch) return false;
+        const clsMod = (c.moduleId ?? "").trim().toLowerCase();
+        if (!clsMod) return false;
+        if (clsMod === modIdLower || (modCodeLower && clsMod === modCodeLower)) return true;
+        const resolved = resolveModule(c.moduleId, modules);
+        return Boolean(resolved && resolved.id.toLowerCase() === modIdLower);
+      });
+    };
 
     // Use server roster entries if available
     if (serverRoster !== null) {
@@ -375,11 +430,6 @@ export default function AttendancePage() {
           return;
         }
         if (batch !== "all" && entry.student.batch && entry.student.batch !== batch) {
-          return;
-        }
-
-        // Each student once per record
-        if (moduleId === "all" && seenStudentIds.has(entry.student.id)) {
           return;
         }
 
@@ -415,26 +465,17 @@ export default function AttendancePage() {
           moduleObj = { ...moduleObj, name: formatModuleName(moduleObj.name || moduleObj.id, modules) };
         }
 
-        // Replace legacy orphan hex references only when viewing all modules and ID isn't a real module
-        if (
-          moduleId === "all" &&
-          !modules.some((m) => m.id === moduleObj.id) &&
-          /^[0-9a-f]{6,}$/i.test(moduleObj.id.replace(/^mod_/i, "")) &&
-          studentObj.moduleIds.length > 1
-        ) {
-          const otherMid = studentObj.moduleIds.find((id) => !/^[0-9a-f]{6,}$/i.test(id.replace(/^mod_/i, "")));
-          if (otherMid) {
-            const resolvedOther = resolveModule(otherMid, modules);
-            if (resolvedOther) {
-              moduleObj = { ...resolvedOther };
-            }
-          }
+        if (!matchesActiveClass(studentObj.batch, moduleObj)) {
+          return;
         }
 
+        const rowKey = `${studentObj.id}_${moduleObj.id}`;
+        if (seenKeys.has(rowKey)) return;
+        seenKeys.add(rowKey);
+
         const rec = map.get(`att_${studentObj.id}_${moduleObj.id}_${date}`) ?? (entry.record ?? undefined);
-        seenStudentIds.add(studentObj.id);
         raw.push({
-          key: `${studentObj.id}_${moduleObj.id}`,
+          key: rowKey,
           student: studentObj,
           module: moduleObj,
           record: rec,
@@ -444,9 +485,7 @@ export default function AttendancePage() {
       // Local calculation fallback
       scope.forEach((s) => {
         if (s.status !== "active") return;
-        if (moduleId === "all" && seenStudentIds.has(s.id)) return;
 
-        // Find student modules, keeping real modules and filtering out unknown hex orphans
         const studentModules = s.moduleIds
           .map((mid) => resolveModule(mid, modules))
           .filter((m): m is Module => {
@@ -462,15 +501,18 @@ export default function AttendancePage() {
 
         for (const module of targetModules) {
           if (moduleId !== "all" && !matchesSelectedModule(module.id) && !matchesSelectedModule(module.code)) continue;
+          if (!matchesActiveClass(s.batch, module)) continue;
+
+          const rowKey = `${s.id}_${module.id}`;
+          if (seenKeys.has(rowKey)) continue;
+          seenKeys.add(rowKey);
 
           raw.push({
-            key: `${s.id}_${module.id}`,
+            key: rowKey,
             student: s,
             module,
             record: map.get(`att_${s.id}_${module.id}_${date}`),
           });
-          seenStudentIds.add(s.id);
-          if (moduleId === "all") break; // Each student once per record
         }
       });
     }
@@ -487,7 +529,7 @@ export default function AttendancePage() {
       const matchModuleCode = r.module.code?.toLowerCase().includes(query);
       return matchName || matchId || matchEmail || matchBatch || matchModuleName || matchModuleCode;
     });
-  }, [view, attendance, date, batch, serverRoster, students, modules, scope, moduleId, matchesSelectedModule, q]);
+  }, [view, activeClasses, attendance, date, batch, serverRoster, students, modules, scope, moduleId, matchesSelectedModule, q]);
 
   const unmarked = rows.filter((r) => !r.record).length;
 
@@ -527,15 +569,23 @@ export default function AttendancePage() {
     setBulkActing(true);
     const prevServerRoster = serverRoster ? [...serverRoster] : null;
     try {
-      const res = await bulkMarkAttendance(
-        date,
-        moduleId !== "all" ? moduleId : undefined,
-        batch !== "all" ? batch : undefined,
-        "present",
-      );
+      const targetPairs = new Map<string, { moduleId: string; batch: string }>();
+      rows
+        .filter((r) => !r.record)
+        .forEach((r) => {
+          const pairKey = `${r.module.id}::${r.student.batch}`;
+          if (!targetPairs.has(pairKey)) {
+            targetPairs.set(pairKey, { moduleId: r.module.id, batch: r.student.batch });
+          }
+        });
 
-      const count = res?.count ?? 0;
-      const records = res?.records ?? [];
+      let count = 0;
+      const records: AttendanceRecord[] = [];
+      for (const pair of targetPairs.values()) {
+        const res = await bulkMarkAttendance(date, pair.moduleId, pair.batch, "present");
+        count += res?.count ?? 0;
+        if (res?.records?.length) records.push(...res.records);
+      }
 
       if (!count && records.length === 0) {
         throw new Error("No unmarked students were updated on the server");
@@ -614,78 +664,12 @@ export default function AttendancePage() {
     }
   };
 
-  /* Summaries for Weekly/Monthly tabs */
-  const summaries = useMemo<Summary[]>(() => {
-    let base: Summary[] = [];
-    if (serverSummaries !== null) {
-      base = serverSummaries
-        .map((s) => {
-          const existing = students.find((st) => st.id === s.student.id);
-          const studentObj = existing ?? {
-            id: s.student.id,
-            fullName: s.student.fullName,
-            batch: s.student.batch ?? "2026",
-            email: s.student.email ?? "",
-            phone: s.student.phone ?? "",
-            dob: "2006-01-01",
-            address: "",
-            guardianName: "",
-            guardianPhone: "",
-            ref: s.student.id,
-            moduleIds: (s.student as unknown as { moduleIds?: string[] }).moduleIds ?? [],
-            enrollmentDate: date,
-            status: "active" as const,
-          };
-          return {
-            student: studentObj,
-            present: s.present,
-            absent: s.absent,
-            late: s.late,
-            excused: s.excused,
-            total: s.total,
-            rate: s.rate,
-          };
-        })
-        .filter((x) => x.student);
-    } else {
-      const map = new Map<string, AttendanceRecord[]>();
-      recs.forEach((r) => map.set(r.studentId, [...(map.get(r.studentId) ?? []), r]));
-      base = [...map.entries()]
-        .map(([id, list]) => ({
-          student: getStudent(id)!,
-          ...attendanceCounts(list),
-          total: list.length,
-          rate: attendanceRate(list),
-        }))
-        .filter((x) => x.student);
-    }
-
-    const query = q.trim().toLowerCase();
-    if (!query) return base;
-
-    return base.filter((item) => {
-      const matchName = item.student.fullName?.toLowerCase().includes(query);
-      const matchId = item.student.id?.toLowerCase().includes(query);
-      const matchBatch = item.student.batch?.toLowerCase().includes(query);
-      const matchModule = item.student.moduleIds?.some((mid) => {
-        const m = modules.find((mod) => mod.id === mid);
-        return (
-          m &&
-          (m.name.toLowerCase().includes(query) ||
-            m.code.toLowerCase().includes(query) ||
-            m.id.toLowerCase().includes(query))
-        );
-      });
-      return matchName || matchId || matchBatch || matchModule;
-    });
-  }, [serverSummaries, students, modules, recs, getStudent, date, q]);
-
   /* Charts */
   const dayChart = useMemo(() => {
     if (view === "weekly") {
       return Array.from({ length: 7 }, (_, i) => {
         const d = toISO(addDays(range.from, i));
-        const c = attendanceCounts(recs.filter((r) => r.date === d));
+        const c = attendanceCounts(recs.filter((r) => (r.date ?? "").slice(0, 10) === d));
         return {
           label: addDays(range.from, i).toLocaleDateString("en-US", { weekday: "short", day: "numeric" }),
           ...c,
@@ -728,13 +712,19 @@ export default function AttendancePage() {
             <Avatar name={row.original.student.fullName} size="sm" />
             <div className="min-w-0">
               <p className="truncate font-semibold">{row.original.student.fullName}</p>
-              <p className="num text-[11px] text-muted flex items-center gap-1.5">
-                <span>{row.original.student.id}</span>
-                <span>·</span>
-                <span className="font-normal">{row.original.student.batch}</span>
-              </p>
+              <p className="num text-[11px] text-muted">{row.original.student.id}</p>
             </div>
           </div>
+        ),
+      },
+      {
+        id: "batch",
+        header: "Batch",
+        accessorFn: (r) => r.student.batch || "—",
+        cell: ({ row }) => (
+          <span className="text-xs font-medium text-ink whitespace-nowrap">
+            {row.original.student.batch || "—"}
+          </span>
         ),
       },
       {
@@ -806,72 +796,6 @@ export default function AttendancePage() {
     [date, attendance, rows],
   );
 
-  /* Summary Table Columns */
-  const summaryCols = useMemo<Columns<Summary>>(
-    () => [
-      {
-        id: "student",
-        header: "Student",
-        accessorFn: (r) => r.student.fullName,
-        cell: ({ row }) => (
-          <div className="flex items-center gap-3">
-            <Avatar name={row.original.student.fullName} size="sm" />
-            <div>
-              <p className="font-semibold">{row.original.student.fullName}</p>
-              <p className="num text-[11px] text-muted">
-                {row.original.student.id} · {row.original.student.batch}
-              </p>
-            </div>
-          </div>
-        ),
-      },
-      {
-        accessorKey: "present",
-        header: "Present",
-        cell: (c) => <span className="num font-semibold text-primary dark:text-secondary">{c.getValue() as number}</span>,
-      },
-      {
-        accessorKey: "late",
-        header: "Late",
-        cell: (c) => <span className="num font-semibold text-secondary">{c.getValue() as number}</span>,
-      },
-      {
-        accessorKey: "absent",
-        header: "Absent",
-        cell: (c) => <span className="num font-semibold text-navy dark:text-slate-200">{c.getValue() as number}</span>,
-      },
-      {
-        accessorKey: "excused",
-        header: "Excused",
-        cell: (c) => <span className="num font-semibold text-navy dark:text-secondary">{c.getValue() as number}</span>,
-      },
-      {
-        accessorKey: "rate",
-        header: "Rate",
-        cell: (c) => {
-          const v = c.getValue() as number;
-          return (
-            <div className="flex min-w-[120px] items-center gap-2">
-              <ProgressBar value={v} tone={v >= 85 ? "teal" : v >= 70 ? "amber" : "rose"} />
-              <span className="num w-12 text-xs font-bold">{v}%</span>
-            </div>
-          );
-        },
-      },
-      {
-        id: "h",
-        header: "",
-        enableSorting: false,
-        cell: ({ row }) => (
-          <Button size="sm" variant="ghost" onClick={() => setHistoryId(row.original.student.id)}>
-            <History className="h-3.5 w-3.5" /> History
-          </Button>
-        ),
-      },
-    ],
-    [],
-  );
-
   /* Records Table Columns */
   const recordCols = useMemo<Columns<AttendanceRecord>>(
     () => [
@@ -889,6 +813,16 @@ export default function AttendancePage() {
             <p className="font-semibold">{getStudent(row.original.studentId)?.fullName ?? row.original.studentId}</p>
             <p className="num text-[11px] text-muted">{row.original.studentId}</p>
           </div>
+        ),
+      },
+      {
+        id: "batch",
+        header: "Batch",
+        accessorFn: (r) => getStudent(r.studentId)?.batch ?? "—",
+        cell: ({ row }) => (
+          <span className="text-xs font-medium text-ink whitespace-nowrap">
+            {getStudent(row.original.studentId)?.batch ?? "—"}
+          </span>
         ),
       },
       {
@@ -913,32 +847,7 @@ export default function AttendancePage() {
         id: "status",
         header: "Status",
         accessorFn: (r) => r.status,
-        cell: ({ row }) => (
-          <div className="w-32">
-            <Select
-              value={row.original.status}
-              aria-label="Change status"
-              className="h-8 text-xs capitalize"
-              onChange={(e) => {
-                markAttendance(
-                  row.original.studentId,
-                  row.original.moduleId,
-                  row.original.date,
-                  e.target.value as AttendanceStatus,
-                ).then(
-                  () => toast.success("Attendance status updated"),
-                  () => toast.error("Attendance status was not saved. Please try again."),
-                );
-              }}
-            >
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </Select>
-          </div>
-        ),
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
       },
       {
         id: "actions",
@@ -1018,76 +927,13 @@ export default function AttendancePage() {
         title="Attendance"
         description="Daily roster, batch marking, student verification and real-time attendance analytics."
         actions={
-          <>
-            <Link to={moduleId !== "all" ? `/dashboard/qr-scanner?moduleId=${moduleId}` : "/dashboard/qr-scanner"}>
-              <Button variant="secondary">
-                <ScanLine className="h-4 w-4" /> QR Scanner
-              </Button>
-            </Link>
-            <Button onClick={exportXlsx}>
-              <Download className="h-4 w-4" /> Export Report
+          <Link to={moduleId !== "all" ? `/dashboard/qr-scanner?moduleId=${moduleId}` : "/dashboard/qr-scanner"}>
+            <Button variant="secondary">
+              <ScanLine className="h-4 w-4" /> QR Scanner
             </Button>
-          </>
+          </Link>
         }
       />
-
-      {/* Date Navigation & Filters Toolbar */}
-      <Card className="mb-6 p-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end">
-          <Field label="Date">
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setDate(toISO(addDays(date, -1)))}
-                aria-label="Previous day"
-                className="h-9 w-8 shrink-0 flex items-center justify-center rounded-xl bg-surface-2 text-muted hover:text-ink hover:bg-surface-3 transition"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <Input
-                type="date"
-                value={date}
-                max={todayISO()}
-                onChange={(e) => e.target.value && setDate(e.target.value)}
-                className="w-full text-center font-mono text-xs"
-              />
-              <button
-                type="button"
-                onClick={() => setDate(toISO(addDays(date, 1)))}
-                disabled={date >= todayISO()}
-                aria-label="Next day"
-                className="h-9 w-8 shrink-0 flex items-center justify-center rounded-xl bg-surface-2 text-muted hover:text-ink hover:bg-surface-3 transition disabled:opacity-40"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </Field>
-
-          <Field label="Batch">
-            <Select value={batch} onChange={(e) => setBatch(e.target.value)}>
-              <option value="all">All batches</option>
-              {batchOptions.map((b) => (
-                <option key={b}>{b}</option>
-              ))}
-            </Select>
-          </Field>
-
-          <Field label="Module / class">
-            <Select value={moduleId} onChange={(e) => setModuleId(e.target.value)}>
-              <option value="all">All modules</option>
-              {availableModules.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} {m.code && m.code !== m.name ? `(${m.code})` : ""}
-                </option>
-              ))}
-            </Select>
-          </Field>
-
-          <Field label="Search" className="sm:col-span-2 lg:col-span-2">
-            <SearchInput placeholder="Name, ID, or subject…" value={q} onChange={(e) => setQ(e.target.value)} />
-          </Field>
-        </div>
-      </Card>
 
       {/* Tabs & View switcher */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -1095,14 +941,16 @@ export default function AttendancePage() {
           value={view}
           onChange={setView}
           items={[
-            { id: "records", label: "All Records" },
             { id: "daily", label: "Daily Roster" },
             { id: "weekly", label: "Weekly Summary" },
             { id: "monthly", label: "Monthly Trends" },
+            { id: "records", label: "All Records" },
           ]}
         />
         <p className="text-xs font-semibold text-muted bg-surface-2 px-3 py-1 rounded-xl border border-line">
-          {view === "daily" ? formatShortDate(date) : `${formatShortDate(range.from)} – ${formatShortDate(range.to)}`}
+          {view === "daily"
+            ? formatShortDate(date)
+            : `${formatShortDate(range.from)} – ${formatShortDate(range.to)}`}
         </p>
       </div>
 
@@ -1182,30 +1030,141 @@ export default function AttendancePage() {
         </div>
       )}
 
+      {/* Date Navigation & Filters Toolbar */}
+      <Card className="mb-6 p-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end">
+          <Field
+            label={view === "weekly" ? "Week" : view === "monthly" ? "Month" : "Date"}
+          >
+            {view === "records" ? (
+              <Button
+                type="button"
+                variant={customPeriodOpen || useCustomRange ? "primary" : "secondary"}
+                onClick={() => setCustomPeriodOpen((v) => !v)}
+                className="w-full justify-between font-mono text-xs"
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <Calendar className="h-3.5 w-3.5 shrink-0" />
+                  {useCustomRange
+                    ? `${formatShortDate(range.from)} – ${formatShortDate(range.to)}`
+                    : "Custom"}
+                </span>
+              </Button>
+            ) : view === "weekly" ? (
+              <Input
+                type="week"
+                value={toWeekInput(date)}
+                max={toWeekInput(todayISO())}
+                onChange={(e) => e.target.value && setDate(fromWeekInput(e.target.value))}
+                className="w-full text-center font-mono text-xs"
+              />
+            ) : view === "monthly" ? (
+              <Input
+                type="month"
+                value={date.slice(0, 7)}
+                max={todayISO().slice(0, 7)}
+                onChange={(e) => e.target.value && setDate(`${e.target.value}-01`)}
+                className="w-full text-center font-mono text-xs"
+              />
+            ) : (
+              <Input
+                type="date"
+                value={date}
+                max={todayISO()}
+                onChange={(e) => e.target.value && setDate(e.target.value)}
+                className="w-full text-center font-mono text-xs"
+              />
+            )}
+          </Field>
+
+          <Field label="Batch">
+            <Select value={batch} onChange={(e) => setBatch(e.target.value)}>
+              <option value="all">All batches</option>
+              {batchOptions.map((b) => (
+                <option key={b}>{b}</option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="Module / class">
+            <Select value={moduleId} onChange={(e) => setModuleId(e.target.value)}>
+              <option value="all">All modules</option>
+              {availableModules.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name} {m.code && m.code !== m.name ? `(${m.code})` : ""}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="Search" className="sm:col-span-2 lg:col-span-2">
+            <SearchInput placeholder="Name, ID, or subject…" value={q} onChange={(e) => setQ(e.target.value)} />
+          </Field>
+        </div>
+
+        {view === "records" && customPeriodOpen && (
+          <div className="mt-3 flex flex-wrap items-end gap-3 border-t border-line pt-3">
+            <Field label="From date">
+              <Input
+                type="date"
+                value={customRange.from}
+                max={todayISO()}
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  setCustomRange((prev) => ({ ...prev, from: e.target.value }));
+                  setUseCustomRange(true);
+                }}
+                className="w-40 font-mono text-xs"
+              />
+            </Field>
+            <Field label="To date">
+              <Input
+                type="date"
+                value={customRange.to}
+                max={todayISO()}
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  setCustomRange((prev) => ({ ...prev, to: e.target.value }));
+                  setUseCustomRange(true);
+                }}
+                className="w-40 font-mono text-xs"
+              />
+            </Field>
+            {useCustomRange && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setUseCustomRange(false)}
+              >
+                Reset period
+              </Button>
+            )}
+          </div>
+        )}
+      </Card>
+
       {/* Main Table Card */}
       <Card>
         <CardHeader
-          title={
-            view === "daily"
-              ? "Mark attendance"
-              : view === "records"
-              ? "Attendance records"
-              : "Student attendance summary"
-          }
+          title={view === "daily" ? "Mark attendance" : "Attendance records"}
           subtitle={
             view === "daily"
               ? `${rows.length} class entries · ${unmarked} unmarked · Target date: ${formatShortDate(date)}${filterSuffix}`
-              : view === "records"
-              ? `${sortedRecs.length} total records · ${formatShortDate(range.from)} – ${formatShortDate(range.to)}${filterSuffix}`
-              : `${summaries.length} enrolled students in range · ${formatShortDate(range.from)} – ${formatShortDate(range.to)}${filterSuffix}`
+              : `${sortedRecs.length} total records · ${formatShortDate(range.from)} – ${formatShortDate(range.to)}${filterSuffix}`
           }
           action={
-            view === "daily" && unmarked > 0 ? (
-              <Button size="sm" variant="soft" onClick={() => setConfirmBulkOpen(true)} disabled={bulkActing}>
-                <CheckCheck className="h-3.5 w-3.5" />
-                {bulkActing ? "Marking…" : `Mark ${unmarked} unmarked present`}
+            <div className="flex flex-wrap items-center gap-2">
+              {view === "daily" && unmarked > 0 && (
+                <Button size="sm" variant="soft" onClick={() => setConfirmBulkOpen(true)} disabled={bulkActing}>
+                  <CheckCheck className="h-3.5 w-3.5" />
+                  {bulkActing ? "Marking…" : `Mark ${unmarked} unmarked present`}
+                </Button>
+              )}
+              <Button size="sm" onClick={exportXlsx}>
+                <Download className="h-3.5 w-3.5" /> Export Report
               </Button>
-            ) : undefined
+            </div>
           }
           className="pb-4"
         />
@@ -1241,90 +1200,46 @@ export default function AttendancePage() {
           </div>
         )}
 
-        {/* Batch & module selection filters for attendance view */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 bg-surface-2/40">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-muted">Target date:</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-ink bg-surface border border-line rounded-lg">
-                <span className="h-2 w-2 rounded-full bg-brand"></span>
-                {formatShortDate(date)}
-              </span>
-            </div>
-            <div className="h-4 w-px bg-line hidden sm:block"></div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-muted">Filter batch:</span>
-              <div className="w-48 max-w-full">
-                <Select
-                  aria-label="Filter by batch"
-                  value={batch}
-                  onChange={(e) => setBatch(e.target.value)}
-                  className="h-8.5 text-xs bg-surface"
-                >
-                  <option value="all">All batches</option>
-                  {batchOptions.map((b) => (
-                    <option key={b} value={b}>
-                      {b}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            </div>
-            <div className="h-4 w-px bg-line hidden sm:block"></div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-muted">Filter module:</span>
-              <div className="w-60 max-w-full">
-                <Select
-                  aria-label="Filter by module"
-                  value={moduleId}
-                  onChange={(e) => setModuleId(e.target.value)}
-                  className="h-8.5 text-xs bg-surface"
-                >
-                  <option value="all">All modules</option>
-                  {availableModules.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} {m.code && m.code !== m.name ? `(${m.code})` : ""}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            </div>
-          </div>
-          {(moduleId !== "all" || batch !== "all") && (
-            <button
-              type="button"
-              onClick={() => {
-                setModuleId("all");
-                setBatch("all");
-              }}
-              className="text-xs text-brand hover:underline font-medium cursor-pointer"
-            >
-              Reset filters
-            </button>
-          )}
-        </div>
-
         {view === "daily" && (
-          <DataTable
-            data={rows}
-            columns={dailyCols}
-            pageSize={10}
-            emptyTitle="No class entries"
-            emptyText="No active students are registered for this selection."
-          />
+          <>
+            {dayClasses.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface-2/40 px-5 py-2.5 text-xs">
+                <span className="font-semibold text-muted">
+                  {activeClasses.length > 0 ? "Active class window:" : "Scheduled today:"}
+                </span>
+                {(activeClasses.length > 0 ? activeClasses : dayClasses).map((c) => {
+                  const sMs = new Date(c.start).getTime();
+                  const eMs = new Date(c.end).getTime();
+                  const winLabel =
+                    !Number.isNaN(sMs) && !Number.isNaN(eMs)
+                      ? `${fmtClock(sMs - ONE_HOUR_MS)} – ${fmtClock(eMs)}`
+                      : "";
+                  return (
+                    <Badge key={c.id} tone={activeClasses.includes(c) ? "primary" : "neutral"}>
+                      {c.batch} · {formatModuleName(c.moduleId, modules)}
+                      {winLabel ? ` (${winLabel})` : ""}
+                    </Badge>
+                  );
+                })}
+              </div>
+            )}
+            <DataTable
+              data={rows}
+              columns={dailyCols}
+              pageSize={10}
+              emptyTitle={activeClasses.length === 0 ? "No active class in this time window" : "No class entries"}
+              emptyText={
+                activeClasses.length === 0
+                  ? dayClasses.length === 0
+                    ? "No classes are scheduled for this date."
+                    : "Attendance opens 1 hour before class start until class end."
+                  : "No active students are registered for this class."
+              }
+            />
+          </>
         )}
 
-        {(view === "weekly" || view === "monthly") && (
-          <DataTable
-            data={summaries}
-            columns={summaryCols}
-            pageSize={10}
-            emptyTitle="No attendance data"
-            emptyText="No records exist for this period and filter."
-          />
-        )}
-
-        {view === "records" && (
+        {(view === "weekly" || view === "monthly" || view === "records") && (
           <DataTable data={sortedRecs} columns={recordCols} pageSize={10} emptyTitle="No attendance records" />
         )}
       </Card>
