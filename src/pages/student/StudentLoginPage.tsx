@@ -168,7 +168,6 @@ export default function StudentLoginPage() {
       heroGreeting="Hello"
       heroTitle={`${instituteName} Student!`}
       heroSubtitle="Access your classes, learning materials, assignments, attendance, and payments in one place."
-      brandName="Tudy"
       title="Welcome Back!"
       subtitle={
         <>

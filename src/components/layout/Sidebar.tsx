@@ -42,11 +42,9 @@ export const SIDEBAR_CLASSES = {
 
 export function Logo({
   compact = false,
-  subtitle,
   portalTag = "Admin Portal",
 }: {
   compact?: boolean;
-  subtitle?: string;
   portalTag?: string;
 }) {
   const badgeStyle = (portalTag && PORTAL_STYLES[portalTag]) || "bg-white/10 text-white border-white/15";
@@ -59,23 +57,10 @@ export function Logo({
           <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
         </svg>
       </div>
-      {!compact && (
-        <div className="min-w-0 flex-1 leading-tight">
-          <div className="flex flex-col items-start gap-1">
-            <p className="font-heading text-base font-extrabold tracking-tight text-white">Tudy</p>
-            {portalTag && (
-              <span className={cn("inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide", badgeStyle)}>
-                {portalTag}
-              </span>
-            )}
-          </div>
-          <p
-            title={subtitle || import.meta.env.VITE_INSTITUTE_NAME || "Tuition Institute"}
-            className="mt-0.5 truncate text-[11px] text-slate-400"
-          >
-            {subtitle || import.meta.env.VITE_INSTITUTE_NAME || "Tuition Institute"}
-          </p>
-        </div>
+      {!compact && portalTag && (
+        <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide", badgeStyle)}>
+          {portalTag}
+        </span>
       )}
     </div>
   );
@@ -84,13 +69,13 @@ export function Logo({
 function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: boolean; onNavigate?: () => void; onCollapse?: () => void }) {
   const toast = useToast();
   const nav = useNavigate();
-  const { user, config, logout } = useAuth();
+  const { user, logout } = useAuth();
   const displayName = user?.fullName ?? "Amara Perera";
   const displayRole = user?.role ? user.role.replace("_", " ") : "Administrator";
   return (
     <div className={SIDEBAR_CLASSES.shell}>
       <div className={cn("flex h-[72px] shrink-0 items-center", collapsed ? "justify-center gap-1 px-2" : "justify-between px-5")}>
-        <Logo compact={collapsed} subtitle={config?.instituteName} portalTag="Admin Portal" />
+        <Logo compact={collapsed} portalTag="Admin Portal" />
         {onCollapse && (
           <button
             onClick={onCollapse}
