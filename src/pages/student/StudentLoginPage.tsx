@@ -1,14 +1,18 @@
 ﻿import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { KeyRound, LogIn, LogOut, Mail } from "lucide-react";
+import { BookOpen, KeyRound, LogIn, LogOut, Mail } from "lucide-react";
+import { SplitAuthLayout } from "@/components/auth/SplitAuthLayout";
 import { Button, Field, Input } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
+import { useAuth } from "@/hooks/useAuth";
 import { useStudentAuth } from "@/hooks/useStudentAuth";
 import { AuthLink, AuthShell, FormAlert, PasswordInput, PasswordRules, inputErr } from "@/components/student/AuthParts";
 import { hasErrors, vConfirm, vEmail, vLoginPassword, vNewPassword } from "@/lib/studentValidation";
 
 export default function StudentLoginPage() {
+  const { config } = useAuth();
   const { account, loading, login, logout, updatePassword } = useStudentAuth();
+  const instituteName = config?.instituteName?.trim() || "Institute";
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -158,12 +162,18 @@ export default function StudentLoginPage() {
   }
 
   return (
-    <AuthShell
-      title="Welcome back"
-      subtitle="Sign in to your student portal to access your classes and modules."
-      footer={
+    <SplitAuthLayout
+      portalLabel="Student Portal"
+      portalIcon={<BookOpen className="h-3.5 w-3.5" />}
+      heroGreeting="Hello"
+      heroTitle={`${instituteName} Student!`}
+      heroSubtitle="Access your classes, learning materials, assignments, attendance, and payments in one place."
+      brandName="Tudy"
+      title="Welcome Back!"
+      subtitle={
         <>
-          New to the student portal? <AuthLink to="/student/register">Register as a student</AuthLink>
+          New to the student portal?{" "}
+          <AuthLink to="/student/register">Register as a student</AuthLink>
         </>
       }
     >
@@ -185,7 +195,7 @@ export default function StudentLoginPage() {
               onBlur={() => setErrors((p) => ({ ...p, email: vEmail(email) }))}
               placeholder="you@example.com"
               aria-invalid={Boolean(errors.email)}
-              className={`pl-10 ${inputErr(errors.email)}`}
+              className={`pl-10 text-[13px] ${inputErr(errors.email)}`}
             />
           </div>
         </Field>
@@ -215,6 +225,6 @@ export default function StudentLoginPage() {
           {submitting ? "Signing in…" : "Sign in"}
         </Button>
       </form>
-    </AuthShell>
+    </SplitAuthLayout>
   );
 }

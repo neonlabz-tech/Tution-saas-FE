@@ -37,15 +37,15 @@ const writeStorage = (storage: Storage, k: string, v: string) => {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>(() => {
     try {
-      localStorage.removeItem("eduflow-theme");
+      localStorage.removeItem("tudy-theme");
     } catch {
       /* ignore */
     }
-    const saved = readStorage(sessionStorage, "eduflow-theme", "light");
+    const saved = readStorage(sessionStorage, "tudy-theme", "light");
     return saved === "dark" || saved === "system" ? saved : "light";
   });
   const [accent, setAccent] = useState(() => {
-    const saved = readStorage(localStorage, "eduflow-accent", "royal-blue");
+    const saved = readStorage(localStorage, "tudy-accent", "royal-blue");
     return ACCENTS.some((a) => a.id === saved) ? saved : "royal-blue";
   });
   const [sysDark, setSysDark] = useState(() => matchMedia("(prefers-color-scheme: dark)").matches);
@@ -60,12 +60,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const dark = mode === "dark" || (mode === "system" && sysDark);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    writeStorage(sessionStorage, "eduflow-theme", mode);
+    writeStorage(sessionStorage, "tudy-theme", mode);
   }, [dark, mode]);
   useEffect(() => {
     const c = ACCENTS.find((a) => a.id === accent)?.color ?? ACCENTS[0].color;
     document.documentElement.style.setProperty("--color-primary", c);
-    writeStorage(localStorage, "eduflow-accent", accent);
+    writeStorage(localStorage, "tudy-accent", accent);
   }, [accent]);
 
   const value = useMemo(() => ({ mode, setMode, dark, toggle: () => setMode(dark ? "light" : "dark"), accent, setAccent }), [mode, dark, accent]);

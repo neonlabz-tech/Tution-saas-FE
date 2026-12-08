@@ -101,7 +101,7 @@ function downloadPaymentReceiptPdf(params: {
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
-  doc.text("EduFlow", 32, 38);
+  doc.text("Tudy", 32, 38);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   const instituteTitle = params.instituteName?.trim()
@@ -216,7 +216,7 @@ function downloadPaymentReceiptPdf(params: {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
   doc.text(
-    "This is a computer-generated receipt from EduFlow Tuition Management System.",
+    "This is a computer-generated receipt from Tudy Tuition Management System.",
     pageW / 2,
     doc.internal.pageSize.getHeight() - 32,
     { align: "center" },

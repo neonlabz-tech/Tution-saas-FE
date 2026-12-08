@@ -66,7 +66,7 @@ export function StudentQRCard({
         <div className="pointer-events-none absolute -bottom-12 -left-8 h-36 w-36 rounded-full bg-white/10" />
         <div className="relative flex flex-wrap items-center justify-between gap-5">
           <div className="min-w-0">
-            <p className="font-heading text-xl font-extrabold">EduFlow</p>
+            <p className="font-heading text-xl font-extrabold">Tudy</p>
             <p className="text-[11px] text-white/70">{subtitle}</p>
             <p className="mt-6 font-heading text-xl font-extrabold leading-tight">{student.fullName}</p>
             <p className="num mt-1 text-sm font-semibold">{student.id}</p>

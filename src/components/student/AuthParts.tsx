@@ -21,7 +21,7 @@ export function AuthShell({ title, subtitle, children, footer, wide = false }: {
                 </svg>
               </div>
               <div>
-                <p className="font-heading text-lg font-extrabold leading-tight">EduFlow</p>
+                <p className="font-heading text-lg font-extrabold leading-tight">Tudy</p>
                 <p className="text-xs text-muted">{INSTITUTE_NAME} · Student Portal</p>
               </div>
             </div>
@@ -43,14 +43,14 @@ export const AuthLink = ({ to, children }: { to: string; children: ReactNode }) 
 );
 
 const alertTone = {
-  error: { cls: "border-navy/30 bg-navy/10 text-navy dark:border-secondary/30 dark:bg-secondary/10 dark:text-secondary", icon: AlertCircle },
+  error: { cls: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300", icon: AlertCircle },
   success: { cls: "border-primary/30 bg-primary/10 text-primary dark:text-secondary", icon: CheckCircle2 },
   info: { cls: "border-primary/25 bg-primary/10 text-brand", icon: Info },
 };
 export function FormAlert({ tone, children, className }: { tone: keyof typeof alertTone; children: ReactNode; className?: string }) {
   const { cls, icon: Icon } = alertTone[tone];
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={cn("flex gap-2.5 rounded-xl border px-3.5 py-3 text-sm", cls, className)}>
+    <div role={tone === "error" ? "alert" : "status"} className={cn("flex gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm", cls, className)}>
       <Icon className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="min-w-0 flex-1 leading-snug">{children}</div>
     </div>
@@ -66,7 +66,7 @@ export function PasswordInput({ invalid, className, ...props }: Omit<ComponentPr
         {...props}
         type={show ? "text" : "password"}
         aria-invalid={invalid || undefined}
-        className={cn("pl-10 pr-10", invalid && "border-navy focus:border-navy focus:ring-navy/15", className)}
+        className={cn("pl-10 pr-10 text-[13px]", invalid && "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15", className)}
       />
       <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer p-1.5 text-muted hover:text-ink">
         {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
