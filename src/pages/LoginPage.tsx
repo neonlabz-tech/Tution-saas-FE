@@ -181,7 +181,6 @@ export default function LoginPage() {
     }
   };
 
-  const brandName = "Tudy";
   const instituteName = config?.instituteName?.trim() || "Institute";
 
   return (
@@ -191,7 +190,6 @@ export default function LoginPage() {
       heroGreeting="Hello"
       heroTitle={`${instituteName} Admin!`}
       heroSubtitle="Manage your institute, students, teachers, classes, and finances from one unified dashboard."
-      brandName={brandName}
       title={view === "login" ? "Welcome Back!" : "Reset Password"}
       subtitle={
         view === "login"

@@ -10,7 +10,7 @@ import { authApi } from "@/lib/api";
 import { vEmail, vLoginPassword } from "@/lib/studentValidation";
 
 export default function TeacherLoginPage() {
-  const { user, loading, refreshUser, logout } = useAuth();
+  const { user, config, loading, refreshUser, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const from = ((useLocation().state ?? {}) as { from?: string }).from;
@@ -80,7 +80,6 @@ export default function TeacherLoginPage() {
       heroGreeting="Hello"
       heroTitle={`${instituteName} Teacher!`}
       heroSubtitle="Manage your classes, batches, study materials, assignments, and notices effortlessly."
-      brandName="Tudy"
       title={view === "login" ? "Welcome Back!" : "Reset Password"}
       subtitle={
         view === "login"
