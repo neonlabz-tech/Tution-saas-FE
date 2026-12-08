@@ -506,7 +506,7 @@ export const authApi = {
   },
 
   forgotPassword(payload: { email: string }) {
-    return request<{ message: string; devResetUrl?: string }>("/auth/forgot-password", {
+    return request<{ message: string }>("/auth/forgot-password", {
       method: "POST",
       body: JSON.stringify(payload),
     });

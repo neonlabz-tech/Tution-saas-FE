@@ -152,7 +152,7 @@ export function ClassDetailDrawer({
                 {item.classType === "physical" ? (
                   <Badge tone="teal">
                     <MapPin className="mr-1 inline-block h-3 w-3" />
-                    Physical · {item.hall || "Hall"}
+                    Physical
                   </Badge>
                 ) : (
                   <Badge tone="primary">
@@ -161,11 +161,10 @@ export function ClassDetailDrawer({
                   </Badge>
                 )}
                 <Badge tone="primary">{item.batch}</Badge>
-                {moduleCode && <Badge tone="teal">{moduleCode}</Badge>}
               </div>
 
               <div className="flex flex-wrap gap-2">
-                {item.link ? (
+                {item.classType !== "physical" && item.link ? (
                   isCancelled ? (
                     <span className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3.5 text-xs font-semibold text-muted opacity-70">
                       <Ban className="h-3.5 w-3.5" /> Class cancelled
@@ -196,10 +195,6 @@ export function ClassDetailDrawer({
                       </Button>
                     </>
                   )
-                ) : item.classType === "physical" && item.hall ? (
-                  <div className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-secondary/30 bg-secondary/15 px-3.5 text-xs font-semibold text-navy dark:text-secondary">
-                    <MapPin className="h-3.5 w-3.5" /> Location: {item.hall}
-                  </div>
                 ) : null}
                 {!isEnded && (
                   <Button size="sm" variant="soft" onClick={() => onEdit(item)} disabled={updatingStatus}>
@@ -209,19 +204,7 @@ export function ClassDetailDrawer({
               </div>
 
             <div className="rounded-2xl border border-line p-4">
-              <InfoRow label="Type">
-                <span className="capitalize font-medium">
-                  {item.classType === "physical" ? "Physical class" : "Online class"}
-                </span>
-              </InfoRow>
-              <InfoRow label="Module">
-                <span>
-                  {moduleCode ? <span className="num mr-1.5 text-xs text-muted">{moduleCode}</span> : null}
-                  {moduleName}
-                </span>
-              </InfoRow>
               <InfoRow label="Teacher">{teacherName}</InfoRow>
-              <InfoRow label="Batch">{item.batch}</InfoRow>
               <InfoRow label="Date">{formatDate(item.start)}</InfoRow>
               <InfoRow label="Time">
                 <span className="num">
@@ -236,7 +219,7 @@ export function ClassDetailDrawer({
                   </span>
                 </InfoRow>
               ) : null}
-              {item.link ? (
+              {item.classType !== "physical" && item.link ? (
                 <InfoRow label="Meeting link">
                   <a
                     href={item.link}

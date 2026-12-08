@@ -8,7 +8,6 @@ interface SplitAuthLayoutProps {
   heroGreeting: string;
   heroTitle: string;
   heroSubtitle: string;
-  brandName?: string;
   title: string;
   subtitle?: ReactNode;
   wide?: boolean;
@@ -22,7 +21,6 @@ export function SplitAuthLayout({
   heroGreeting,
   heroTitle,
   heroSubtitle,
-  brandName = "Tudy",
   title,
   subtitle,
   wide = false,
@@ -68,9 +66,6 @@ export function SplitAuthLayout({
                 <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
               </svg>
             </div>
-            <span className="truncate font-heading text-sm font-extrabold tracking-tight text-white sm:text-base lg:hidden">
-              {brandName}
-            </span>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white/95 ring-1 ring-white/20 backdrop-blur-sm sm:px-3 sm:text-xs">
@@ -108,7 +103,7 @@ export function SplitAuthLayout({
         </div>
 
         <div className="relative z-10 hidden items-center justify-between gap-3 text-xs text-blue-100/75 lg:flex">
-          <span className="min-w-0 truncate">{brandName} · Tuition Management System</span>
+          <span className="min-w-0 truncate">Tuition Management System</span>
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 font-semibold text-white/90 transition hover:text-white"
@@ -122,12 +117,6 @@ export function SplitAuthLayout({
       {/* Form Panel (bottom white card overlapping hero on mobile, right half on desktop) */}
       <section className="relative z-20 -mt-6 flex flex-1 flex-col justify-center rounded-t-3xl bg-surface px-5 pb-8 pt-6 shadow-[0_-10px_30px_rgba(2,12,54,0.14)] sm:px-10 lg:mt-0 lg:rounded-none lg:px-14 lg:py-10 lg:shadow-none xl:px-20">
         <div className={`mx-auto w-full ${wide ? "max-w-xl" : "max-w-md"}`}>
-          <div className="mb-8 hidden items-center justify-between lg:flex">
-            <span className="font-heading text-lg font-extrabold tracking-tight text-ink">
-              {brandName}
-            </span>
-          </div>
-
           <div className="mb-5 lg:mb-7">
             <h1 className="font-heading text-xl font-extrabold tracking-tight text-ink sm:text-2xl lg:text-3xl">
               {title}

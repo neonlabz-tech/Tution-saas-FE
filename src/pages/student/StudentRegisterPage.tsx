@@ -213,7 +213,6 @@ export default function StudentRegisterPage() {
         heroGreeting="Welcome to"
         heroTitle={`${instituteName}!`}
         heroSubtitle="Your registration has been submitted and is awaiting administrator verification."
-        brandName="Tudy"
         title="Registration Received!"
         subtitle="Your account is pending administrator verification"
         footer={
@@ -268,7 +267,6 @@ export default function StudentRegisterPage() {
       heroGreeting="Join"
       heroTitle={`${instituteName}!`}
       heroSubtitle="Create your student account to access classes, study materials, attendance, and fee payments."
-      brandName="Tudy"
       title="Create Student Account"
       subtitle="Fill in your student enrolment information to register for your student portal."
       footer={

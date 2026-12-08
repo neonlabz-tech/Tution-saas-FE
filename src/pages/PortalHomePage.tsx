@@ -1,6 +1,5 @@
 import { ArrowRight, BookOpen, GraduationCap, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
 
 const portals = [
   {
@@ -30,9 +29,6 @@ const portals = [
 ];
 
 export default function PortalHomePage() {
-  const { config } = useAuth();
-  const instituteName = config?.instituteName?.trim() || "Tuition Management";
-
   return (
     <main className="flex min-h-dvh flex-col bg-canvas text-ink">
       <div
@@ -81,12 +77,6 @@ export default function PortalHomePage() {
               <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
             </svg>
           </div>
-          <p
-            title={`Tudy · ${instituteName}`}
-            className="mx-auto mb-2 max-w-full truncate px-2 text-[10px] font-bold uppercase tracking-[0.22em] text-sky-200/90 sm:mb-3 sm:text-xs"
-          >
-            Tudy · {instituteName}
-          </p>
           <h1 className="font-heading text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
             Welcome to your <span className="text-sky-300">learning hub</span>
           </h1>

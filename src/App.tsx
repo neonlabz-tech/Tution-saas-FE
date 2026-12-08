@@ -213,7 +213,8 @@ export default function App() {
                     <Route path="attendance" element={<AttendancePage />} />
                     <Route path="finance" element={<FinancePage />} />
                     <Route path="payments" element={<PaymentsPage />} />
-                    <Route path="online-classes" element={<OnlineClassesPage />} />
+                    <Route path="classes" element={<OnlineClassesPage />} />
+                    <Route path="online-classes" element={<Navigate to="/dashboard/classes" replace />} />
                     <Route path="notices" element={<NoticesPage />} />
                     <Route path="notifications" element={<NotificationsPage />} />
                     <Route

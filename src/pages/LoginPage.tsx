@@ -147,11 +147,7 @@ export default function LoginPage() {
       const res = await authApi.login({ email: email.trim(), password });
       if (res.user.role !== "admin" && res.user.role !== "super_admin") {
         await logout();
-        toast.error(
-          res.user.role === "student"
-            ? "Student accounts must sign in at the Student Portal."
-            : "Teacher accounts must sign in at the Teacher Portal.",
-        );
+        toast.error("Invalid email or password");
         return;
       }
       await refreshUser();
@@ -185,7 +181,6 @@ export default function LoginPage() {
     }
   };
 
-  const brandName = "Tudy";
   const instituteName = config?.instituteName?.trim() || "Institute";
 
   return (
@@ -195,7 +190,6 @@ export default function LoginPage() {
       heroGreeting="Hello"
       heroTitle={`${instituteName} Admin!`}
       heroSubtitle="Manage your institute, students, teachers, classes, and finances from one unified dashboard."
-      brandName={brandName}
       title={view === "login" ? "Welcome Back!" : "Reset Password"}
       subtitle={
         view === "login"
@@ -213,7 +207,7 @@ export default function LoginPage() {
               <div>
                 <p className="font-heading text-base font-bold">Reset link sent!</p>
                 <p className="mt-1 text-xs text-muted">
-                  If <strong className="text-ink">{forgotEmail}</strong> is an active administrator of {brandName}, a password reset link has been dispatched.
+                  If <strong className="text-ink">{forgotEmail}</strong> is an active administrator, a password reset link has been dispatched.
                 </p>
               </div>
 

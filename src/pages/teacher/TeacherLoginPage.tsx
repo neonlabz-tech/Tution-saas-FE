@@ -10,7 +10,7 @@ import { authApi } from "@/lib/api";
 import { vEmail, vLoginPassword } from "@/lib/studentValidation";
 
 export default function TeacherLoginPage() {
-  const { user, loading, config, refreshUser, logout } = useAuth();
+  const { user, config, loading, refreshUser, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const from = ((useLocation().state ?? {}) as { from?: string }).from;
@@ -42,7 +42,7 @@ export default function TeacherLoginPage() {
       const res = await authApi.login({ email: email.trim(), password });
       if (res.user.role !== "teacher") {
         await logout(); // never keep a non-teacher token or auth cookie from this portal
-        setFormError(`This portal is for teachers. Your account is registered as ${res.user.role.replace("_", " ")}.`);
+        setFormError("Invalid email or password");
         return;
       }
       await refreshUser();
@@ -80,7 +80,6 @@ export default function TeacherLoginPage() {
       heroGreeting="Hello"
       heroTitle={`${instituteName} Teacher!`}
       heroSubtitle="Manage your classes, batches, study materials, assignments, and notices effortlessly."
-      brandName="Tudy"
       title={view === "login" ? "Welcome Back!" : "Reset Password"}
       subtitle={
         view === "login"
@@ -107,7 +106,7 @@ export default function TeacherLoginPage() {
         ) : sent ? (
           <div className="space-y-5 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-brand"><CheckCircle2 className="h-6 w-6" /></div>
-            <p className="text-sm text-muted">If <strong className="text-ink">{email.trim()}</strong> belongs to a teacher account, a password reset link is on its way.</p>
+            <p className="text-sm text-muted">If <strong className="text-ink">{email.trim()}</strong> belongs to an account, a password reset link is on its way.</p>
             <Button variant="secondary" className="w-full" onClick={() => switchView("login")}><ArrowLeft className="h-4 w-4" /> Back to sign in</Button>
           </div>
         ) : (

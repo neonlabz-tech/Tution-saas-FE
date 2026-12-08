@@ -195,7 +195,7 @@ export default function OverviewPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Upcoming classes" subtitle="Next sessions" action={<Link to="/dashboard/online-classes" className="text-xs font-semibold text-brand hover:underline">Calendar →</Link>} />
+          <CardHeader title="Upcoming classes" subtitle="Next sessions" action={<Link to="/dashboard/classes" className="text-xs font-semibold text-brand hover:underline">Calendar →</Link>} />
           <div className="space-y-2 p-4">
             {loading ? (
               Array.from({ length: 3 }).map((_, i) => (
