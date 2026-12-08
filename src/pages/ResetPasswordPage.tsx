@@ -118,7 +118,7 @@ export default function ResetPasswordPage() {
               </svg>
             </div>
             <div>
-              <p className="font-heading text-lg font-extrabold leading-tight">EduFlow</p>
+              <p className="font-heading text-lg font-extrabold leading-tight">Tudy</p>
               <p className="text-xs text-muted">Admin Security</p>
             </div>
           </div>

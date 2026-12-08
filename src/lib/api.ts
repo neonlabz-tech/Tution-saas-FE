@@ -165,17 +165,17 @@ export type TeacherPayload = Omit<Teacher, "id"> & {
   password?: string;
 };
 
-const TOKEN_KEY = "eduflow_access_token";
-const SESSION_TOKEN_KEY = "eduflow_session_token";
+const TOKEN_KEY = "tudy_access_token";
+const SESSION_TOKEN_KEY = "tudy_session_token";
 
 export const USER_STORAGE_KEYS = [
-  "eduflow_access_token",
-  "eduflow_session_token",
-  "eduflow_notif_read_ids_v1",
-  "eduflow_notif_deleted_ids_v1",
-  "eduflow_remember_email",
-  "eduflow_remember_me",
-  "eduflow-student-read-notifs",
+  "tudy_access_token",
+  "tudy_session_token",
+  "tudy_notif_read_ids_v1",
+  "tudy_notif_deleted_ids_v1",
+  "tudy_remember_email",
+  "tudy_remember_me",
+  "tudy-student-read-notifs",
   "student_notif_read_v1",
 ] as const;
 
@@ -195,9 +195,9 @@ export function clearUserStorage(): void {
       const k = localStorage.key(i);
       if (
         k &&
-        (k.startsWith("eduflow_") ||
+        (k.startsWith("tudy_") ||
           k.startsWith("student_notif_") ||
-          k === "eduflow-student-read-notifs")
+          k === "tudy-student-read-notifs")
       ) {
         toRemove.push(k);
       }
@@ -369,7 +369,7 @@ async function executeFetch<T>(
   if (!res.ok || failedEnvelope) {
     if (res.status === 401 && !path.startsWith("/auth/login") && typeof window !== "undefined") {
       clearAuthToken();
-      window.dispatchEvent(new Event("eduflow:unauthorized"));
+      window.dispatchEvent(new Event("tudy:unauthorized"));
     }
     let message = `Request failed (${res.status})`;
     if (envelope) {
@@ -880,7 +880,7 @@ export const noticesApi = {
     if (!res.ok) {
       if (res.status === 401 && typeof window !== "undefined") {
         clearAuthToken();
-        window.dispatchEvent(new Event("eduflow:unauthorized"));
+        window.dispatchEvent(new Event("tudy:unauthorized"));
       }
       let message = `Download failed (${res.status})`;
       try {

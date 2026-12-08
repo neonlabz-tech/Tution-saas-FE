@@ -141,7 +141,7 @@ export async function createNotification(
 
   if (typeof window !== "undefined") {
     // Dispatch instant optimistic notification event with the object
-    window.dispatchEvent(new CustomEvent("eduflow:new-notification", { detail: created }));
+    window.dispatchEvent(new CustomEvent("tudy:new-notification", { detail: created }));
     window.dispatchEvent(new Event("notifications-updated"));
   }
 

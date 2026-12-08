@@ -142,7 +142,7 @@ export function makeRef(): string {
   else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
   return Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 16);
 }
-export const QR_PREFIX = "EDUFLOW:";
+export const QR_PREFIX = "TUDY:";
 export const qrPayload = (ref: string) => `${QR_PREFIX}${ref}`;
 export const parseQrPayload = (text: string) =>
   text.trim().startsWith(QR_PREFIX) ? text.trim().slice(QR_PREFIX.length) : text.trim();

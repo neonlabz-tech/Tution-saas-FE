@@ -12,7 +12,8 @@ import {
   Shield,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { Button, Card, Field, Input } from "@/components/ui/primitives";
+import { SplitAuthLayout } from "@/components/auth/SplitAuthLayout";
+import { Button, Field, Input } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { authApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -23,8 +24,8 @@ interface FormErrors {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const REMEMBER_EMAIL_KEY = "eduflow_remember_email";
-const REMEMBER_ME_KEY = "eduflow_remember_me";
+const REMEMBER_EMAIL_KEY = "tudy_remember_email";
+const REMEMBER_ME_KEY = "tudy_remember_me";
 
 function encodeStored(value: string): string {
   try {
@@ -184,48 +185,25 @@ export default function LoginPage() {
     }
   };
 
-  const brandName = config?.instituteName || "Tuition Management System";
+  const brandName = "Tudy";
+  const instituteName = config?.instituteName?.trim() || "Institute";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-canvas p-3 sm:p-4 py-3 sm:py-6">
-      <Card className="flex w-full max-w-[370px] flex-col justify-center px-6 py-6 sm:px-8 sm:py-8 shadow-pop my-auto">
-        {/* Brand Header */}
-        <div className="mb-5 text-center">
-          <div className="mb-3 flex items-center justify-center gap-3 text-left">
-            <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-secondary via-primary to-accent shadow-lg shadow-primary/30">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5 sm:h-6 sm:w-6 text-white"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              >
-                <path d="M4 8c3-3 5-3 8 0s5 3 8 0" />
-                <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
-              </svg>
-            </div>
-            <div>
-              <p className="font-heading text-lg sm:text-xl font-extrabold leading-tight">EduFlow</p>
-              <p className="text-xs text-muted">{brandName}</p>
-            </div>
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-[11px] font-semibold text-muted mb-1.5">
-            <Shield className="h-3 w-3 text-brand" /> Admin Portal
-          </div>
-
-          <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-ink">
-            {view === "login" ? "Welcome back" : "Reset Password"}
-          </h1>
-          <p className="mt-1 text-xs text-muted">
-            {view === "login"
-              ? "Enter your credentials to access the administrative dashboard."
-              : "Enter your admin email to receive a password reset link."}
-          </p>
-        </div>
-
-        {/* VIEW 1: FORGOT PASSWORD */}
+    <SplitAuthLayout
+      portalLabel="Admin Portal"
+      portalIcon={<Shield className="h-3.5 w-3.5" />}
+      heroGreeting="Hello"
+      heroTitle={`${instituteName} Admin!`}
+      heroSubtitle="Manage your institute, students, teachers, classes, and finances from one unified dashboard."
+      brandName={brandName}
+      title={view === "login" ? "Welcome Back!" : "Reset Password"}
+      subtitle={
+        view === "login"
+          ? "Enter your credentials to access the administrative dashboard."
+          : "Enter your admin email to receive a password reset link."
+      }
+    >
+      {/* VIEW 1: FORGOT PASSWORD */}
         {view === "forgot" ? (
           forgotSent ? (
             <div className="space-y-4 text-center">
@@ -267,7 +245,7 @@ export default function LoginPage() {
                     placeholder="admin@example.com"
                     aria-invalid={Boolean(forgotError)}
                     className={cn(
-                      "pl-10",
+                      "pl-10 text-[13px]",
                       forgotError && "border-navy focus:border-navy focus:ring-navy/15",
                     )}
                   />
@@ -310,7 +288,7 @@ export default function LoginPage() {
                   }}
                   placeholder="admin@example.com"
                   aria-invalid={Boolean(loginErrors.email)}
-                  className={cn("pl-10", loginErrors.email && "border-navy focus:border-navy")}
+                  className={cn("pl-10 text-[13px]", loginErrors.email && "border-navy focus:border-navy")}
                 />
               </div>
             </Field>
@@ -331,7 +309,7 @@ export default function LoginPage() {
                   }}
                   placeholder="Enter password"
                   aria-invalid={Boolean(loginErrors.password)}
-                  className={cn("pl-10 pr-10", loginErrors.password && "border-navy focus:border-navy")}
+                  className={cn("pl-10 pr-10 text-[13px]", loginErrors.password && "border-navy focus:border-navy")}
                 />
                 <button
                   type="button"
@@ -382,7 +360,6 @@ export default function LoginPage() {
             )}
           </form>
         )}
-      </Card>
-    </main>
+    </SplitAuthLayout>
   );
 }

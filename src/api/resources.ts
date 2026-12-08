@@ -74,8 +74,8 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL
   ? import.meta.env.VITE_API_BASE_URL.replace(/\/+$/, "")
   : `${(import.meta.env.VITE_API_URL ?? import.meta.env.VITE_SERVER_URL ?? "http://localhost:4000").replace(/\/+$/, "")}/api`;
 
-const FALLBACK_RESOURCES_KEY = "eduflow-shared-resources-v1";
-const FALLBACK_SUBMISSIONS_KEY = "eduflow-shared-submissions-v1";
+const FALLBACK_RESOURCES_KEY = "tudy-shared-resources-v1";
+const FALLBACK_SUBMISSIONS_KEY = "tudy-shared-submissions-v1";
 
 function isMissingEndpointError(err: unknown): boolean {
   if (err instanceof ApiError) {

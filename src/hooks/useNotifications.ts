@@ -13,8 +13,8 @@ import {
 } from "@/api/notifications";
 import { todayISO } from "@/lib/utils";
 
-const LOCAL_READ_KEY = "eduflow_notif_read_ids_v1";
-const LOCAL_DELETED_KEY = "eduflow_notif_deleted_ids_v1";
+const LOCAL_READ_KEY = "tudy_notif_read_ids_v1";
+const LOCAL_DELETED_KEY = "tudy_notif_deleted_ids_v1";
 
 export function clearNotificationStorage(): void {
   if (typeof window === "undefined") return;
@@ -218,7 +218,7 @@ export function useNotifications() {
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("notifications-updated", onNotifsUpdated);
-    window.addEventListener("eduflow:new-notification", onNewNotification);
+    window.addEventListener("tudy:new-notification", onNewNotification);
 
     return () => {
       controller.abort();
@@ -226,7 +226,7 @@ export function useNotifications() {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("notifications-updated", onNotifsUpdated);
-      window.removeEventListener("eduflow:new-notification", onNewNotification);
+      window.removeEventListener("tudy:new-notification", onNewNotification);
     };
   }, [user, fetchBackendNotifications]);
 
