@@ -42,10 +42,8 @@ import { useBatches } from "@/hooks/useBatches";
 import { ClassDetailDrawer } from "@/components/calendar/ClassDetailDrawer";
 import { ClassFormModal, type ClassDraft } from "@/components/calendar/ClassFormModal";
 import { COLORS } from "@/components/analytics/chartParts";
+import { isPhysicalClass } from "@/lib/classSchedule";
 import { cn, formatShortDate, formatTime, pad, toISO, toLocalDT, todayISO } from "@/lib/utils";
-
-const isPhysicalClass = (c: Pick<OnlineClassItem, "classType" | "hall" | "link">) =>
-  c.classType === "physical" || (Boolean(c.hall) && !c.link);
 
 export default function OnlineClassesPage() {
   const toast = useToast();

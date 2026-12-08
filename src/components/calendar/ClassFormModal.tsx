@@ -1,138 +1,32 @@
 ﻿import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { ExternalLink, MapPin, Trash2, Video } from "lucide-react";
-import type {
-  ClassType,
-  CreateOnlineClassDto,
-  ModuleListItem,
-  OnlineClassItem,
-  UpdateOnlineClassDto,
-} from "@/types";
+import type { ModuleListItem, OnlineClassItem } from "@/types";
 import { Modal } from "@/components/ui/overlays";
 import { Button, Field, Input, Select, Skeleton, Textarea } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
-import { listModules } from "@/api/modules";
-import { createOnlineClass, updateOnlineClass } from "@/api/onlineClasses";
-import { createNotification } from "@/api/notifications";
 import { useAuth } from "@/hooks/useAuth";
-import { applyApiValidationErrors, teachersApi, type TeacherListItem } from "@/lib/api";
+import type { TeacherListItem } from "@/lib/api";
+import {
+  classFormSchema,
+  fetchClassFormModules,
+  fetchClassFormTeachers,
+  focusFirstFormError,
+  getModuleAutofillPatch,
+  isFinishedClass,
+  isValidClassHref,
+  mapClassFormApiErrors,
+  saveClassSchedule,
+  toClassFormValues,
+  validateClassScheduleSlot,
+  type ClassDraft,
+  type ClassFormValues,
+} from "@/lib/classSchedule";
 import { useBatches } from "@/hooks/useBatches";
-import { cn, todayISO, toLocalDT } from "@/lib/utils";
+import { cn, todayISO } from "@/lib/utils";
 
-const schema = z
-  .object({
-    title: z.string().trim().min(3, "Enter a class title"),
-    classType: z.enum(["online", "physical"]),
-    moduleId: z.string().min(1, "Select a module"),
-    teacherId: z.string().min(1, "Select a teacher"),
-    batch: z.string().min(1, "Select a batch"),
-    date: z.string().min(1, "Required"),
-    startTime: z.string().min(1, "Required"),
-    endTime: z.string().min(1, "Required"),
-    link: z.string(),
-    hall: z.string(),
-    description: z.string(),
-    status: z.enum(["scheduled", "completed", "cancelled"]),
-  })
-  .refine((v) => v.endTime > v.startTime, { path: ["endTime"], message: "End must be after start" })
-  .superRefine((v, ctx) => {
-    if (v.classType === "online") {
-      const trimmed = v.link.trim();
-      if (trimmed) {
-        try {
-          new URL(trimmed);
-        } catch {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: ["link"],
-            message: "Enter a valid URL (e.g. https://meet.google.com/...)",
-          });
-        }
-      }
-    } else if (v.classType === "physical") {
-      if (!v.hall.trim()) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["hall"],
-          message: "Enter hall or room name",
-        });
-      }
-    }
-  });
-type Values = z.infer<typeof schema>;
-
-export interface ClassDraft {
-  id?: string;
-  date?: string;
-  startTime?: string;
-  endTime?: string;
-}
-
-function getDefaultScheduleSlot(draft: ClassDraft): { date: string; startTime: string; endTime: string } {
-  if (draft.date && draft.startTime && draft.endTime) {
-    return { date: draft.date, startTime: draft.startTime, endTime: draft.endTime };
-  }
-  const today = todayISO();
-  const defaultDate = draft.date ?? today;
-  const nowDT = toLocalDT(new Date());
-  if (defaultDate === today && `${today}T18:00` <= nowDT) {
-    const startDt = new Date();
-    startDt.setMinutes(0, 0, 0);
-    startDt.setHours(startDt.getHours() + 1);
-    const endDt = new Date(startDt.getTime() + 90 * 60000);
-    if (toLocalDT(endDt).slice(0, 10) !== toLocalDT(startDt).slice(0, 10)) {
-      const tomorrow = toLocalDT(new Date(Date.now() + 86_400_000)).slice(0, 10);
-      return { date: tomorrow, startTime: "09:00", endTime: "10:30" };
-    }
-    return {
-      date: toLocalDT(startDt).slice(0, 10),
-      startTime: toLocalDT(startDt).slice(11, 16),
-      endTime: toLocalDT(endDt).slice(11, 16),
-    };
-  }
-  return {
-    date: defaultDate,
-    startTime: draft.startTime ?? "18:00",
-    endTime: draft.endTime ?? "19:30",
-  };
-}
-
-function toFormValues(item: OnlineClassItem | null, draft: ClassDraft): Values {
-  if (item) {
-    const classType: ClassType = item.classType ?? (item.hall && !item.link ? "physical" : "online");
-    return {
-      title: item.title ?? "",
-      classType,
-      moduleId: item.moduleId ?? "",
-      teacherId: item.teacherId ?? "",
-      batch: item.batch ?? "",
-      date: item.start.slice(0, 10),
-      startTime: item.start.slice(11, 16),
-      endTime: item.end.slice(11, 16),
-      link: item.link ?? "",
-      hall: item.hall ?? "",
-      description: item.description ?? "",
-      status: item.status ?? "scheduled",
-    };
-  }
-  const slot = getDefaultScheduleSlot(draft);
-  return {
-    title: "",
-    classType: "online",
-    moduleId: "",
-    teacherId: "",
-    batch: "",
-    date: slot.date,
-    startTime: slot.startTime,
-    endTime: slot.endTime,
-    link: "",
-    hall: "",
-    description: "",
-    status: "scheduled",
-  };
-}
+export type { ClassDraft };
 
 function Inner({
   item,
@@ -169,13 +63,13 @@ function Inner({
     reset,
     setError,
     formState: { errors, dirtyFields },
-  } = useForm<Values>({
-    resolver: zodResolver(schema),
-    defaultValues: toFormValues(item, draft),
+  } = useForm<ClassFormValues>({
+    resolver: zodResolver(classFormSchema),
+    defaultValues: toClassFormValues(item, draft),
   });
 
   useEffect(() => {
-    reset(toFormValues(item, draft));
+    reset(toClassFormValues(item, draft));
   }, [item, draft, reset]);
 
   useEffect(() => {
@@ -186,7 +80,7 @@ function Inner({
     }
     const controller = new AbortController();
     setLoadingModules(true);
-    listModules({}, controller.signal)
+    fetchClassFormModules(controller.signal)
       .then(setModules)
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -206,10 +100,9 @@ function Inner({
     }
     let active = true;
     setLoadingTeachers(true);
-    teachersApi
-      .list()
-      .then((res) => {
-        if (active) setTeachers(res.data ?? []);
+    fetchClassFormTeachers()
+      .then((list) => {
+        if (active) setTeachers(list);
       })
       .catch((err: unknown) => {
         if (active) toast.error(err instanceof Error ? err.message : "Failed to load teachers");
@@ -225,141 +118,38 @@ function Inner({
   const moduleId = watch("moduleId");
   useEffect(() => {
     if (item || !moduleId) return;
-    const m = modules.find((x) => x.id === moduleId);
-    if (!m) return;
-    if (m.teacherId && !dirtyFields.teacherId) setValue("teacherId", m.teacherId);
-    if (!dirtyFields.batch && m.batches.length > 0) setValue("batch", m.batches[0]);
-    if (!dirtyFields.title) setValue("title", `${m.name}: Live Session`);
+    const patch = getModuleAutofillPatch(modules, moduleId, dirtyFields);
+    if (patch.teacherId) setValue("teacherId", patch.teacherId);
+    if (patch.batch) setValue("batch", patch.batch);
+    if (patch.title) setValue("title", patch.title);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moduleId, item, modules]);
 
-  const onSubmit = async (v: Values) => {
-    const trimmedBatch = v.batch.trim();
-    if (!trimmedBatch) {
+  const onSubmit = async (v: ClassFormValues) => {
+    if (!v.batch.trim()) {
       setError("batch", { message: "Select or enter a batch" });
       return;
     }
-    const start = `${v.date}T${v.startTime}`;
-    const end = `${v.date}T${v.endTime}`;
-    const desc = v.description.trim();
-
-    const nowLocal = toLocalDT(new Date());
-    const nowDate = todayISO();
-    const timeChanged = !item || start !== item.start || end !== item.end;
-    if (timeChanged) {
-      if (v.date < nowDate) {
-        setError("date", { message: "Cannot schedule a class on a past date" });
-        toast.error("Cannot schedule a class on a past date");
-        return;
-      }
-      if (start < nowLocal) {
-        setError("startTime", { message: "Cannot schedule a class in the past time" });
-        toast.error("Cannot schedule a class in the past time");
-        return;
-      }
+    const scheduleError = validateClassScheduleSlot(v, item);
+    if (scheduleError) {
+      setError(scheduleError.field, { message: scheduleError.message });
+      toast.error(scheduleError.message);
+      return;
+    }
+    if (item && isFinishedClass(item)) {
+      toast.error("Finished classes cannot be edited");
+      return;
     }
 
     onSubmittingChange(true);
     try {
-      let saved: OnlineClassItem;
-      if (item) {
-        const now = toLocalDT(new Date());
-        if (item.status === "completed" || item.end < now) {
-          toast.error("Finished classes cannot be edited");
-          return;
-        }
-        const payload: UpdateOnlineClassDto = {
-          title: v.title.trim(),
-          classType: v.classType,
-          moduleId: v.moduleId,
-          teacherId: v.teacherId,
-          batch: trimmedBatch,
-          start,
-          end,
-          link: v.classType === "online" ? v.link.trim() : undefined,
-          hall: v.classType === "physical" ? v.hall.trim() : undefined,
-          description: desc,
-          status: v.status,
-        };
-        saved = await updateOnlineClass(item.id, payload);
-        toast.success("Class updated");
-
-        try {
-          const locSubtitle =
-            v.classType === "physical" && saved.hall
-              ? `${saved.title} updated for ${v.date} at ${v.startTime} (${saved.batch} · ${saved.hall}).`
-              : `${saved.title} updated for ${v.date} at ${v.startTime} (${saved.batch}).`;
-
-          await createNotification({
-            type: "class",
-            title: "Class Schedule Updated",
-            subtitle: locSubtitle,
-            link: "/dashboard/classes",
-            targetRoles: ["teacher", "student"],
-            targetBatch: saved.batch,
-            targetUserIds: [saved.teacherId],
-            actorId: user?.id,
-            metadata: { classId: saved.id },
-          });
-        } catch {
-          // non-blocking
-        }
-      } else {
-        const payload: CreateOnlineClassDto = {
-          title: v.title.trim(),
-          classType: v.classType,
-          moduleId: v.moduleId,
-          teacherId: v.teacherId,
-          batch: trimmedBatch,
-          start,
-          end,
-          link: v.classType === "online" ? v.link.trim() : undefined,
-          hall: v.classType === "physical" ? v.hall.trim() : undefined,
-          ...(desc ? { description: desc } : {}),
-          status: v.status,
-        };
-        saved = await createOnlineClass(payload);
-        toast.success("Class scheduled");
-
-        try {
-          const locSubtitle =
-            v.classType === "physical" && saved.hall
-              ? `${saved.title} has been scheduled for ${v.date} at ${v.startTime} (${saved.batch} · ${saved.hall}).`
-              : `${saved.title} has been scheduled for ${v.date} at ${v.startTime} (${saved.batch}).`;
-
-          // 1. Teacher alert
-          await createNotification({
-            type: "class",
-            title: "New Class Scheduled",
-            subtitle: locSubtitle,
-            link: "/dashboard/classes",
-            targetRoles: ["teacher"],
-            targetUserIds: [saved.teacherId],
-            actorId: user?.id,
-            metadata: { classId: saved.id, moduleId: saved.moduleId, batch: saved.batch },
-          });
-
-          // 2. Student alert for enrolled batch
-          await createNotification({
-            type: "class",
-            title: "New Class Added to Your Schedule",
-            subtitle: `${saved.title} on ${v.date} at ${v.startTime}. Tap to view details.`,
-            link: "/dashboard/classes",
-            targetRoles: ["student"],
-            targetBatch: saved.batch,
-            actorId: user?.id,
-            metadata: { classId: saved.id, batch: saved.batch },
-          });
-        } catch {
-          // non-blocking
-        }
-      }
+      const { saved, isUpdate } = await saveClassSchedule(v, item, user?.id);
+      toast.success(isUpdate ? "Class updated" : "Class scheduled");
       onSaved?.(saved);
       onClose();
     } catch (err: unknown) {
-      const mapped = applyApiValidationErrors(err, setError);
-      const msg = err instanceof Error ? err.message : "Failed to save class";
-      toast.error(mapped ? `Please check the highlighted fields: ${msg}` : msg);
+      const { message } = mapClassFormApiErrors(err, setError);
+      toast.error(message);
     } finally {
       onSubmittingChange(false);
     }
@@ -367,22 +157,12 @@ function Inner({
 
   const classType = watch("classType");
   const link = watch("link");
-  const validHref = /^https?:\/\/.+/i.test((link || "").trim());
+  const validHref = isValidClassHref(link);
 
   const onInvalid = (fieldErrors: typeof errors) => {
-    const firstKey = Object.keys(fieldErrors)[0];
-    if (firstKey) {
-      const el = document.querySelector(`[name="${firstKey}"]`);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-        if ("focus" in el && typeof (el as HTMLElement).focus === "function") {
-          (el as HTMLElement).focus();
-        }
-      }
-    }
-    const first = Object.values(fieldErrors)[0];
-    if (first?.message) {
-      toast.error(first.message);
+    const message = focusFirstFormError(fieldErrors);
+    if (message) {
+      toast.error(message);
     }
   };
 
