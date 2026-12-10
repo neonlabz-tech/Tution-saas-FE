@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { listBatches } from "@/api/batches";
-import { getAuthToken } from "@/lib/api";
 import type { BatchItem } from "@/types";
 
 let dynamicBatches = new Set<string>();
@@ -37,7 +36,6 @@ export function registerBatches(batches: readonly (string | undefined | null)[])
 }
 
 export async function refreshBatches(force = false): Promise<void> {
-  if (!getAuthToken()) return;
   if (hasLoadedFromApi && !force) return;
   if (inflightLoad) return inflightLoad;
 

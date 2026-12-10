@@ -19,6 +19,7 @@ import {
   ArrowUpRight,
   Banknote,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CreditCard,
@@ -121,6 +122,7 @@ export default function FinancePage() {
     type: TxType;
     date: string;
     category: string;
+    isCustomCategory?: boolean;
     description: string;
     method: string;
     amount: string;
@@ -480,6 +482,7 @@ export default function FinancePage() {
       type,
       date: todayISO(),
       category: defaultCategory,
+      isCustomCategory: false,
       description: "",
       method: PAYMENT_METHODS[0] ?? "Cash",
       amount: "",
@@ -493,8 +496,9 @@ export default function FinancePage() {
       toast.error("Select a date");
       return;
     }
-    if (!inlineRow.category) {
-      toast.error("Select a category");
+    const cleanCategory = inlineRow.category.trim();
+    if (!cleanCategory) {
+      toast.error(inlineRow.isCustomCategory ? "Enter a category" : "Select a category");
       return;
     }
     if (!inlineRow.description.trim()) {
@@ -511,7 +515,7 @@ export default function FinancePage() {
       await createTransaction({
         type: inlineRow.type,
         date: inlineRow.date,
-        category: inlineRow.category,
+        category: cleanCategory,
         description: inlineRow.description.trim(),
         method: inlineRow.method,
         amount: amt,
@@ -529,6 +533,7 @@ export default function FinancePage() {
   const renderInlineRow = (type: TxType) => {
     if (!inlineRow || inlineRow.type !== type) return null;
     const categories = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+    const otherLabel = type === "income" ? "Other income" : "Other expenses";
     const onKeyDown = (e: React.KeyboardEvent) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -536,6 +541,13 @@ export default function FinancePage() {
       } else if (e.key === "Escape") {
         e.preventDefault();
         setInlineRow(null);
+      }
+    };
+    const handlePresetSelect = (val: string) => {
+      if (val === otherLabel) {
+        setInlineRow((r) => (r ? { ...r, isCustomCategory: true, category: "" } : r));
+      } else {
+        setInlineRow((r) => (r ? { ...r, isCustomCategory: false, category: val } : r));
       }
     };
     return (
@@ -552,19 +564,48 @@ export default function FinancePage() {
           />
         </td>
         <td className="px-4 py-2.5 align-middle">
-          <Select
-            aria-label="Category"
-            value={inlineRow.category}
-            disabled={inlineSaving}
-            onChange={(e) => setInlineRow((r) => (r ? { ...r, category: e.target.value } : r))}
-            className="h-9 min-w-[140px] text-xs"
-          >
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </Select>
+          {inlineRow.isCustomCategory ? (
+            <div className="relative flex min-w-[160px] items-center">
+              <Input
+                autoFocus
+                aria-label="Custom category"
+                placeholder="Type category…"
+                value={inlineRow.category}
+                disabled={inlineSaving}
+                onChange={(e) => setInlineRow((r) => (r ? { ...r, category: e.target.value } : r))}
+                onKeyDown={onKeyDown}
+                className="h-9 pr-8 text-xs"
+              />
+              <select
+                aria-label="Choose preset category"
+                value={otherLabel}
+                disabled={inlineSaving}
+                onChange={(e) => handlePresetSelect(e.target.value)}
+                className="absolute right-0 top-0 h-9 w-8 cursor-pointer opacity-0"
+              >
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-muted" />
+            </div>
+          ) : (
+            <Select
+              aria-label="Category"
+              value={inlineRow.category}
+              disabled={inlineSaving}
+              onChange={(e) => handlePresetSelect(e.target.value)}
+              className="h-9 min-w-[160px] text-xs"
+            >
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </Select>
+          )}
         </td>
         <td className="px-4 py-2.5 align-middle">
           <Input
@@ -1087,6 +1128,80 @@ export default function FinancePage() {
         ))}
       </div>
 
+      {tab === "overview" && (
+        <Card className="mb-6 min-w-0">
+          <CardHeader
+            title="Income vs expenses"
+            subtitle="Net balance shown as line"
+            action={
+              <ChartLegend
+                items={[
+                  { label: "Income", color: "#345BC1" },
+                  { label: "Expenses", color: "#172D66" },
+                  { label: "Net", color: "#79C8FA" },
+                ]}
+              />
+            }
+          />
+          {chartsLoading ? (
+            <div className="p-4 pt-2">
+              <Skeleton className="h-72 w-full rounded-2xl" />
+            </div>
+          ) : charts.series.length === 0 ? (
+            <div className="flex h-72 items-center justify-center text-sm text-muted">
+              No financial data in this period
+            </div>
+          ) : (
+            <div className="h-72 p-4 pt-2">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart
+                  data={charts.series}
+                  margin={{ left: -8, right: 8, top: 8 }}
+                >
+                  <CartesianGrid {...gridProps} />
+                  <XAxis
+                    dataKey="label"
+                    tick={axisTick}
+                    tickLine={false}
+                    axisLine={false}
+                    interval="preserveStartEnd"
+                  />
+                  <YAxis
+                    tick={axisTick}
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={moneyTick}
+                  />
+                  <Tooltip content={<ChartTooltip money />} cursor={cursorStyle} />
+                  <Bar
+                    dataKey="income"
+                    name="Income"
+                    fill="#345BC1"
+                    radius={[6, 6, 0, 0]}
+                    maxBarSize={28}
+                  />
+                  <Bar
+                    dataKey="expense"
+                    name="Expenses"
+                    fill="#172D66"
+                    radius={[6, 6, 0, 0]}
+                    maxBarSize={28}
+                  />
+                  <Line
+                    dataKey="net"
+                    name="Net"
+                    type="monotone"
+                    stroke="#79C8FA"
+                    strokeWidth={2.5}
+                    dot={false}
+                  />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </Card>
+      )}
+
       <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <PeriodFilter state={period} includeDaily />
@@ -1143,77 +1258,6 @@ export default function FinancePage() {
 
       {tab === "overview" && (
         <div className="space-y-6">
-          <Card className="min-w-0">
-            <CardHeader
-              title="Income vs expenses"
-              subtitle="Net balance shown as line"
-              action={
-                <ChartLegend
-                  items={[
-                    { label: "Income", color: "#345BC1" },
-                    { label: "Expenses", color: "#172D66" },
-                    { label: "Net", color: "#79C8FA" },
-                  ]}
-                />
-              }
-            />
-            {chartsLoading ? (
-              <div className="p-4 pt-2">
-                <Skeleton className="h-72 w-full rounded-2xl" />
-              </div>
-            ) : charts.series.length === 0 ? (
-              <div className="flex h-72 items-center justify-center text-sm text-muted">
-                No financial data in this period
-              </div>
-            ) : (
-              <div className="h-72 p-4 pt-2">
-                <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart
-                    data={charts.series}
-                    margin={{ left: -8, right: 8, top: 8 }}
-                  >
-                    <CartesianGrid {...gridProps} />
-                    <XAxis
-                      dataKey="label"
-                      tick={axisTick}
-                      tickLine={false}
-                      axisLine={false}
-                      interval="preserveStartEnd"
-                    />
-                    <YAxis
-                      tick={axisTick}
-                      tickLine={false}
-                      axisLine={false}
-                      tickFormatter={moneyTick}
-                    />
-                    <Tooltip content={<ChartTooltip money />} cursor={cursorStyle} />
-                    <Bar
-                      dataKey="income"
-                      name="Income"
-                      fill="#345BC1"
-                      radius={[6, 6, 0, 0]}
-                      maxBarSize={28}
-                    />
-                    <Bar
-                      dataKey="expense"
-                      name="Expenses"
-                      fill="#172D66"
-                      radius={[6, 6, 0, 0]}
-                      maxBarSize={28}
-                    />
-                    <Line
-                      dataKey="net"
-                      name="Net"
-                      type="monotone"
-                      stroke="#79C8FA"
-                      strokeWidth={2.5}
-                      dot={false}
-                    />
-                  </ComposedChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </Card>
 
           <div className="hidden grid gap-6 lg:grid-cols-2">
             {([

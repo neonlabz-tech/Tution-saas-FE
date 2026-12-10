@@ -5,6 +5,7 @@ import { ExternalLink, MapPin, Trash2, Video } from "lucide-react";
 import type { ModuleListItem, OnlineClassItem } from "@/types";
 import { Modal } from "@/components/ui/overlays";
 import { Button, Field, Input, Select, Skeleton, Textarea } from "@/components/ui/primitives";
+import { TimePickerInput } from "@/components/ui/TimePickerInput";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
 import type { TeacherListItem } from "@/lib/api";
@@ -49,9 +50,12 @@ function Inner({
 }) {
   const toast = useToast();
   const { user } = useAuth();
-  const { batches: batchOptions } = useBatches(item?.batch ? [item.batch] : undefined);
   const [modules, setModules] = useState<ModuleListItem[]>(modulesProp ?? []);
   const [teachers, setTeachers] = useState<TeacherListItem[]>(teachersProp ?? []);
+  const { batches: batchOptions } = useBatches([
+    ...(item?.batch ? [item.batch] : []),
+    ...modules.flatMap((m) => m.batches ?? []),
+  ]);
   const [loadingModules, setLoadingModules] = useState(!modulesProp);
   const [loadingTeachers, setLoadingTeachers] = useState(!teachersProp);
 
@@ -227,10 +231,23 @@ function Inner({
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Start time" error={errors.startTime?.message}>
-          <Input type="time" {...register("startTime")} />
+          <TimePickerInput
+            aria-label="Start time"
+            value={watch("startTime")}
+            onChange={(val) =>
+              setValue("startTime", val, { shouldValidate: true, shouldDirty: true })
+            }
+          />
         </Field>
         <Field label="End time" error={errors.endTime?.message}>
-          <Input type="time" {...register("endTime")} />
+          <TimePickerInput
+            aria-label="End time"
+            align="right"
+            value={watch("endTime")}
+            onChange={(val) =>
+              setValue("endTime", val, { shouldValidate: true, shouldDirty: true })
+            }
+          />
         </Field>
       </div>
 

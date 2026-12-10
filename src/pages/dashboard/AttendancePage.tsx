@@ -481,41 +481,41 @@ export default function AttendancePage() {
           record: rec,
         });
       });
-    } else {
-      // Local calculation fallback
-      scope.forEach((s) => {
-        if (s.status !== "active") return;
-
-        const studentModules = s.moduleIds
-          .map((mid) => resolveModule(mid, modules))
-          .filter((m): m is Module => {
-            if (!m) return false;
-            const isReal = modules.some((mod) => mod.id.toLowerCase() === m.id.toLowerCase());
-            return isReal || !/^[0-9a-f]{6,}$/i.test(m.id.replace(/^mod_/i, ""));
-          });
-
-        const targetModules =
-          studentModules.length > 0
-            ? studentModules
-            : s.moduleIds.map((mid) => resolveModule(mid, modules)).filter((m): m is Module => !!m);
-
-        for (const module of targetModules) {
-          if (moduleId !== "all" && !matchesSelectedModule(module.id) && !matchesSelectedModule(module.code)) continue;
-          if (!matchesActiveClass(s.batch, module)) continue;
-
-          const rowKey = `${s.id}_${module.id}`;
-          if (seenKeys.has(rowKey)) continue;
-          seenKeys.add(rowKey);
-
-          raw.push({
-            key: rowKey,
-            student: s,
-            module,
-            record: map.get(`att_${s.id}_${module.id}_${date}`),
-          });
-        }
-      });
     }
+
+    // Ensure all active students enrolled in active classes appear even if serverRoster omitted them
+    scope.forEach((s) => {
+      if (s.status !== "active") return;
+
+      const studentModules = s.moduleIds
+        .map((mid) => resolveModule(mid, modules))
+        .filter((m): m is Module => {
+          if (!m) return false;
+          const isReal = modules.some((mod) => mod.id.toLowerCase() === m.id.toLowerCase());
+          return isReal || !/^[0-9a-f]{6,}$/i.test(m.id.replace(/^mod_/i, ""));
+        });
+
+      const targetModules =
+        studentModules.length > 0
+          ? studentModules
+          : s.moduleIds.map((mid) => resolveModule(mid, modules)).filter((m): m is Module => !!m);
+
+      for (const module of targetModules) {
+        if (moduleId !== "all" && !matchesSelectedModule(module.id) && !matchesSelectedModule(module.code)) continue;
+        if (!matchesActiveClass(s.batch, module)) continue;
+
+        const rowKey = `${s.id}_${module.id}`;
+        if (seenKeys.has(rowKey)) continue;
+        seenKeys.add(rowKey);
+
+        raw.push({
+          key: rowKey,
+          student: s,
+          module,
+          record: map.get(`att_${s.id}_${module.id}_${date}`),
+        });
+      }
+    });
 
     const query = q.trim().toLowerCase();
     if (!query) return raw;
