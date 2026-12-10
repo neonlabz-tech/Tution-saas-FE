@@ -4,10 +4,14 @@ import {
   AlertCircle,
   Camera,
   CameraOff,
+  CheckCircle2,
+  Flashlight,
   History,
   Keyboard,
   RefreshCw,
   ScanLine,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import type { AttendanceRecord, Student, StudentPaymentStatus } from "@/types";
 import {
@@ -20,6 +24,7 @@ import {
   PageHeader,
   Select,
   StatusBadge,
+  Switch,
 } from "@/components/ui/primitives";
 import { ScanResult } from "@/components/qr/ScanResult";
 import { useToast } from "@/components/ui/toast";
@@ -53,6 +58,63 @@ export default function QrScannerPage() {
   const [cameraError, setCameraError] = useState("");
   const [cameras, setCameras] = useState<Array<{ id: string; label: string }>>([]);
   const [selectedCameraId, setSelectedCameraId] = useState("");
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      return localStorage.getItem("tudy_qr_sound") !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const [autoStart, setAutoStart] = useState(() => {
+    try {
+      return localStorage.getItem("tudy_qr_autostart") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [torchOn, setTorchOn] = useState(false);
+  const [scanFlash, setScanFlash] = useState<"success" | "error" | null>(null);
+  const qrFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const triggerFeedback = useCallback(
+    (kind: "success" | "warning" | "error") => {
+      if (soundEnabled) playScanFeedback(kind);
+      setScanFlash(kind === "success" ? "success" : "error");
+      window.setTimeout(() => setScanFlash(null), 900);
+    },
+    [soundEnabled],
+  );
+
+  const toggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("tudy_qr_sound", next ? "1" : "0");
+      } catch {}
+      return next;
+    });
+  };
+
+  const toggleAutoStart = (next: boolean) => {
+    setAutoStart(next);
+    try {
+      localStorage.setItem("tudy_qr_autostart", next ? "1" : "0");
+    } catch {}
+  };
+
+  const toggleTorch = async () => {
+    try {
+      const video = document.querySelector(`#${READER_ID} video`) as HTMLVideoElement | null;
+      const stream = video?.srcObject as MediaStream | null;
+      const track = stream?.getVideoTracks()[0];
+      if (!track) return;
+      const next = !torchOn;
+      await track.applyConstraints({ advanced: [{ torch: next } as MediaTrackConstraintSet] });
+      setTorchOn(next);
+    } catch {
+      toast.info("Flashlight is not supported on this camera.");
+    }
+  };
 
   // Require manual module selection before marking present (prevent automatic mark on scan)
   const [autoMark] = useState(false);
@@ -241,7 +303,7 @@ export default function QrScannerPage() {
         };
 
         if (currentStudent.status !== "active") {
-          playScanFeedback("error");
+          triggerFeedback("error");
           toast.error(`${currentStudent.fullName} is ${currentStudent.status}. QR attendance is rejected.`);
           setError(`${currentStudent.fullName} is ${currentStudent.status}. Attendance can only be recorded for active students.`);
           setResult(null);
@@ -262,7 +324,7 @@ export default function QrScannerPage() {
 
         // Check enrollment if module selected
         if (targetModule && verifyRes.enrolledInModule === false) {
-          playScanFeedback("warning");
+          triggerFeedback("warning");
           const modName = formatModuleName(targetModule, modules);
           toast.error(
             `${currentStudent.fullName} is not enrolled in ${modName}`,
@@ -280,7 +342,7 @@ export default function QrScannerPage() {
 
         // Check if student was already marked today in this module
         if (verifyRes.alreadyMarked) {
-          playScanFeedback("warning");
+          triggerFeedback("warning");
           const modName = formatModuleName(targetModule, modules);
           const method = verifyRes.existingAttendance?.method ?? "manual";
           toast.info(
@@ -309,7 +371,7 @@ export default function QrScannerPage() {
               status: "present",
             });
             await markAttendance(currentStudent.id, moduleToMark, today, "present", "qr").catch(() => {});
-            playScanFeedback("success");
+            triggerFeedback("success");
             toast.success(
               `Marked ${currentStudent.fullName} present in ${modName}`,
             );
@@ -322,7 +384,7 @@ export default function QrScannerPage() {
             };
             setRecent((r) => [entry, ...r].slice(0, 10));
           } catch (markErr) {
-            playScanFeedback("error");
+            triggerFeedback("error");
             toast.error(
               `Attendance for ${currentStudent.fullName} was not saved: ${markErr instanceof Error ? markErr.message : "server error"}`,
             );
@@ -330,7 +392,7 @@ export default function QrScannerPage() {
             return false;
           }
         } else {
-          playScanFeedback("success");
+          triggerFeedback("success");
           toast.success(`Verified ${currentStudent.fullName}. Select module to mark attendance.`);
           const entry: RecentScan = {
             id: currentStudent.id,
@@ -359,12 +421,12 @@ export default function QrScannerPage() {
             try {
               await markAttendance(local.id, moduleToMark, todayISO(), "present", "qr");
             } catch {
-              playScanFeedback("error");
+              triggerFeedback("error");
               toast.error(`Attendance for ${local.fullName} was not saved. Check the connection and scan again.`);
               setRecent((r) => [{ id: local.id, name: local.fullName, status: "Failed" as const, ok: false, at }, ...r].slice(0, 10));
               return false;
             }
-            playScanFeedback("success");
+            triggerFeedback("success");
             toast.success(`Marked ${local.fullName} present`);
             const entry: RecentScan = {
               id: local.id,
@@ -375,7 +437,7 @@ export default function QrScannerPage() {
             };
             setRecent((r) => [entry, ...r].slice(0, 10));
           } else {
-            playScanFeedback("success");
+            triggerFeedback("success");
             toast.success(`Verified ${local.fullName}. Select module to mark attendance.`);
             const entry: RecentScan = {
               id: local.id,
@@ -390,7 +452,7 @@ export default function QrScannerPage() {
         }
 
         const msg = err instanceof Error ? err.message : "Unrecognised QR code";
-        playScanFeedback("error");
+        triggerFeedback("error");
         setResult(null);
         setVerifyData(null);
         setError(msg || "This QR code or query does not match any student record.");
@@ -474,7 +536,7 @@ export default function QrScannerPage() {
       } else {
         setCameraError("Could not access the camera. Ensure no other application is using it and click Retry.");
       }
-      playScanFeedback("error");
+      triggerFeedback("error");
       toast.error("Could not start camera scanner");
     } finally {
       setStarting(false);
@@ -482,6 +544,9 @@ export default function QrScannerPage() {
   };
 
   useEffect(() => {
+    if (autoStart && !runningRef.current) {
+      void start();
+    }
     return () => {
       const sc = scannerRef.current;
       if (sc && runningRef.current) {
@@ -489,7 +554,24 @@ export default function QrScannerPage() {
         sc.stop().then(() => sc.clear()).catch(() => undefined);
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleQrImageUpload = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const sc = scannerRef.current ?? new Html5Qrcode(READER_ID);
+      scannerRef.current = sc;
+      const text = await sc.scanFile(file, true);
+      triggerFeedback("success");
+      await resolve(text);
+    } catch {
+      triggerFeedback("error");
+      toast.error("No valid QR code found in the selected image.");
+    } finally {
+      if (qrFileInputRef.current) qrFileInputRef.current.value = "";
+    }
+  };
 
   return (
     <>
@@ -508,17 +590,17 @@ export default function QrScannerPage() {
                   <Camera className="h-4 w-4 text-brand" />
                   Camera scanner
                   {scanning && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary animate-pulse">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 animate-pulse">
                       ● Live
                     </span>
                   )}
                 </span>
               }
-              subtitle="Align student QR code within the target frame"
+              subtitle="Align student QR code within the frame or upload a QR image"
               action={
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {cameras.length > 1 && (
-                    <div className="w-40">
+                    <div className="w-36 sm:w-40">
                       <Select
                         value={selectedCameraId}
                         onChange={(e) => setSelectedCameraId(e.target.value)}
@@ -532,46 +614,71 @@ export default function QrScannerPage() {
                       </Select>
                     </div>
                   )}
+                  <Button
+                    size="icon"
+                    variant="secondary"
+                    onClick={toggleSound}
+                    aria-label={soundEnabled ? "Mute scan sound" : "Unmute scan sound"}
+                    title={soundEnabled ? "Sound On" : "Sound Muted"}
+                  >
+                    {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 text-muted" />}
+                  </Button>
                   {scanning && (
-                    <Button size="sm" variant="dangerSoft" onClick={stop}>
-                      <CameraOff className="h-3.5 w-3.5" /> Stop scanner
-                    </Button>
+                    <>
+                      <Button
+                        size="icon"
+                        variant={torchOn ? "primary" : "secondary"}
+                        onClick={() => void toggleTorch()}
+                        aria-label="Toggle flashlight"
+                        title="Toggle flashlight"
+                      >
+                        <Flashlight className="h-4 w-4" />
+                      </Button>
+                      <Button size="sm" variant="dangerSoft" onClick={stop}>
+                        <CameraOff className="h-3.5 w-3.5" /> Stop
+                      </Button>
+                    </>
                   )}
                 </div>
               }
             />
 
-            <div className="p-5">
-              <div className="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-slate-950 shadow-inner">
+            <div className="p-4 sm:p-5">
+              <div className="relative mx-auto aspect-[4/3] max-h-[340px] w-full overflow-hidden rounded-2xl border-2 border-dashed border-line bg-surface-2/60">
                 <div id={READER_ID} className="h-full w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover" />
 
+                <input
+                  ref={qrFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => void handleQrImageUpload(e.target.files?.[0])}
+                />
+
                 {!scanning && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-navy via-navy to-primary p-6 text-center text-white">
-                    <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-white/20 bg-white/5 shadow-2xl">
-                      <ScanLine className="h-10 w-10 text-secondary" />
-                      {[
-                        "left-0 top-0 border-l-2 border-t-2 rounded-tl-2xl",
-                        "right-0 top-0 border-r-2 border-t-2 rounded-tr-2xl",
-                        "left-0 bottom-0 border-l-2 border-b-2 rounded-bl-2xl",
-                        "right-0 bottom-0 border-r-2 border-b-2 rounded-br-2xl",
-                      ].map((c) => (
-                        <span key={c} className={`absolute h-5 w-5 border-primary ${c}`} />
-                      ))}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3.5 bg-surface-2/80 p-5 text-center backdrop-blur-xs">
+                    <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-line bg-surface shadow-sm">
+                      <ScanLine className="h-7 w-7 text-brand" />
                     </div>
 
-                    <p className="max-w-[260px] text-xs text-white/70 leading-relaxed">
-                      {cameraError || "Camera is idle. Start the scanner to read student QR cards."}
+                    <p className="max-w-[280px] text-xs leading-relaxed text-muted">
+                      {cameraError || "Point your camera at a student's Tudy QR card, or upload a QR screenshot."}
                     </p>
 
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap items-center justify-center gap-2">
                       <Button onClick={start} disabled={starting}>
-                        <Camera className="h-4 w-4" /> {starting ? "Starting…" : "Start camera scanner"}
+                        <Camera className="h-4 w-4" /> {starting ? "Starting…" : "Start camera"}
                       </Button>
                       {cameraError && (
-                        <Button variant="secondary" onClick={start} disabled={starting}>
+                        <Button variant="ghost" onClick={start} disabled={starting}>
                           <RefreshCw className="h-3.5 w-3.5" /> Retry
                         </Button>
                       )}
+                    </div>
+
+                    <div className="mt-1 flex items-center gap-2 text-[11px] text-muted">
+                      <Switch checked={autoStart} onChange={toggleAutoStart} label="Auto-start camera" />
+                      <span>Auto-start camera on page open</span>
                     </div>
                   </div>
                 )}
@@ -579,9 +686,26 @@ export default function QrScannerPage() {
                 {/* Laser scan animation when camera is live */}
                 {scanning && (
                   <>
-                    <div className="pointer-events-none absolute inset-x-12 top-1/2 h-0.5 animate-pulse bg-gradient-to-r from-transparent via-secondary to-transparent shadow-[0_0_12px_#79C8FA]" />
-                    <div className="pointer-events-none absolute inset-10 rounded-2xl border-2 border-primary/40" />
+                    <div className="pointer-events-none absolute inset-x-10 top-1/2 h-0.5 animate-pulse bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_12px_var(--color-primary)]" />
+                    <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-primary/40" />
                   </>
+                )}
+
+                {/* Scan flash feedback overlay */}
+                {scanFlash && (
+                  <div
+                    className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity ${
+                      scanFlash === "success"
+                        ? "border-4 border-emerald-500 bg-emerald-500/15 text-emerald-500"
+                        : "border-4 border-rose-500 bg-rose-500/15 text-rose-500"
+                    }`}
+                  >
+                    {scanFlash === "success" ? (
+                      <CheckCircle2 className="h-14 w-14 drop-shadow" />
+                    ) : (
+                      <AlertCircle className="h-14 w-14 drop-shadow" />
+                    )}
+                  </div>
                 )}
               </div>
             </div>

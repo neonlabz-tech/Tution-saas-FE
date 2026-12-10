@@ -1,9 +1,10 @@
 ﻿import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { AlertCircle, AlertTriangle, CheckCircle2, Clock, CreditCard, RefreshCw, UserCheck, X } from "lucide-react";
+import { AlertCircle, AlertTriangle, CalendarClock, CheckCircle2, Clock, CreditCard, RefreshCw, UserCheck, X } from "lucide-react";
 import type {
   AttendanceRecord,
   AttendanceStatus,
+  OnlineClassItem,
   Student,
   StudentDetail,
   StudentListItem,
@@ -14,9 +15,10 @@ import { RecordPaymentModal } from "@/components/finance/RecordPaymentModal";
 import { StudentMonthlyPaymentDetails } from "@/components/finance/StudentMonthlyPaymentDetails";
 import { useToast } from "@/components/ui/toast";
 import { useAppData, formatModuleName } from "@/hooks/useAppData";
+import { listOnlineClasses } from "@/api/onlineClasses";
 import { getStudentById } from "@/api/students";
 import { attendanceApi } from "@/lib/api";
-import { computeMonthlyPaymentDetails, getMonthBounds, todayISO, type MonthlyPaymentDetails } from "@/lib/utils";
+import { addDays, computeMonthlyPaymentDetails, getMonthBounds, todayISO, toISO, type MonthlyPaymentDetails } from "@/lib/utils";
 
 type ScanStudent = (Student | StudentListItem | StudentDetail) & {
   feeTotal?: number;
@@ -80,6 +82,73 @@ export function ScanResult({
   const [marking, setMarking] = useState(false);
   const today = todayISO();
   const defaultBounds = getMonthBounds(today);
+
+  const [activeClasses, setActiveClasses] = useState<
+    { cls: OnlineClassItem; matchedModuleId: string }[]
+  >([]);
+  const [loadingClasses, setLoadingClasses] = useState(true);
+
+  // Detect scheduled classes currently active for this student ([start - 1h, end]) and auto-select module
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadingClasses(true);
+    const nowMs = Date.now();
+    const ONE_HOUR_MS = 3_600_000;
+    const studentBatch = (student.batch ?? "").trim().toLowerCase();
+
+    listOnlineClasses(
+      { from: toISO(addDays(today, -1)), to: toISO(addDays(today, 2)) },
+      controller.signal,
+    )
+      .then((items) => {
+        if (controller.signal.aborted) return;
+        const matched: { cls: OnlineClassItem; matchedModuleId: string }[] = [];
+
+        for (const c of items) {
+          if (c.status === "cancelled") continue;
+          const startDt = new Date(c.start);
+          const startDate = Number.isNaN(startDt.getTime())
+            ? (c.start ?? "").slice(0, 10)
+            : toISO(startDt);
+          if (startDate !== today) continue;
+
+          const startMs = startDt.getTime();
+          const endMs = new Date(c.end).getTime();
+          if (Number.isNaN(startMs) || Number.isNaN(endMs)) continue;
+          if (nowMs < startMs - ONE_HOUR_MS || nowMs > endMs) continue;
+
+          const clsBatch = (c.batch ?? "").trim().toLowerCase();
+          if (clsBatch && studentBatch && clsBatch !== studentBatch) continue;
+
+          const clsMod = (c.moduleId ?? "").trim().toLowerCase();
+          const matchedId = student.moduleIds.find((sid) => {
+            if (sid.toLowerCase() === clsMod) return true;
+            const mod = getModule(sid);
+            return Boolean(
+              mod &&
+                (mod.id.toLowerCase() === clsMod ||
+                  (mod.code && mod.code.toLowerCase() === clsMod)),
+            );
+          });
+          if (matchedId) {
+            matched.push({ cls: c, matchedModuleId: matchedId });
+          }
+        }
+
+        setActiveClasses(matched);
+        if (!initialModuleId && matched.length > 0) {
+          setModuleId(matched[0].matchedModuleId);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setActiveClasses([]);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingClasses(false);
+      });
+
+    return () => controller.abort();
+  }, [student.id, student.batch, student.moduleIds, today, initialModuleId, getModule]);
 
   const hasInitialServerBalance =
     typeof student.feeTotal === "number" &&
@@ -338,6 +407,48 @@ export function ScanResult({
                 <b>{formatModuleName(getModule(moduleId)?.name ?? moduleId, modules)}</b>.
               </p>
             </div>
+          </div>
+        )}
+
+        {/* Current Active Class Window */}
+        {!loadingClasses && (
+          <div className="rounded-2xl border border-line bg-surface-2/60 p-3">
+            <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted">
+              <CalendarClock className="h-3.5 w-3.5 text-brand" />
+              <span>Current class time</span>
+            </div>
+            {activeClasses.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {activeClasses.map(({ cls, matchedModuleId }) => {
+                  const sMs = new Date(cls.start).getTime();
+                  const eMs = new Date(cls.end).getTime();
+                  const timeLabel =
+                    !Number.isNaN(sMs) && !Number.isNaN(eMs)
+                      ? `${new Date(sMs).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} – ${new Date(eMs).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+                      : "";
+                  const selected = moduleId.toLowerCase() === matchedModuleId.toLowerCase();
+                  return (
+                    <button
+                      key={cls.id}
+                      type="button"
+                      onClick={() => setModuleId(matchedModuleId)}
+                      className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                        selected
+                          ? "border-primary bg-primary/10 text-brand"
+                          : "border-line bg-surface text-ink hover:border-primary/40"
+                      }`}
+                    >
+                      <span>{formatModuleName(getModule(matchedModuleId)?.name ?? matchedModuleId, modules)}</span>
+                      {timeLabel && <span className="text-[11px] font-medium text-muted">· {timeLabel}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-muted">
+                No scheduled class is active right now for this student — select a module manually below.
+              </p>
+            )}
           </div>
         )}
 

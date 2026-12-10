@@ -1462,21 +1462,6 @@ export default function PaymentsPage() {
       <PageHeader
         title="Tuition Fees"
         description="Collect tuition fees, monitor paid and unpaid students, and download official payment receipts."
-        actions={
-          <>
-            <Button
-              variant="secondary"
-              onClick={() => void exportXlsx()}
-              disabled={exporting}
-            >
-              <Download className="h-4 w-4" />
-              {exporting ? "Exporting…" : "Export Excel"}
-            </Button>
-            <Button onClick={() => setPayModal({ open: true })}>
-              <CreditCard className="h-4 w-4" /> Record payment
-            </Button>
-          </>
-        }
       />
 
       {/* KPI Cards */}
@@ -1587,6 +1572,21 @@ export default function PaymentsPage() {
             <CardHeader
               title="Student Fee Status"
               subtitle={`${studentsPagination.total} students matching filters · click any row to view full payment ledger`}
+              action={
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    onClick={() => void exportXlsx()}
+                    disabled={exporting}
+                  >
+                    <Download className="h-4 w-4" />
+                    {exporting ? "Exporting…" : "Export Excel"}
+                  </Button>
+                  <Button onClick={() => setPayModal({ open: true })}>
+                    <CreditCard className="h-4 w-4" /> Record payment
+                  </Button>
+                </div>
+              }
               className="pb-4"
             />
             <DataTable
