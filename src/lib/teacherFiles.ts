@@ -2,6 +2,7 @@
 import { jsPDF } from "jspdf";
 import * as XLSX from "xlsx";
 import type { MarksRow, SalaryPayment, TeacherAssignment, TeacherBatch, TeacherProfile } from "@/types/teacher";
+import { loadTudyLogoDataUrl } from "@/lib/logo";
 import { fmtDate, fmtLKR } from "@/lib/utils";
 
 export function saveBlob(blob: Blob, filename: string) {
@@ -69,12 +70,14 @@ export function downloadSampleMaterial(name: string, description: string) {
   pdf.save(`${safe(name)}.pdf`);
 }
 
-export function downloadSalaryReceipt(
+export async function downloadSalaryReceipt(
   p: SalaryPayment & { receiptNo?: string },
   t: TeacherProfile,
   instituteName: string,
+  instituteLogo?: string | null,
 ) {
   if (p.status !== "paid" || !p.paymentDate) throw new Error("A receipt is only available for paid salaries.");
+  const logoData = await loadTudyLogoDataUrl(instituteLogo);
   const pdf = new jsPDF({ unit: "mm", format: "a5" });
   const W = pdf.internal.pageSize.getWidth();
   const H = pdf.internal.pageSize.getHeight();
@@ -86,14 +89,20 @@ export function downloadSalaryReceipt(
   // Header Banner (Tudy Primary Blue)
   pdf.setFillColor(52, 91, 193);
   pdf.rect(0, 0, W, 38, "F");
-  pdf.setTextColor(255, 255, 255);
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(18);
-  pdf.text("Tudy", m, 15);
+  if (logoData) {
+    pdf.setFillColor(255, 255, 255);
+    pdf.roundedRect(m, 6, 26, 11.5, 2.5, 2.5, "F");
+    pdf.addImage(logoData, "PNG", m + 2, 7, 22, 9.5);
+  } else {
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(18);
+    pdf.text("Tudy", m, 15);
+  }
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(9);
   pdf.setTextColor(237, 244, 255);
-  pdf.text(instituteName, m, 21.5);
+  pdf.text(instituteName, m, 24);
 
   pdf.setTextColor(255, 255, 255);
   pdf.setFont("helvetica", "bold");

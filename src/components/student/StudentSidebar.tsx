@@ -18,8 +18,8 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
   const name = account?.fullName ?? "Student";
   return (
     <div className={SIDEBAR_CLASSES.shell}>
-      <div className={cn("flex h-[72px] shrink-0 items-center", collapsed ? "justify-center gap-1 px-2" : "justify-between px-5")}>
-        <Logo compact={collapsed} portalTag="Student Portal" />
+      <div className={cn("flex min-h-[72px] shrink-0 items-start pt-4 pb-2", collapsed ? "justify-center gap-1 px-2" : "justify-between px-5")}>
+        <Logo compact={collapsed} portalTag="Student Portal" largeLogo />
         {onCollapse && (
           <button
             onClick={onCollapse}

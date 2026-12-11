@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
 import { rotateStudentQr } from "@/api/students";
+import { resolveLogoSrc } from "@/lib/logo";
 import { downloadCardPdf, downloadCardPng, printCard } from "@/lib/qrcard";
 import { formatDateTime, qrPayload } from "@/lib/utils";
 
@@ -36,12 +37,12 @@ export function StudentQRCard({
   const payload = ("qrPayload" in student && student.qrPayload) ? student.qrPayload : qrPayload(student.ref);
   const rotatedAt = "qrRotatedAt" in student ? student.qrRotatedAt : null;
 
-  const run = (
-    fn: (s: Student, c: HTMLCanvasElement, inst?: string) => void,
+  const run = async (
+    fn: (s: Student, c: HTMLCanvasElement, inst?: string, logo?: string | null) => void | Promise<void>,
     msg: string,
   ) => {
     if (!ref.current) return;
-    fn(student, ref.current, effectiveInstituteName);
+    await fn(student, ref.current, effectiveInstituteName, config?.instituteLogo);
     toast.success(msg);
   };
 
@@ -66,8 +67,10 @@ export function StudentQRCard({
         <div className="pointer-events-none absolute -bottom-12 -left-8 h-36 w-36 rounded-full bg-white/10" />
         <div className="relative flex flex-wrap items-center justify-between gap-5">
           <div className="min-w-0">
-            <p className="font-heading text-xl font-extrabold">Tudy</p>
-            <p className="text-[11px] text-white/70">{subtitle}</p>
+            <div className="inline-flex items-center overflow-hidden rounded-xl bg-white px-1.5 py-0.5 shadow-sm">
+              <img src={resolveLogoSrc(config?.instituteLogo)} alt={effectiveInstituteName || "Tudy"} className="h-9 w-auto scale-110 object-contain" />
+            </div>
+            <p className="mt-1.5 text-[11px] text-white/75">{subtitle}</p>
             <p className="mt-6 font-heading text-xl font-extrabold leading-tight">{student.fullName}</p>
             <p className="num mt-1 text-sm font-semibold">{student.id}</p>
             <p className="mt-1 text-xs text-white/80">Batch · {student.batch}</p>

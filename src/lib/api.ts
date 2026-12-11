@@ -26,6 +26,7 @@ export interface LoginConfigResponse {
   tokenType: "Bearer";
   tokenExpiresIn: string;
   instituteName: string;
+  instituteLogo?: string | null;
   roles: UserRole[];
 }
 

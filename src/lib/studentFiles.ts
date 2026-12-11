@@ -1,6 +1,7 @@
 // Client-side file generation for e-receipts and (mock) study materials.
 import { jsPDF } from "jspdf";
 import type { Assignment, StudentAccount, StudentPayment, StudyMaterial } from "@/types/student";
+import { loadTudyLogoDataUrl } from "@/lib/logo";
 import { fmtDate, fmtLKR, fmtTime } from "@/lib/utils";
 
 function saveBlob(blob: Blob, filename: string) {
@@ -14,20 +15,34 @@ function saveBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export function downloadReceipt(payment: StudentPayment, account: StudentAccount, studentId: string | null, instituteName: string) {
+export async function downloadReceipt(
+  payment: StudentPayment,
+  account: StudentAccount,
+  studentId: string | null,
+  instituteName: string,
+  instituteLogo?: string | null,
+) {
+  const logoData = await loadTudyLogoDataUrl(instituteLogo);
   const pdf = new jsPDF({ unit: "mm", format: "a5" });
   const W = pdf.internal.pageSize.getWidth();
   const m = 14;
 
   pdf.setFillColor(79, 70, 229);
-  pdf.rect(0, 0, W, 34, "F");
+  pdf.rect(0, 0, W, 36, "F");
+  if (logoData) {
+    pdf.setFillColor(255, 255, 255);
+    pdf.roundedRect(m, 6, 26, 11.5, 2.5, 2.5, "F");
+    pdf.addImage(logoData, "PNG", m + 2, 7, 22, 9.5);
+  } else {
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(18);
+    pdf.text("Tudy", m, 15);
+  }
   pdf.setTextColor(255, 255, 255);
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(18);
-  pdf.text("Tudy", m, 15);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(9);
-  pdf.text(instituteName, m, 21);
+  pdf.text(instituteName, m, 24);
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(11);
   pdf.text("PAYMENT RECEIPT", W - m, 15, { align: "right" });
