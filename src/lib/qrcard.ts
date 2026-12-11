@@ -1,11 +1,26 @@
 import { jsPDF } from "jspdf";
 import type { Student } from "@/types";
+import { loadTudyLogoDataUrl } from "@/lib/logo";
 import { downloadDataUrl } from "@/lib/utils";
 
 const W = 1070;
 const H = 675;
 
-export function renderCardCanvas(student: Student, qr: HTMLCanvasElement, instituteName?: string): HTMLCanvasElement {
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+export async function renderCardCanvas(
+  student: Student,
+  qr: HTMLCanvasElement,
+  instituteName?: string,
+  instituteLogo?: string | null,
+): Promise<HTMLCanvasElement> {
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
@@ -38,15 +53,25 @@ export function renderCardCanvas(student: Student, qr: HTMLCanvasElement, instit
   g.restore();
 
   const sans = "'Plus Jakarta Sans','DM Sans',Arial,sans-serif";
+  const logoData = await loadTudyLogoDataUrl(instituteLogo);
+  const logoImg = logoData ? await loadImage(logoData) : null;
+  if (logoImg) {
+    rr(64, 48, 152, 62, 16);
+    g.fillStyle = "#fff";
+    g.fill();
+    g.drawImage(logoImg, 78, 54, 124, 50);
+  } else {
+    g.fillStyle = "#fff";
+    g.font = `800 38px ${sans}`;
+    g.fillText("Tudy", 64, 96);
+  }
   g.fillStyle = "#fff";
-  g.font = `800 38px ${sans}`;
-  g.fillText("Tudy", 64, 96);
   g.font = `500 22px ${sans}`;
   g.globalAlpha = 0.75;
   const cardSubtitle = instituteName?.trim()
     ? `${instituteName.trim()} · Student Card`
     : (import.meta.env.VITE_INSTITUTE_NAME ? `${import.meta.env.VITE_INSTITUTE_NAME} · Student Card` : "Student Card");
-  g.fillText(cardSubtitle, 64, 134);
+  g.fillText(cardSubtitle, 64, 144);
   g.globalAlpha = 1;
 
   g.font = `800 50px ${sans}`;
@@ -74,19 +99,37 @@ export function renderCardCanvas(student: Student, qr: HTMLCanvasElement, instit
   return c;
 }
 
-export function downloadCardPng(student: Student, qr: HTMLCanvasElement, instituteName?: string) {
-  downloadDataUrl(renderCardCanvas(student, qr, instituteName).toDataURL("image/png"), `${student.id}-qr-card.png`);
+export async function downloadCardPng(
+  student: Student,
+  qr: HTMLCanvasElement,
+  instituteName?: string,
+  instituteLogo?: string | null,
+) {
+  const canvas = await renderCardCanvas(student, qr, instituteName, instituteLogo);
+  downloadDataUrl(canvas.toDataURL("image/png"), `${student.id}-qr-card.png`);
 }
 
-export function downloadCardPdf(student: Student, qr: HTMLCanvasElement, instituteName?: string) {
-  const url = renderCardCanvas(student, qr, instituteName).toDataURL("image/png");
+export async function downloadCardPdf(
+  student: Student,
+  qr: HTMLCanvasElement,
+  instituteName?: string,
+  instituteLogo?: string | null,
+) {
+  const canvas = await renderCardCanvas(student, qr, instituteName, instituteLogo);
+  const url = canvas.toDataURL("image/png");
   const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: [85.6, 54] });
   pdf.addImage(url, "PNG", 0, 0, 85.6, 54);
   pdf.save(`${student.id}-qr-card.pdf`);
 }
 
-export function printCard(student: Student, qr: HTMLCanvasElement, instituteName?: string) {
-  const url = renderCardCanvas(student, qr, instituteName).toDataURL("image/png");
+export async function printCard(
+  student: Student,
+  qr: HTMLCanvasElement,
+  instituteName?: string,
+  instituteLogo?: string | null,
+) {
+  const canvas = await renderCardCanvas(student, qr, instituteName, instituteLogo);
+  const url = canvas.toDataURL("image/png");
   const iframe = document.createElement("iframe");
   iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
   document.body.appendChild(iframe);

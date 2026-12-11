@@ -4,6 +4,8 @@ import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, Lock, ShieldCheck } 
 import { Button, Card, Field, Input } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { authApi } from "@/lib/api";
+import { useAuth } from "@/hooks/useAuth";
+import { resolveLogoSrc } from "@/lib/logo";
 import { cn } from "@/lib/utils";
 
 interface FormErrors {
@@ -23,6 +25,7 @@ export default function ResetPasswordPage() {
   const token = rawToken || hashToken || "";
   const toast = useToast();
   const navigate = useNavigate();
+  const { config } = useAuth();
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -106,19 +109,7 @@ export default function ResetPasswordPage() {
         {/* Header branding */}
         <div className="mb-8 text-center">
           <div className="mb-3 flex items-center justify-center">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-navy to-secondary shadow-lg shadow-primary/30">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5 text-white"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              >
-                <path d="M4 8c3-3 5-3 8 0s5 3 8 0" />
-                <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
-              </svg>
-            </div>
+            <img src={resolveLogoSrc(config?.instituteLogo)} alt={config?.instituteName || "Tudy"} className="h-14 w-auto object-contain" />
           </div>
           <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-[11px] font-semibold text-muted">
             Admin Security
