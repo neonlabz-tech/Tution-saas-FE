@@ -1,5 +1,7 @@
 import { ArrowRight, BookOpen, GraduationCap, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { resolveLogoSrc } from "@/lib/logo";
 
 const portals = [
   {
@@ -29,6 +31,7 @@ const portals = [
 ];
 
 export default function PortalHomePage() {
+  const { config } = useAuth();
   return (
     <main className="flex min-h-dvh flex-col bg-canvas text-ink">
       <div
@@ -63,19 +66,8 @@ export default function PortalHomePage() {
           </g>
         </svg>
         <header className="relative mx-auto max-w-3xl text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-secondary via-primary to-accent text-white shadow-lg shadow-blue-950/50 ring-1 ring-white/20 sm:mb-4 sm:h-14 sm:w-14">
-            <svg
-              viewBox="0 0 24 24"
-              className="h-7 w-7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M4 8c3-3 5-3 8 0s5 3 8 0" />
-              <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
-            </svg>
+          <div className="mx-auto mb-3 inline-flex items-center justify-center overflow-hidden rounded-2xl bg-white px-2 py-0.5 shadow-lg shadow-blue-950/35 sm:mb-4">
+            <img src={resolveLogoSrc(config?.instituteLogo)} alt={config?.instituteName || "Tudy"} className="h-12 w-auto scale-110 object-contain sm:h-16" />
           </div>
           <h1 className="font-heading text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
             Welcome to your <span className="text-sky-300">learning hub</span>

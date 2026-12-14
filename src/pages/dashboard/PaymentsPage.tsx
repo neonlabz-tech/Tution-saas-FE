@@ -45,6 +45,7 @@ import {
 import { DataTable, type Columns } from "@/components/ui/data-table";
 import { ConfirmDialog, Drawer, Modal } from "@/components/ui/overlays";
 import { PeriodFilter, usePeriod } from "@/components/ui/PeriodFilter";
+import { loadTudyLogoDataUrl } from "@/lib/logo";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -85,29 +86,38 @@ function ReceiptStatusBadge({ status }: { status: PaymentRecordStatus }) {
   return <Badge tone="rose">Void</Badge>;
 }
 
-function downloadPaymentReceiptPdf(params: {
+async function downloadPaymentReceiptPdf(params: {
   payment: PaymentItem;
   studentName?: string;
   studentBatch?: string;
   instituteName?: string;
+  instituteLogo?: string | null;
 }) {
   const { payment, studentName, studentBatch } = params;
+  const logoData = await loadTudyLogoDataUrl(params.instituteLogo);
   const doc = new jsPDF({ unit: "pt", format: "a5" });
   const pageW = doc.internal.pageSize.getWidth();
 
   // Header band
   doc.setFillColor(79, 70, 229);
-  doc.rect(0, 0, pageW, 84, "F");
+  doc.rect(0, 0, pageW, 88, "F");
+  if (logoData) {
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(32, 16, 68, 28, 6, 6, "F");
+    doc.addImage(logoData, "PNG", 37, 18, 58, 24);
+  } else {
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text("Tudy", 32, 38);
+  }
   doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text("Tudy", 32, 38);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   const instituteTitle = params.instituteName?.trim()
     ? `${params.instituteName.trim()} · Official Payment Receipt`
     : (import.meta.env.VITE_INSTITUTE_NAME ? `${import.meta.env.VITE_INSTITUTE_NAME} · Official Payment Receipt` : "Official Payment Receipt");
-  doc.text(instituteTitle, 32, 56);
+  doc.text(instituteTitle, 32, 62);
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
@@ -705,6 +715,7 @@ function StudentPaymentDrawer({
                               studentName: detail.fullName,
                               studentBatch: detail.batch,
                               instituteName: config?.instituteName,
+                              instituteLogo: config?.instituteLogo,
                             });
                             toast.success("Receipt PDF downloaded");
                           }}
@@ -1395,6 +1406,7 @@ export default function PaymentsPage() {
                   downloadPaymentReceiptPdf({
                     payment: p,
                     instituteName: config?.instituteName,
+                    instituteLogo: config?.instituteLogo,
                   });
                   toast.success(`Receipt ${p.receiptNo} downloaded`);
                 }}

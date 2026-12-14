@@ -6,6 +6,7 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { DataGate } from "@/components/student/states";
 import { DueBadge, PaymentBadge } from "@/components/student/badges";
 import { useToast } from "@/components/ui/toast";
+import { useAuth } from "@/hooks/useAuth";
 import { useStudentAuth } from "@/hooks/useStudentAuth";
 import { useStudentData } from "@/hooks/useStudentData";
 import { downloadReceipt } from "@/lib/studentFiles";
@@ -13,6 +14,7 @@ import type { StudentPayment } from "@/types/student";
 import { fmtDate, fmtLKR } from "@/lib/utils";
 
 export default function StudentPaymentsPage() {
+  const { config } = useAuth();
   const { account } = useStudentAuth();
   const { data, loading, error, reload } = useStudentData();
   const toast = useToast();
@@ -53,7 +55,7 @@ export default function StudentPaymentsPage() {
               aria-label={`Download receipt ${p.receiptNo}`}
               onClick={() => {
                 try {
-                  downloadReceipt(p, account, data.profile?.id ?? null, data.instituteName);
+                  downloadReceipt(p, account, data.profile?.id ?? null, data.instituteName, config?.instituteLogo);
                   toast.success(`Receipt ${p.receiptNo} downloaded`);
                 } catch {
                   toast.error("Could not generate the receipt. Please try again.");

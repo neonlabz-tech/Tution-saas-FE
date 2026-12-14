@@ -175,7 +175,6 @@ export async function loadClasses(a: Actor, profile: TeacherProfile, batches: Te
     const b = byId.get(makeBatchId(c.moduleId, c.batch));
     const matchesTeacher = c.teacherId === profile.teacherId || c.teacher?.id === profile.teacherId;
     if (!b && !matchesTeacher) return [];
-    if (!b) return []; // class for a batch the teacher doesn't manage → never shown
 
     const kind = c.classType === "physical" || (!c.link && Boolean(c.hall)) ? "physical" : "online";
     return [
@@ -184,10 +183,10 @@ export async function loadClasses(a: Actor, profile: TeacherProfile, batches: Te
         kind,
         title: c.title,
         moduleId: c.moduleId,
-        moduleName: b.moduleName,
-        moduleCode: b.moduleCode,
-        batchId: b.id,
-        batch: b.batch,
+        moduleName: b?.moduleName ?? c.module?.name ?? c.moduleId,
+        moduleCode: b?.moduleCode ?? c.module?.code ?? c.moduleId,
+        batchId: b?.id ?? makeBatchId(c.moduleId, c.batch),
+        batch: b?.batch ?? c.batch,
         start: c.start,
         end: c.end,
         status: c.status,
