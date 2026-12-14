@@ -92,6 +92,7 @@ export default function SettingsPage() {
     setSaving("institute");
     try {
       await settingsApi.updateInstitute({ ...inst, email: trimmedEmail, logo });
+      await refreshUser();
       toast.success("Institute profile saved");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to save institute profile");

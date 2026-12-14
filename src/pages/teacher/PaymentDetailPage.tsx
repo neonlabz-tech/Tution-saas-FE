@@ -4,6 +4,7 @@ import { ArrowLeft, Download } from "lucide-react";
 import { Badge, Button, Card, CardHeader, InfoRow, Skeleton } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { NoAccess } from "@/components/teacher/bits";
+import { useAuth } from "@/hooks/useAuth";
 import { useTeacherPortal } from "@/hooks/useTeacherPortal";
 import { getMyTeacherPaymentById, type TeacherPaymentItem } from "@/api/teacherPayments";
 import { periodLabel } from "@/lib/teacherApi";
@@ -12,6 +13,7 @@ import { fmtDate, fmtLKR } from "@/lib/utils";
 
 export default function PaymentDetailPage() {
   const { paymentId = "" } = useParams();
+  const { config } = useAuth();
   const { actor, profile, instituteName } = useTeacherPortal();
   const toast = useToast();
   const [p, setP] = useState<TeacherPaymentItem | null>(null);
@@ -58,7 +60,7 @@ export default function PaymentDetailPage() {
 
   const receipt = () => {
     try {
-      downloadSalaryReceipt(p, profile, instituteName);
+      downloadSalaryReceipt(p, profile, instituteName, config?.instituteLogo);
       toast.success("Receipt downloaded");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not create the receipt.");

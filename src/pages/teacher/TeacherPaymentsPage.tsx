@@ -5,6 +5,7 @@ import { Badge, Button, Card, CardHeader, Select, Skeleton } from "@/components/
 import { DataTable, type Columns } from "@/components/ui/data-table";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { useToast } from "@/components/ui/toast";
+import { useAuth } from "@/hooks/useAuth";
 import { useTeacherPortal } from "@/hooks/useTeacherPortal";
 import { getMyTeacherPayments, type TeacherPaymentItem } from "@/api/teacherPayments";
 import { periodLabel } from "@/lib/teacherApi";
@@ -12,6 +13,7 @@ import { downloadSalaryReceipt } from "@/lib/teacherFiles";
 import { fmtDate, fmtLKR } from "@/lib/utils";
 
 export default function TeacherPaymentsPage() {
+  const { config } = useAuth();
   const { actor, profile, instituteName } = useTeacherPortal();
   const nav = useNavigate();
   const toast = useToast();
@@ -62,7 +64,7 @@ export default function TeacherPaymentsPage() {
   const receipt = (p: TeacherPaymentItem) => {
     if (!profile) return;
     try {
-      downloadSalaryReceipt(p, profile, instituteName);
+      downloadSalaryReceipt(p, profile, instituteName, config?.instituteLogo);
       toast.success("Receipt downloaded");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not create the receipt.");

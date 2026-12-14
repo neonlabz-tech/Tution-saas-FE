@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { useLock } from "@/components/ui/overlays";
 import { useAuth } from "@/hooks/useAuth";
+import { resolveLogoSrc } from "@/lib/logo";
 
 const PORTAL_STYLES: Record<string, string> = {
   "Admin Portal": "bg-sidebar-badge text-white border-sidebar-badge-border",
@@ -43,19 +44,38 @@ export const SIDEBAR_CLASSES = {
 export function Logo({
   compact = false,
   portalTag = "Admin Portal",
+  largeLogo = false,
 }: {
   compact?: boolean;
   portalTag?: string;
+  largeLogo?: boolean;
 }) {
+  const { config } = useAuth();
   const badgeStyle = (portalTag && PORTAL_STYLES[portalTag]) || "bg-white/10 text-white border-white/15";
 
   return (
-    <div className="flex items-center gap-3">
-      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-logo-from via-logo-via to-logo-to shadow-lg shadow-primary/40 dark:shadow-none">
-        <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-          <path d="M4 8c3-3 5-3 8 0s5 3 8 0" />
-          <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
-        </svg>
+    <div className={cn("flex flex-col gap-2", compact ? "items-center" : "items-start")}>
+      <div
+        className={cn(
+          "relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-lg shadow-primary/30 dark:shadow-none",
+          largeLogo ? "h-10" : "h-11",
+          compact ? "px-1.5" : largeLogo ? "px-2" : "px-2.5",
+        )}
+      >
+        <img
+          src={resolveLogoSrc(config?.instituteLogo)}
+          alt={config?.instituteName || "Tudy"}
+          className={cn(
+            "w-auto object-contain",
+            compact
+              ? largeLogo
+                ? "h-6 max-w-[40px]"
+                : "h-5 max-w-[36px]"
+              : largeLogo
+                ? "h-9 max-w-[160px]"
+                : "h-7 max-w-[140px]",
+          )}
+        />
       </div>
       {!compact && portalTag && (
         <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide", badgeStyle)}>
@@ -74,7 +94,7 @@ function SidebarContent({ collapsed, onNavigate, onCollapse }: { collapsed: bool
   const displayRole = user?.role ? user.role.replace("_", " ") : "Administrator";
   return (
     <div className={SIDEBAR_CLASSES.shell}>
-      <div className={cn("flex h-[72px] shrink-0 items-center", collapsed ? "justify-center gap-1 px-2" : "justify-between px-5")}>
+      <div className={cn("flex min-h-[72px] shrink-0 items-start pt-4 pb-2", collapsed ? "justify-center gap-1 px-2" : "justify-between px-5")}>
         <Logo compact={collapsed} portalTag="Admin Portal" />
         {onCollapse && (
           <button

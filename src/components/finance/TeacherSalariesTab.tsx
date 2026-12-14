@@ -232,6 +232,7 @@ export function TeacherSalariesTab({ onChanged }: { onChanged?: () => void }) {
         },
         profile,
         instituteName,
+        config?.instituteLogo,
       );
       toast.success("Receipt downloaded");
     } catch (err: unknown) {

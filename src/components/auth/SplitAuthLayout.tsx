@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { resolveLogoSrc } from "@/lib/logo";
 
 interface SplitAuthLayoutProps {
   portalLabel: string;
@@ -27,6 +29,7 @@ export function SplitAuthLayout({
   children,
   footer,
 }: SplitAuthLayoutProps) {
+  const { config } = useAuth();
   return (
     <main className="flex min-h-dvh flex-col bg-surface text-ink lg:grid lg:grid-cols-2">
       {/* Hero Panel (top half on mobile, left half on desktop — pure CSS gradient + inline SVG geometry) */}
@@ -53,18 +56,8 @@ export function SplitAuthLayout({
 
         <div className="relative z-10 flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-sm lg:h-12 lg:w-12 lg:rounded-2xl">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-5 w-5 lg:h-7 lg:w-7"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              >
-                <path d="M4 8c3-3 5-3 8 0s5 3 8 0" />
-                <path d="M4 15c3-3 5-3 8 0s5 3 8 0" opacity="0.65" />
-              </svg>
+            <div className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white px-1.5 py-0.5 shadow-md shadow-blue-950/30 lg:rounded-2xl lg:px-2">
+              <img src={resolveLogoSrc(config?.instituteLogo)} alt={config?.instituteName || "Tudy"} className="h-9 w-auto scale-110 object-contain lg:h-11" />
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">

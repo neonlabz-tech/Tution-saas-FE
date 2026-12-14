@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { authApi, clearUserStorage, type AuthUser, type LoginConfigResponse, type UserRole } from "@/lib/api";
+import { resolveLogoSrc } from "@/lib/logo";
 
 interface AuthCtx {
   user: AuthUser | null;
@@ -91,6 +92,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ]);
     setUser(profile.role === "student" ? null : profile);
   }, []);
+
+  useEffect(() => {
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (icon) icon.href = resolveLogoSrc(config?.instituteLogo);
+  }, [config?.instituteLogo]);
 
   const value = useMemo<AuthCtx>(
     () => ({
